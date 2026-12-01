@@ -31,6 +31,15 @@ const (
 	// WaitTimeout bounds Wait at exit: a refresh takes at most refreshTimeout
 	// for the lock and again for the request, plus time to save its answer.
 	WaitTimeout = 2*refreshTimeout + 5*time.Second
+
+	// A session not bound to a key is renewed early, like the desktop's
+	// since 1.4 (QF): when the longer-lived of its tokens expires within
+	// renewalWindow, at most once per renewalRetry an account, and after a
+	// renewal not again for renewalRest. The desktop's kill switch for it, a
+	// Statsig gate, is not read: it is off unless the service turns it on.
+	renewalWindow = 30 * 24 * time.Hour
+	renewalRetry  = 24 * time.Hour
+	renewalRest   = 30 * 24 * time.Hour
 )
 
 // TokenSource hands out access tokens, refreshing and persisting them as
@@ -45,8 +54,9 @@ type TokenSource struct {
 	ClientID string // OAuth client; empty means oauth.ClientIDFor(Base, "")
 	Identity entity.Identity
 
-	rejectedAt time.Time // when Rejected last refreshed
-	flight     *flight   // the refresh in progress, nil if none
+	rejectedAt time.Time            // when Rejected last refreshed
+	flight     *flight              // the refresh in progress, nil if none
+	notBefore  map[string]time.Time // by account: no early renewal before
 }
 
 // flight is a refresh shared by its callers. token and err are set before
@@ -55,6 +65,10 @@ type flight struct {
 	done  chan struct{}
 	token string
 	err   error
+	// early is set while the refresh is only an early renewal: a refusal
+	// then keeps the session (the desktop's "keep-session"). A caller that
+	// needs a new token clears it. Guarded by TokenSource.mu.
+	early bool
 }
 
 // fresh reports whether the access token can be used without a refresh. A
@@ -87,14 +101,26 @@ func sameAccount(a, b entity.Identity) bool {
 // A refresh in progress is joined. The caller waits for it or for ctx, but
 // the refresh does not end with ctx: its answer is saved anyway, as long as
 // the process waits for it before exiting (see Wait).
+//
+// A valid token of a session due for early renewal (renewalDue) is renewed
+// first; callers that come meanwhile get the current token, as the desktop's
+// getValidCursorAccessToken does.
 func (s *TokenSource) Token(ctx context.Context, force bool) (string, error) {
 	s.mu.Lock()
-	if s.flight == nil && !force && fresh(s.Identity) {
-		tok := s.Identity.AccessToken
-		s.mu.Unlock()
-		return tok, nil
+	if !force && fresh(s.Identity) {
+		switch {
+		case s.flight == nil && s.renewalDue(time.Now()):
+			return s.renewEarly(ctx)
+		case s.flight == nil || s.flight.early:
+			tok := s.Identity.AccessToken
+			s.mu.Unlock()
+			return tok, nil
+		}
 	}
 	f, err := s.start(ctx)
+	if err == nil {
+		f.early = false
+	}
 	s.mu.Unlock()
 	if err != nil {
 		return "", err
@@ -123,6 +149,9 @@ func (s *TokenSource) Rejected(ctx context.Context, token string) error {
 		s.rejectedAt = time.Now()
 	}
 	f, err := s.start(ctx)
+	if err == nil {
+		f.early = false
+	}
 	s.mu.Unlock()
 	if err != nil {
 		return err
@@ -162,6 +191,63 @@ func (s *TokenSource) Snapshot() entity.Identity {
 	return s.Identity
 }
 
+// renewalDue reports whether the session is due for early renewal: it is not
+// bound to a key, the longer-lived of its tokens expires within
+// renewalWindow, and its account was not renewed or tried lately. The caller
+// holds s.mu.
+func (s *TokenSource) renewalDue(now time.Time) bool {
+	_, exp, ok := oauth.LongerLived(s.Identity.AccessToken, s.Identity.RefreshToken)
+	if !ok {
+		return false
+	}
+	if nb, seen := s.notBefore[s.Identity.AccountScope()]; seen && now.Before(nb) {
+		return false
+	}
+	return exp.Sub(now) < renewalWindow
+}
+
+// renewEarly renews the session ahead of time, like the desktop's renewEarly:
+// a refresh whose refusal keeps the session. If it fails the current token,
+// still valid, is returned, unless the session ended meanwhile. The caller
+// holds s.mu, which renewEarly releases.
+func (s *TokenSource) renewEarly(ctx context.Context) (string, error) {
+	id := s.Identity
+	scope := id.AccountScope()
+	s.noteRenewal(scope, renewalRetry)
+	f, err := s.start(ctx)
+	if err == nil {
+		f.early = true
+	}
+	s.mu.Unlock()
+	if err != nil {
+		return "", err
+	}
+	tok, err := f.wait(ctx)
+	if err == nil {
+		s.mu.Lock()
+		s.noteRenewal(scope, renewalRest)
+		s.mu.Unlock()
+		return tok, nil
+	}
+	s.mu.Lock()
+	ended := s.Identity.RefreshToken == ""
+	s.mu.Unlock()
+	if ctx.Err() != nil || ended {
+		return "", err
+	}
+	log.Printf("renew session early: %v", err)
+	return id.AccessToken, nil
+}
+
+// noteRenewal holds off early renewal of the account scope for d. The caller
+// holds s.mu.
+func (s *TokenSource) noteRenewal(scope string, d time.Duration) {
+	if s.notBefore == nil {
+		s.notBefore = map[string]time.Time{}
+	}
+	s.notBefore[scope] = time.Now().Add(d)
+}
+
 // start returns the refresh in progress, starting one if there is none. The
 // refresh keeps ctx's values but not its cancellation. A caller whose ctx has
 // already ended starts none and gets ctx's error: nobody would wait for the
@@ -181,7 +267,7 @@ func (s *TokenSource) start(ctx context.Context) (*flight, error) {
 
 // run performs the refresh f and hands its result to f's callers.
 func (s *TokenSource) run(ctx context.Context, f *flight) {
-	f.token, f.err = s.refresh(ctx)
+	f.token, f.err = s.refresh(ctx, f)
 	s.mu.Lock()
 	s.flight = nil
 	s.mu.Unlock()
@@ -198,9 +284,14 @@ func (f *flight) wait(ctx context.Context) (string, error) {
 	}
 }
 
-// refresh refreshes the access token. It runs only from run, one at a time,
-// and takes s.mu only around the identity so that callers can stop waiting.
-func (s *TokenSource) refresh(ctx context.Context) (string, error) {
+// refresh refreshes the access token for f. It runs only from run, one at a
+// time, and takes s.mu only around the identity so that callers can stop
+// waiting.
+//
+// A session not bound to a key is refreshed with the longer-lived of its
+// tokens, and keeps it if the server does not rotate the refresh token, as
+// the desktop does since 1.4 (eG, tQ).
+func (s *TokenSource) refresh(ctx context.Context, f *flight) (string, error) {
 	lockCtx, cancelLock := context.WithTimeout(ctx, refreshTimeout)
 	defer cancelLock()
 	unlock, err := s.lock(lockCtx)
@@ -223,26 +314,15 @@ func (s *TokenSource) refresh(ctx context.Context) (string, error) {
 	}
 	httpCtx, cancelHTTP := context.WithTimeout(ctx, refreshTimeout)
 	defer cancelHTTP()
-	next, err := oauth.Refresh(httpCtx, s.HTTP, s.Base, s.ClientID, id.RefreshToken)
+	next, err := oauth.Refresh(httpCtx, s.HTTP, s.Base, s.ClientID, grantToken(id))
 	if errors.Is(err, entity.ErrLogout) {
-		s.mu.Lock()
-		s.Identity = entity.Identity{}
-		s.mu.Unlock()
-		// Only wipe auth.json if it still holds the rejected session.
-		if onDisk == id.RefreshToken {
-			if err := s.Store.Save("auth", entity.Identity{}); err != nil {
-				return "", err
-			}
-		}
-		return "", err
+		return "", s.logout(f, onDisk == id.RefreshToken, err)
 	}
 	if err != nil {
 		return "", err
 	}
+	id.RefreshToken = keptRefresh(next, id.RefreshToken)
 	id.AccessToken, id.ExpiresAtMS = next.AccessToken, next.ExpiresAtMS
-	if next.RefreshToken != "" {
-		id.RefreshToken = next.RefreshToken
-	}
 	// The server already invalidated the old refresh token, so keep the new
 	// one in memory even if it cannot be persisted.
 	s.mu.Lock()
@@ -254,6 +334,49 @@ func (s *TokenSource) refresh(ctx context.Context) (string, error) {
 		}
 	}
 	return id.AccessToken, nil
+}
+
+// logout ends the session after the server refused its refresh with err,
+// wiping auth.json too if it still holds that session (onDisk). An early
+// renewal that is refused keeps the session: the access token is still
+// valid, and a refresh it needs later decides. It returns err, or the error
+// of wiping auth.json.
+func (s *TokenSource) logout(f *flight, onDisk bool, err error) error {
+	s.mu.Lock()
+	keep := f.early
+	if !keep {
+		s.Identity = entity.Identity{}
+	}
+	s.mu.Unlock()
+	if keep || !onDisk {
+		return err
+	}
+	if saveErr := s.Store.Save("auth", entity.Identity{}); saveErr != nil {
+		return saveErr
+	}
+	return err
+}
+
+// grantToken is the token a refresh of id sends: the longer-lived of its
+// tokens if it is not bound to a key (eG), else its refresh token.
+func grantToken(id entity.Identity) string {
+	if longer, _, ok := oauth.LongerLived(id.AccessToken, id.RefreshToken); ok {
+		return longer
+	}
+	return id.RefreshToken
+}
+
+// keptRefresh is the refresh token kept after the refresh next of a session
+// with refresh token old: the rotated one, else the longer-lived of the new
+// access token and old if not bound to a key (tQ), else old.
+func keptRefresh(next entity.Identity, old string) string {
+	if next.RefreshToken != "" {
+		return next.RefreshToken
+	}
+	if longer, _, ok := oauth.LongerLived(next.AccessToken, old); ok {
+		return longer
+	}
+	return old
 }
 
 // lock takes the store lock, failing only if ctx ends. An unwritable store

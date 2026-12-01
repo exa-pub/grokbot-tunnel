@@ -11,9 +11,10 @@
 // tree-sitter; grokbot-tunnel with a bash parser in Go, corrected where the
 // two read a command differently (commands.go). What that parser does not
 // accept, tree-sitter may: such a command is refused as one that cannot be
-// analyzed, which is what the desktop says of a command it cannot parse. So
-// grokbot-tunnel may refuse a command the desktop would run, never the other
-// way around, as far as the oracle test can tell.
+// analyzed, which is what the desktop says of a command it cannot parse, and
+// since 1.4 of one its parser does not take as parsed. So grokbot-tunnel may
+// refuse a command the desktop would run, never the other way around, as far
+// as the oracle test can tell.
 package denylist
 
 import "slices"

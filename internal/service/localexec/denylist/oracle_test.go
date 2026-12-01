@@ -94,7 +94,8 @@ func randomSimple(r *rand.Rand, wild bool) string {
 			b.WriteString(pick(r, arguments, wildArguments))
 		default:
 			// The desktop's grammar takes two substitutions in backquotes
-			// for one; see walker.backquotes.
+			// with only blanks between for one, which it refuses; see
+			// walker.adjacentBackquotes.
 			arg := pick(r, arguments)
 			for backquoted && strings.Contains(arg, "`") {
 				arg = pick(r, arguments)
@@ -202,13 +203,6 @@ func TestOracleDenylistRules(t *testing.T) {
 	}
 }
 
-func deref(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
-}
-
 // In commands as they are usually written, the simple commands found are
 // those the desktop finds, and the answer is the desktop's. A few in ten
 // thousand the desktop's grammar reads in a way of its own that is not
@@ -227,6 +221,8 @@ func TestOracleDenylistCommands(t *testing.T) {
 		switch {
 		case got == "" && desktop != "":
 			t.Errorf("%q with rules %q runs; the desktop refuses it: %q\n commands %q\n desktop  %q", command, list, desktop, found, want.Commands)
+		case !ok && want.ParsingFailed:
+			// Refused by both as not analyzable.
 		case !ok:
 			refused++
 			t.Logf("not read: %q", command)

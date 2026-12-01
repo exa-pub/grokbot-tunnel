@@ -414,3 +414,186 @@ func TestCanceledCallerStartsNoRefresh(t *testing.T) {
 		t.Fatal(err, calls.Load(), source.Snapshot())
 	}
 }
+
+// refreshServer answers every refresh with answer and records the refresh
+// tokens it was sent.
+func refreshServer(t *testing.T, answer func() (int, map[string]any)) (*httptest.Server, func() []string) {
+	var mu sync.Mutex
+	var sent []string
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]string
+		json.NewDecoder(r.Body).Decode(&body)
+		mu.Lock()
+		sent = append(sent, body["refresh_token"])
+		mu.Unlock()
+		status, v := answer()
+		w.WriteHeader(status)
+		json.NewEncoder(w).Encode(v)
+	}))
+	t.Cleanup(s.Close)
+	return s, func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]string(nil), sent...)
+	}
+}
+
+// A session not bound to a key is refreshed with the longer-lived of its
+// tokens and, if the server does not rotate the refresh token, keeps the
+// longer-lived of the new access token and the old refresh token, as the
+// desktop since 1.4.
+func TestRefreshWithLongerLivedToken(t *testing.T) {
+	access := jwt(time.Now().Add(3 * time.Minute)) // due for refresh
+	refresh := jwt(time.Now().Add(2 * time.Minute))
+	next := jwt(time.Now().Add(2 * time.Hour))
+	s, sent := refreshServer(t, func() (int, map[string]any) { return 200, map[string]any{"access_token": next} })
+	store := &staterepo.Store{Dir: t.TempDir()}
+	source := &TokenSource{Store: store, HTTP: s.Client(), Base: s.URL, Identity: entity.Identity{AccessToken: access, RefreshToken: refresh}}
+	tok, err := source.Token(context.Background(), false)
+	if err != nil || tok != next {
+		t.Fatal(tok, err)
+	}
+	if got := sent(); len(got) != 1 || got[0] != access {
+		t.Fatalf("sent %q, want the access token", got)
+	}
+	var saved entity.Identity
+	store.Load("auth", &saved)
+	if saved.RefreshToken != next {
+		t.Fatalf("kept refresh token %q, want the new access token", saved.RefreshToken)
+	}
+	// The refresh token wins when it lives longer, and stays when the new
+	// access token does not outlive it.
+	longRefresh := jwt(time.Now().Add(24 * time.Hour))
+	source = &TokenSource{Store: &staterepo.Store{Dir: t.TempDir()}, HTTP: s.Client(), Base: s.URL,
+		Identity: entity.Identity{AccessToken: access, RefreshToken: longRefresh}}
+	if _, err := source.Token(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	if got := sent(); got[1] != longRefresh || source.Snapshot().RefreshToken != longRefresh {
+		t.Fatalf("sent %q, kept %q", got, source.Snapshot().RefreshToken)
+	}
+}
+
+// A valid session whose longer-lived token expires within 30 days is renewed
+// early, once; callers meanwhile and afterwards are not held up.
+func TestEarlyRenewal(t *testing.T) {
+	access := jwt(time.Now().Add(24 * time.Hour))
+	refresh := jwt(time.Now().Add(20 * 24 * time.Hour))
+	next := jwt(time.Now().Add(48 * time.Hour))
+	s, sent := refreshServer(t, func() (int, map[string]any) {
+		return 200, map[string]any{"access_token": next, "refresh_token": jwt(time.Now().Add(25 * 24 * time.Hour))}
+	})
+	source := &TokenSource{Store: &staterepo.Store{Dir: t.TempDir()}, HTTP: s.Client(), Base: s.URL, Identity: entity.Identity{AccessToken: access, RefreshToken: refresh}}
+	tok, err := source.Token(context.Background(), false)
+	if err != nil || tok != next {
+		t.Fatal(tok, err)
+	}
+	// Still within 30 days, but renewed: not again for 30 days.
+	if tok, err := source.Token(context.Background(), false); err != nil || tok != next || len(sent()) != 1 {
+		t.Fatal(tok, err, sent())
+	}
+	if got := sent(); got[0] != refresh {
+		t.Fatalf("sent %q, want the refresh token", got)
+	}
+}
+
+// Sessions further from their end, and sessions bound to a key, are not
+// renewed early.
+func TestEarlyRenewalNotDue(t *testing.T) {
+	s, sent := refreshServer(t, func() (int, map[string]any) {
+		return 200, map[string]any{"access_token": jwt(time.Now().Add(time.Hour))}
+	})
+	access := jwt(time.Now().Add(24 * time.Hour))
+	for _, refresh := range []string{jwt(time.Now().Add(31 * 24 * time.Hour)), "dpop:v1:e30", "opaque"} {
+		source := &TokenSource{Store: &staterepo.Store{Dir: t.TempDir()}, HTTP: s.Client(), Base: s.URL, Identity: entity.Identity{AccessToken: access, RefreshToken: refresh}}
+		if tok, err := source.Token(context.Background(), false); err != nil || tok != access {
+			t.Fatal(refresh, tok, err)
+		}
+	}
+	if len(sent()) != 0 {
+		t.Fatal(sent())
+	}
+}
+
+// An early renewal that fails or is refused keeps the session and its token,
+// and is not tried again within a day.
+func TestEarlyRenewalFailureKeepsSession(t *testing.T) {
+	for _, answer := range []func() (int, map[string]any){
+		func() (int, map[string]any) { return 200, map[string]any{"shouldLogout": true} },
+		func() (int, map[string]any) { return 503, nil },
+	} {
+		access := jwt(time.Now().Add(24 * time.Hour))
+		id := entity.Identity{AccessToken: access, RefreshToken: jwt(time.Now().Add(20 * 24 * time.Hour))}
+		s, sent := refreshServer(t, answer)
+		store := &staterepo.Store{Dir: t.TempDir()}
+		if err := store.Save("auth", id); err != nil {
+			t.Fatal(err)
+		}
+		source := &TokenSource{Store: store, HTTP: s.Client(), Base: s.URL, Identity: id}
+		for range 2 {
+			if tok, err := source.Token(context.Background(), false); err != nil || tok != access {
+				t.Fatal(tok, err)
+			}
+		}
+		var saved entity.Identity
+		store.Load("auth", &saved)
+		if len(sent()) != 1 || source.Snapshot() != id || saved != id {
+			t.Fatal(sent(), source.Snapshot(), saved)
+		}
+	}
+}
+
+// A refresh that is needed while an early renewal runs makes it a normal
+// one: a refusal then ends the session.
+func TestNeededRefreshJoinsEarlyRenewal(t *testing.T) {
+	release := make(chan struct{})
+	s, _ := refreshServer(t, func() (int, map[string]any) {
+		<-release
+		return 200, map[string]any{"shouldLogout": true}
+	})
+	access := jwt(time.Now().Add(24 * time.Hour))
+	source := &TokenSource{Store: &staterepo.Store{Dir: t.TempDir()}, HTTP: s.Client(), Base: s.URL,
+		Identity: entity.Identity{AccessToken: access, RefreshToken: jwt(time.Now().Add(20 * 24 * time.Hour))}}
+	early := make(chan error, 1)
+	go func() {
+		_, err := source.Token(context.Background(), false)
+		early <- err
+	}()
+	// Other callers get the current token without waiting.
+	for {
+		source.mu.Lock()
+		started := source.flight != nil
+		source.mu.Unlock()
+		if started {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if tok, err := source.Token(context.Background(), false); err != nil || tok != access {
+		t.Fatal(tok, err)
+	}
+	forced := make(chan error, 1)
+	go func() {
+		_, err := source.Token(context.Background(), true)
+		forced <- err
+	}()
+	for {
+		source.mu.Lock()
+		joined := !source.flight.early
+		source.mu.Unlock()
+		if joined {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	close(release)
+	if err := <-forced; !errors.Is(err, entity.ErrLogout) {
+		t.Fatal(err)
+	}
+	if err := <-early; !errors.Is(err, entity.ErrLogout) {
+		t.Fatal(err)
+	}
+	if source.Snapshot().RefreshToken != "" {
+		t.Fatal("session kept after a refused refresh")
+	}
+}

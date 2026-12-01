@@ -1,8 +1,11 @@
 package denylist
 
 import (
+	"cmp"
 	"regexp"
+	"slices"
 	"strings"
+	"unicode/utf16"
 
 	"mvdan.cc/sh/v3/syntax"
 )
@@ -25,27 +28,114 @@ import (
 //   - a word after a redirection of a command belongs to the redirection,
 //     not to the command's arguments, except after a here-string.
 //
-// Several substitutions in backquotes among the arguments of a command are
-// one command to that grammar; they are reported both ways, so that a rule
-// that matches either blocks (see backquotes). What is substituted in
-// backquotes inside a here-document the desktop does not look at;
-// grokbot-tunnel does.
+// What is substituted in backquotes inside a here-document the desktop does
+// not look at; grokbot-tunnel does.
 //
 // Forms that the grammar is known to take apart are not followed but
-// refused: a "[" that is not closed, a "!" before anything but a simple
+// refused: a "[" that is not closed or does not hold a test expression
+// (testExpression), a "!" before anything but a simple
 // command, a declaration, a test or a subshell, "time" and "coproc" before
 // a compound command, a here-document before its command or without one, a
 // line break after a "|&" pipeline, a line of several assignments before a
 // line that does not start with a simple command, and "unset" or a
 // declaration builtin without arguments or with a redirection after it.
+//
+// Since 1.4 the desktop also refuses what its parser marks as not parsed
+// (u6t's parsingFailed) though it found the commands; so does this:
+// a substitution in backquotes that holds a backslash or another backquote,
+// two of them with only blanks between, which the grammar reads as one, a
+// substitution or process substitution broken by line continuations, a
+// command too long or with too costly here-documents for the parser's
+// budget, and a command its grammar reads with an error that holds a
+// substitution. The errors followed are a here-string after a redirection
+// to a file and a group whose last command ends right before its "}".
 func commands(command string) (found []string, ok bool) {
-	file, err := syntax.NewParser(syntax.Variant(syntax.LangBash)).Parse(strings.NewReader(command), "")
+	if overBudget(command) || continuedSubstitution.MatchString(command) {
+		return nil, false
+	}
+	file, err := syntax.NewParser(syntax.Variant(syntax.LangBash), syntax.KeepComments(true)).Parse(strings.NewReader(command), "")
 	if err != nil {
 		return nil, false
 	}
 	w := walker{source: command, wrapped: map[*syntax.Stmt]bool{}, negated: map[*syntax.Stmt]bool{}}
 	syntax.Walk(file, w.visit)
+	if w.grammarError && substitutionMark.MatchString(command) || w.adjacentBackquotes() {
+		return nil, false
+	}
 	return w.found, !w.unknown
+}
+
+var (
+	// substitutionMark is the desktop's Jy: a backquote, "$(", "$'", "<("
+	// or ">(" that no backslash escapes. It looks at the text alone, quotes
+	// included.
+	substitutionMark = regexp.MustCompile("^(?:[^\\\\]|\\\\(?s:.))*?(?:`|\\$[(']|[<>]\\()")
+	// continuedSubstitution is the desktop's t6t: "$(", "${", "$'", "<(" or
+	// ">(" with line continuations inside the marker.
+	continuedSubstitution = regexp.MustCompile(`\$(?:\\\r?\n)+[({']|[<>](?:\\\r?\n)+\(`)
+	// plainBackquotes is the only substitution in backquotes the desktop
+	// takes as parsed: without a backslash or another backquote inside.
+	plainBackquotes = regexp.MustCompile("^`[^`\\\\]*`$")
+)
+
+// The desktop parser's budget (o6t): the length of a command, in UTF-16
+// code units, and the cost of its here-documents.
+const (
+	maxCommandUnits = 256 * 1024
+	maxHeredocCost  = 1 << 28
+)
+
+// overBudget reports whether the desktop's parser cuts command short and
+// so does not take it as parsed: when it is longer than maxCommandUnits, or
+// when, from the line of its first "<<" on, the squares of the lengths of
+// its lines add up to more than maxHeredocCost (i6t). Lengths are counted
+// in UTF-16 code units, as JavaScript does. The parser's time budget of a
+// second is not followed.
+func overBudget(command string) bool {
+	units := utf16.Encode([]rune(command))
+	if len(units) > maxCommandUnits {
+		return true
+	}
+	first := strings.Index(command, "<<")
+	if first < 0 {
+		return false
+	}
+	start := strings.LastIndexByte(command[:first], '\n') + 1
+	cost := 0.0
+	for _, line := range strings.Split(command[start:], "\n") {
+		n := float64(len(utf16.Encode([]rune(line))))
+		if cost += n * n; cost > maxHeredocCost {
+			return true
+		}
+	}
+	return false
+}
+
+// hereStringAfterFile reports whether a here-string of st follows a
+// redirection to or from a file after its command, which the desktop's
+// grammar does not read without an error. Redirections before a simple
+// command's name and here-documents do not count; the command of a
+// statement that "time" or "coproc" runs is that word.
+func (w *walker) hereStringAfterFile(st *syntax.Stmt) bool {
+	start := uint(0)
+	if call, ok := st.Cmd.(*syntax.CallExpr); ok && len(call.Args) > 0 && !w.wrapped[st] {
+		start = call.Args[0].Pos().Offset()
+	}
+	redirs := append([]*syntax.Redirect(nil), st.Redirs...)
+	slices.SortFunc(redirs, func(a, b *syntax.Redirect) int { return cmp.Compare(a.Pos().Offset(), b.Pos().Offset()) })
+	file := false
+	for _, r := range redirs {
+		switch {
+		case r.Op == syntax.WordHdoc:
+			if file {
+				return true
+			}
+		case r.Op == syntax.Hdoc || r.Op == syntax.DashHdoc:
+		case r.Pos().Offset() > start:
+			file = true
+		}
+	}
+	return false
 }
 
 type walker struct {
@@ -62,6 +152,13 @@ type walker struct {
 	assigned *syntax.Stmt
 	// unknown is set by a form whose reading by the desktop is not known.
 	unknown bool
+	// grammarError is set by a form the desktop's grammar reads with an
+	// error but still finds the commands of.
+	grammarError bool
+	// quoted are the substitutions in backquotes, in the order they start.
+	quoted []*syntax.CmdSubst
+	// comments are the comments of the command.
+	comments []*syntax.Comment
 }
 
 // blankLines matches what separates two statements on lines of their own.
@@ -84,9 +181,52 @@ func (w *walker) visit(n syntax.Node) bool {
 		if x.Negated {
 			w.negation(first(x))
 		}
+		w.grammarError = w.grammarError || w.hereStringAfterFile(x)
 		w.statement(x)
+	case *syntax.Block:
+		// A group whose last command ends without ";" or a line break
+		// before "}", as a compound command may.
+		if n := len(x.Stmts); n > 0 {
+			last := x.Stmts[n-1]
+			gap := w.source[min(last.End().Offset(), x.Rbrace.Offset()):x.Rbrace.Offset()]
+			w.grammarError = w.grammarError || !last.Semicolon.IsValid() && !strings.Contains(gap, "\n")
+		}
+	case *syntax.Comment:
+		w.comments = append(w.comments, x)
+	case *syntax.CmdSubst:
+		if x.Backquotes {
+			w.quoted = append(w.quoted, x)
+			w.unknown = w.unknown || !plainBackquotes.MatchString(w.text(x))
+		}
 	}
 	return true
+}
+
+// adjacentBackquotes reports two substitutions in backquotes with nothing
+// but blanks between them, which the desktop's grammar takes for one
+// holding backquotes, and a substitution in backquotes followed on its line
+// by a comment with an odd number of backquotes, which it reads with an
+// error.
+func (w *walker) adjacentBackquotes() bool {
+	for _, c := range w.comments {
+		if strings.Count(c.Text, "`")%2 == 0 {
+			continue
+		}
+		for _, q := range w.quoted {
+			if q.Right.Line() == c.Hash.Line() && q.Right.Offset() < c.Hash.Offset() {
+				return true
+			}
+		}
+	}
+	quoted := slices.Clone(w.quoted)
+	slices.SortFunc(quoted, func(a, b *syntax.CmdSubst) int { return cmp.Compare(a.Pos().Offset(), b.Pos().Offset()) })
+	for i := 1; i < len(quoted); i++ {
+		end, start := quoted[i-1].End().Offset(), quoted[i].Pos().Offset()
+		if end <= start && strings.Trim(w.source[end:start], " \t") == "" {
+			return true
+		}
+	}
+	return false
 }
 
 // statement reports the command of st, if it is one to the desktop.
@@ -232,11 +372,7 @@ func (w *walker) call(st *syntax.Stmt, call *syntax.CallExpr) {
 	}
 	switch w.text(name) {
 	case "[":
-		// A test: not a command when it is closed. Any other use the
-		// desktop's grammar takes apart.
-		if len(call.Assigns) > 0 || len(st.Redirs) > 0 || len(call.Args) < 2 || w.text(call.Args[len(call.Args)-1]) != "]" {
-			w.unknown = true
-		}
+		w.test(st, call)
 		return
 	case "unset", "unsetenv":
 		if len(call.Args) == 1 || len(st.Redirs) > 0 && !redirected(st, start) {
@@ -247,28 +383,65 @@ func (w *walker) call(st *syntax.Stmt, call *syntax.CallExpr) {
 			return
 		}
 	}
-	args := words(w, st, name.End().Offset(), call.Args)
-	w.add(args)
-	w.backquotes(call.Args[:len(args)])
+	w.add(words(w, st, name.End().Offset(), call.Args))
 }
 
-// backquotes reports what the desktop's grammar takes for one command
-// where several substitutions in backquotes are among args: all from the
-// first one's opening quote to the last one's closing quote.
-func (w *walker) backquotes(args []*syntax.Word) {
-	var quoted []*syntax.CmdSubst
-	for _, arg := range args {
-		syntax.Walk(arg, func(n syntax.Node) bool {
-			if subst, ok := n.(*syntax.CmdSubst); ok && subst.Backquotes {
-				quoted = append(quoted, subst)
-				return false
-			}
-			return true
-		})
+// test looks at a "[" test: not a command when it is closed and holds a
+// test expression. Any other use the desktop's grammar takes apart.
+func (w *walker) test(st *syntax.Stmt, call *syntax.CallExpr) {
+	args := call.Args[1:]
+	if len(call.Assigns) > 0 || len(st.Redirs) > 0 || len(args) == 0 || w.text(args[len(args)-1]) != "]" {
+		w.unknown = true
+		return
 	}
-	if len(quoted) > 1 {
-		w.found = append(w.found, strings.TrimSpace(w.source[quoted[0].Left.Offset()+1:quoted[len(quoted)-1].Right.Offset()]))
+	words := make([]string, len(args)-1)
+	for i, word := range args[:len(args)-1] {
+		words[i] = w.text(word)
 	}
+	w.unknown = w.unknown || !testExpression(words)
+}
+
+// testExpression reports whether the words between "[" and "]" form an
+// expression the desktop's grammar reads: nothing, or terms joined by
+// binary operators. Anything else it reads with an error, taking the words
+// for a command.
+func testExpression(words []string) bool {
+	if len(words) == 0 {
+		return true
+	}
+	i := testTerm(words, 0)
+	for i >= 0 && i < len(words) {
+		if !binaryOperator(words[i]) {
+			return false
+		}
+		i = testTerm(words, i+1)
+	}
+	return i == len(words)
+}
+
+// testTerm returns where the term of a test expression that starts at i
+// ends, or -1 if there is none: "!" and a term, a unary operator and a word,
+// or a word.
+func testTerm(words []string, i int) int {
+	switch {
+	case i >= len(words):
+		return -1
+	case words[i] == "!":
+		return testTerm(words, i+1)
+	case unaryOperator(words[i]) && i+1 < len(words) && !binaryOperator(words[i+1]) && words[i+1] != "!":
+		return i + 2
+	default:
+		return i + 1
+	}
+}
+
+// unaryOperator reports a word that starts with "-".
+func unaryOperator(s string) bool { return len(s) > 1 && s[0] == '-' }
+
+// binaryOperator reports a word that starts with "-" or one of "=", "==",
+// "!=" and "=~".
+func binaryOperator(s string) bool {
+	return unaryOperator(s) || s == "=" || s == "==" || s == "!=" || s == "=~"
 }
 
 // declaration reports a declaration builtin as a command where the

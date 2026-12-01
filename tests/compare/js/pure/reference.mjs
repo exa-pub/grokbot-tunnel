@@ -126,8 +126,12 @@ const denylistCases = [
   ['unset A; export B=1; [ -f x ] && local c=2', ['unset', 'export', 'local', '[']], ['! unset A', ['unset']], ['let x=1+2', ['let']],
   ['rm    -rf\t x', ['rm -rf']], ['RM -rf x', ['rm']], ['echo rm', ['rm']], ["$'r\\x6d' -rf x", ['rm']], ['f() { rm x; }; f', ['rm']],
   ['( cd /tmp && rm x ) &', ['rm']], ['git commit -m "rm old files"', ['rm']], ['echo a\nrm b', ['e*b']], ['echo a b', ['e*b']],
+  // What the parser marks as not parsed since 1.4.
+  ['echo `a` x `b`', ['rm']], ['echo `a` `b`', ['rm']], ['echo `a\\`b`', ['rm']], ['cat >&2 <<< s', ['rm']], ['cat >&2 <<< s $(x)', ['rm']],
+  ['time < in <<< s `x`', ['rm']], ['[ a b ]', ['rm']], ['[ a b "$(x)" ]', ['rm']], ['[ -f x -a ! -d y ]', ['rm']], ['echo $\\\n(x)', ['rm']],
 ];
-const denylist = denylistCases.map(([command, rules]) => ({command, rules, ...desktop.denylist(command, rules)}));
+const denylist = [];
+for (const [command, rules] of denylistCases) denylist.push({command, rules, ...await desktop.denylist(command, rules)});
 
 const output = {
   provenance: {

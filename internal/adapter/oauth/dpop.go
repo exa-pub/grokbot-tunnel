@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/uuid"
 )
 
@@ -233,6 +234,27 @@ func wrapRefresh(token string, key *DPoPKey) string {
 		panic(err)
 	}
 	return dpopRefreshMagic + base64.RawURLEncoding.EncodeToString(b)
+}
+
+// LongerLived returns the one of an access token and a stored refresh token
+// that expires later, and when, as the desktop picks it since 1.4 (hUe): only
+// for a session not bound to a key, and only if both are JWTs with an expiry.
+// The access token wins a tie. Such a session is refreshed with this token
+// and renewed early by its expiry (see tokens).
+func LongerLived(access, stored string) (token string, exp time.Time, ok bool) {
+	if strings.HasPrefix(stored, dpopRefreshMagic) {
+		return "", time.Time{}, false
+	}
+	accessExp, okAccess := entity.TokenExpiry(access)
+	refreshExp, okRefresh := entity.TokenExpiry(stored)
+	switch {
+	case !okAccess || !okRefresh:
+		return "", time.Time{}, false
+	case !accessExp.Before(refreshExp):
+		return access, accessExp, true
+	default:
+		return stored, refreshExp, true
+	}
 }
 
 var base64URL = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)

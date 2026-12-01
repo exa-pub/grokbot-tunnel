@@ -2,6 +2,7 @@ package denylist
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -18,6 +19,18 @@ func TestReferenceDenylist(t *testing.T) {
 	require.NotEmpty(t, ref.Denylist)
 	for _, c := range ref.Denylist {
 		found, ok := commands(c.Command)
+		if c.ParsingFailed {
+			// Found but not taken as parsed: only the answer counts.
+			assert.False(t, ok, c.Command)
+			assert.Equal(t, deref(c.Reason), Refusal(c.Command, c.Rules), "%q with rules %q", c.Command, c.Rules)
+			continue
+		}
+		if stricter[c.Command] {
+			// The desktop's grammar takes it apart; refused here instead.
+			assert.False(t, ok, c.Command)
+			assert.Equal(t, Unanalyzable, Refusal(c.Command, c.Rules), c.Command)
+			continue
+		}
 		require.True(t, ok, c.Command)
 		want := append([]string{}, c.Commands...)
 		found = append([]string{}, found...)
@@ -31,6 +44,10 @@ func TestReferenceDenylist(t *testing.T) {
 		assert.Equal(t, reason, Refusal(c.Command, c.Rules), "%q with rules %q", c.Command, c.Rules)
 	}
 }
+
+// stricter are reference commands the desktop's grammar reads with an error
+// and takes apart, which grokbot-tunnel refuses instead (see commands).
+var stricter = map[string]bool{"[ a b ]": true}
 
 // A command in a form the desktop's grammar reads in its own way, or that
 // is not bash, is refused whatever the rules are; without rules it runs.
@@ -52,10 +69,58 @@ func TestUnanalyzable(t *testing.T) {
 	}
 }
 
-// Several substitutions in backquotes are reported one by one and as the
-// desktop's grammar takes them, as one.
+// Several substitutions in backquotes are reported one by one; with only
+// blanks between them the desktop's grammar reads them as one, which it does
+// not take as parsed.
 func TestBackquotes(t *testing.T) {
 	found, ok := commands("echo `date` x `id -u`")
 	require.True(t, ok)
-	assert.Equal(t, []string{"echo `date` x `id -u`", "date` x `id -u", "date", "id -u"}, found)
+	assert.Equal(t, []string{"echo `date` x `id -u`", "date", "id -u"}, found)
+	for _, command := range []string{"echo `a` `b`", "echo x`a`\t `b`", "echo \"`a` `b`\"", "x=`a` `b`", "echo `a` # x ` y", "echo \"`a`\" # `"} {
+		_, ok := commands(command)
+		assert.False(t, ok, command)
+	}
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+// What the desktop's parser marks as not parsed since 1.4 is refused, though
+// the commands in it are found; the same commands without the mark run.
+func TestNotParsed(t *testing.T) {
+	for _, command := range []string{
+		"echo `a\\`b`", "echo `a\\b`", "echo $\\\n(x)", "echo $\\\r\n{x}", "cat <\\\n(x)",
+		"test >&2 <<< str $(x)", "cat < in <<< s; echo `date`", "{ for i in a; do x; done }; echo $(y)", "{ (a) } && echo `b`", "{ cat; } > out <<< s && echo $'x'", "cat 2> /dev/null <<< s <(x)",
+		strings.Repeat("a", maxCommandUnits+1), "cat <<EOF\n" + strings.Repeat("x", 1<<14+1) + "\nEOF",
+	} {
+		assert.Equal(t, Unanalyzable, Refusal(command, []string{"zz"}), "%.40q", command)
+		assert.Empty(t, Refusal(command, nil), "%.40q", command)
+	}
+	for _, command := range []string{
+		"echo `date`", "echo $(x)", "test >&2 <<< str", "cat <<< s > out; echo $(x)", "> out cat <<< s $(x)", "cat <<< a <<< b `c`",
+		"cat >&2 <<< s \\` x", "{ for i in a; do x; done }", "{ for i in a; do x; done; }; echo $(y)", "{ for i in a; do x; done\n}; echo $(y)", "cat <<EOF <<< s\nb $(x)\nEOF", strings.Repeat("a", maxCommandUnits),
+		"cat <<EOF\n" + strings.Repeat("x", 1<<14-1) + "\nEOF",
+	} {
+		assert.Empty(t, Refusal(command, []string{"zz"}), "%.40q", command)
+	}
+}
+
+// A "[" test is read as the desktop's grammar reads it: what is not a test
+// expression it takes for a command, which is not followed but refused.
+func TestTestExpression(t *testing.T) {
+	for _, words := range [][]string{
+		{}, {"a"}, {"-z"}, {"!", "-f", "x"}, {"-f", "x", "-a", "-d", "y"}, {"a", "=", "b", "-o", "c", "=", "d"}, {"a", "-x", "b"},
+		{"!", "a"}, {"$x"}, {"a", "=~", "b"}, {"1", "-lt", "2"},
+	} {
+		assert.True(t, testExpression(words), "%q", words)
+	}
+	for _, words := range [][]string{
+		{"a", "b"}, {"a", "="}, {"=", "a"}, {"-f", "x", "y"}, {"a", "=", "b", "c"}, {"!"}, {`\(`, "a", "=", "b", `\)`}, {"a", `\<`, "b"},
+	} {
+		assert.False(t, testExpression(words), "%q", words)
+	}
 }

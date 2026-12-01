@@ -315,3 +315,25 @@ func TestRefreshDPoP(t *testing.T) {
 	_, err = Refresh(context.Background(), s.Client(), s.URL, "", "dpop:v1:!")
 	assert.True(t, errors.Is(err, entity.ErrLogout) && errors.Is(err, ErrDPoPKey), err)
 }
+
+// The longer-lived of two JWTs, only for a refresh token not bound to a key.
+func TestLongerLived(t *testing.T) {
+	jwt := func(exp int64) string {
+		return "x." + base64.RawURLEncoding.EncodeToString(fmt.Appendf(nil, `{"exp":%d}`, exp)) + ".x"
+	}
+	early, late := jwt(1000), jwt(2000)
+	tok, exp, ok := LongerLived(early, late)
+	assert.True(t, ok)
+	assert.Equal(t, late, tok)
+	assert.Equal(t, int64(2000), exp.Unix())
+	tok, _, _ = LongerLived(late, early)
+	assert.Equal(t, late, tok)
+	tok, _, _ = LongerLived(early, jwt(1000)) // a tie goes to the access token
+	assert.Equal(t, early, tok)
+	for _, refresh := range []string{"opaque", dpopRefreshMagic + "e30", ""} {
+		_, _, ok := LongerLived(late, refresh)
+		assert.False(t, ok, refresh)
+	}
+	_, _, ok = LongerLived("opaque", late)
+	assert.False(t, ok)
+}

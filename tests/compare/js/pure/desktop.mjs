@@ -16,6 +16,9 @@ const chunked = (text, size) => ({
   },
 });
 
+// re quotes a minified name for an anchor: names may hold "$".
+const re = name => name.replaceAll('$', '\\$');
+
 // open loads the daemon's bundle of an unpacked desktop client; dist is its
 // app/dist directory.
 export function open(dist) {
@@ -40,11 +43,15 @@ export function open(dist) {
   const title = daemon.find('discoveryTitle',
     String.raw`function (ID)\(\w,\w=ID\)\{let \w=\w\.replace\(/\\s\+/g," "\)\.trim\(\);for\(let \w of ID\)\w=\w\.replace\(\w,"\[redacted\]"\);`);
   const commandTitle = daemon.find('commandTitle',
-    String.raw`function (ID)\(\w\)\{return ID\(\w\.map\(\w=>${title.replaceAll('$', '\\$')}\(\w,Number\.POSITIVE_INFINITY\)\)\.join\(":"\),ID\)\}`);
+    String.raw`function (ID)\(\w\)\{return ID\(\w\.map\(\w=>${re(title)}\(\w,Number\.POSITIVE_INFINITY\)\)\.join\(":"\),ID\)\}`);
   // parseCommand(command): what a shell command consists of, by the
   // desktop's bash grammar; and denylist({command, parsingResult,
   // blockedCommands}): why an administrator's denylist refuses it, if it does.
-  const parse = daemon.find('parseCommand', String.raw`=new ID\((ID)\(\w\)\.structured\),`);
+  // Since 1.4 parseCommand is async (it may hand the parse to a worker).
+  const parse = daemon.find('parseCommand', String.raw`=new ID\(\(await (ID)\(\w\)\)\.structured\),`);
+  // The worker it may hand the parse to is declared without a value and set
+  // by nothing in the daemon: the parse runs in place.
+  daemon.stub(daemon.find('parseWorker', String.raw`async function ${re(parse)}\(\w\)\{return (ID)===void 0\?`), undefined);
   const denylist = daemon.find('denylist',
     String.raw`function (ID)\(\{command:\w,parsingResult:\w,blockedCommands:\w\}\)\{if\(\w\.length===0\)return;`);
   // The grammar is a native module of the client; node-gyp-build, which it
@@ -65,9 +72,9 @@ export function open(dist) {
   const classify = daemon.find('classifyFormat', String.raw`function (ID)\(\w\)\{if\(\w\.length===0\)return ID\(\);let \w=ID\(\w\)\?\?ID\(\w\);`);
   // Since 1.3 what takes jschardet is a function of its own, asked when the
   // classifier has no answer.
-  const detect = daemon.find('detectFormat', String.raw`function ID\(\w\)\{return ${classify}\(\w\)\?\?(ID)\(\w\)\}`);
-  const classifyAll = daemon.find('classifyAll', String.raw`function (ID)\(\w\)\{return ${classify}\(\w\)\?\?${detect}\(\w\)\}`);
-  const format = daemon.find('format', String.raw`function (ID)\(\w\)\{return ${classifyAll}\(\w\.length===ID\?ID\(\w\):\w\)\}`);
+  const detect = daemon.find('detectFormat', String.raw`function ID\(\w\)\{return ${re(classify)}\(\w\)\?\?(ID)\(\w\)\}`);
+  const classifyAll = daemon.find('classifyAll', String.raw`function (ID)\(\w\)\{return ${re(classify)}\(\w\)\?\?${re(detect)}\(\w\)\}`);
+  const format = daemon.find('format', String.raw`function (ID)\(\w\)\{return ${re(classifyAll)}\(\w\.length===ID\?ID\(\w\):\w\)\}`);
   const fit = daemon.find('imageFit',
     String.raw`function (ID)\(\w,\w,\w=ID\)\{if\(\w<1\|\|\w<1\)return\{width:\w,height:\w,needsResize:!1\};`);
 
@@ -111,8 +118,8 @@ export function open(dist) {
     commandTitle: parts => daemon.call(commandTitle, parts),
     // Whether an administrator's denylist refuses command: the reason, or
     // null, with the commands the desktop found in it.
-    denylist(command, rules) {
-      const parsed = daemon.call(parse, command).structured;
+    async denylist(command, rules) {
+      const parsed = (await daemon.callAsync(parse, command)).structured;
       return {
         reason: daemon.call(denylist, {command, parsingResult: parsed, blockedCommands: rules}) ?? null,
         commands: parsed.executableCommands.map(c => c.fullText),
