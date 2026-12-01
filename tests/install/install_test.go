@@ -1,6 +1,6 @@
 // Package install_test runs install.sh against a fake GitHub with a stub
 // release, with the tools it uses linked into an isolated PATH and stubs for
-// id and systemctl.
+// id, uname and systemctl.
 package install_test
 
 import (
@@ -15,7 +15,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -27,11 +26,16 @@ import (
 
 const version = "v1.2.3"
 
+// arch is the release archive the stubbed uname leads install.sh to by
+// default, whatever the host is.
+const arch = "amd64"
+
 // tools are the commands install.sh and tar need, linked from the system.
-var tools = []string{"bash", "cat", "mktemp", "rm", "sha256sum", "awk", "cut", "tar", "gzip", "mkdir", "install", "uname", "id", "sh"}
+var tools = []string{"bash", "cat", "mktemp", "rm", "sha256sum", "awk", "cut", "tar", "gzip", "mkdir", "install", "id", "sh"}
 
 // release is the fake repository: what it serves and what it was asked for.
 type release struct {
+	arch      string // GOARCH in the archive name
 	archive   []byte
 	checksums string
 	latest    string // the tag /releases/latest redirects to; "" means no releases
@@ -49,7 +53,13 @@ func (r *release) paths() []string {
 
 func newRelease(t *testing.T, binary string) *release {
 	t.Helper()
-	name := "grokbot-tunnel-linux-" + runtime.GOARCH
+	return newReleaseFor(t, binary, arch)
+}
+
+// newReleaseFor returns a release whose only archive is for goarch.
+func newReleaseFor(t *testing.T, binary, goarch string) *release {
+	t.Helper()
+	name := "grokbot-tunnel-linux-" + goarch
 	var buf bytes.Buffer
 	gz := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gz)
@@ -60,6 +70,7 @@ func newRelease(t *testing.T, binary string) *release {
 	require.NoError(t, gz.Close())
 	sum := sha256.Sum256(buf.Bytes())
 	return &release{
+		arch:      goarch,
 		archive:   buf.Bytes(),
 		checksums: hex.EncodeToString(sum[:]) + "  " + name + ".tar.gz\n",
 		latest:    version,
@@ -68,7 +79,7 @@ func newRelease(t *testing.T, binary string) *release {
 
 func (r *release) serve(t *testing.T) string {
 	t.Helper()
-	archive := "/releases/download/" + version + "/grokbot-tunnel-linux-" + runtime.GOARCH + ".tar.gz"
+	archive := "/releases/download/" + version + "/grokbot-tunnel-linux-" + r.arch + ".tar.gz"
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		r.mu.Lock()
 		r.requested = append(r.requested, req.URL.Path)
@@ -102,7 +113,8 @@ type env struct {
 }
 
 // newEnv returns an isolated PATH with the system tools, curl or wget as
-// downloader, and stubs; uid is what id -u prints.
+// downloader, and stubs; uid is what id -u prints, and uname reports Linux
+// on x86_64 (see machine).
 func newEnv(t *testing.T, downloader string, uid int) *env {
 	t.Helper()
 	e := &env{home: t.TempDir(), bin: t.TempDir()}
@@ -115,8 +127,15 @@ func newEnv(t *testing.T, downloader string, uid int) *env {
 	}
 	require.NoError(t, os.Remove(filepath.Join(e.bin, "id")))
 	e.stub(t, "id", fmt.Sprintf(`[ "$1" = -u ] && echo %d || exec /usr/bin/id "$@"`, uid))
+	e.machine(t, "x86_64")
 	e.vars = []string{"HOME=" + e.home, "PATH=" + e.bin}
 	return e
+}
+
+// machine makes uname -m print m and uname -s print Linux.
+func (e *env) machine(t *testing.T, m string) {
+	t.Helper()
+	e.stub(t, "uname", fmt.Sprintf(`case "$1" in -m) echo %q ;; *) echo Linux ;; esac`, m))
 }
 
 func (e *env) stub(t *testing.T, name, script string) {
@@ -159,6 +178,38 @@ func TestInstallLatest(t *testing.T) {
 	}
 }
 
+// uname -m picks the archive: 32-bit x86 gets the 386 build.
+func TestInstallArch(t *testing.T) {
+	for machine, goarch := range map[string]string{
+		"x86_64":  "amd64",
+		"amd64":   "amd64",
+		"aarch64": "arm64",
+		"arm64":   "arm64",
+		"i686":    "386",
+		"i586":    "386",
+		"i386":    "386",
+	} {
+		t.Run(machine, func(t *testing.T) {
+			rel := newReleaseFor(t, goodBinary, goarch)
+			e := newEnv(t, "curl", 1000)
+			e.machine(t, machine)
+			out, err := e.run(t, rel.serve(t))
+			require.NoError(t, err, out)
+			assert.Contains(t, out, "(linux/"+goarch+")")
+			assert.Contains(t, rel.paths(), "/releases/download/"+version+"/grokbot-tunnel-linux-"+goarch+".tar.gz")
+			assert.FileExists(t, e.installed())
+		})
+	}
+
+	rel := newRelease(t, goodBinary)
+	e := newEnv(t, "curl", 1000)
+	e.machine(t, "mips")
+	out, err := e.run(t, rel.serve(t))
+	require.Error(t, err)
+	assert.Contains(t, out, "unsupported architecture mips")
+	assert.Empty(t, rel.paths(), "downloaded for an unsupported architecture")
+}
+
 func TestInstallVersionAndDir(t *testing.T) {
 	rel := newRelease(t, goodBinary)
 	repo := rel.serve(t)
@@ -181,7 +232,7 @@ func TestInstallChecksum(t *testing.T) {
 		name, checksums, skip, want string
 		ok                          bool
 	}{
-		{"mismatch", strings.Repeat("0", 64) + "  grokbot-tunnel-linux-" + runtime.GOARCH + ".tar.gz\n", "", "checksum mismatch", false},
+		{"mismatch", strings.Repeat("0", 64) + "  grokbot-tunnel-linux-" + arch + ".tar.gz\n", "", "checksum mismatch", false},
 		{"missing", strings.Repeat("0", 64) + "  other.tar.gz\n", "", "is missing from checksums.txt", false},
 		{"skipped", "", "1", "skipping checksum verification", true},
 	} {

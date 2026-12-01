@@ -59,7 +59,7 @@ systemctl --user status grokbot-tunnel
 journalctl --user -u grokbot-tunnel -f
 ```
 
-Linux on x86_64 (amd64) and arm64 is supported. The server needs bash (or zsh,
+Linux on x86_64 (amd64), arm64 and 32-bit x86 (i686) is supported. The server needs bash (or zsh,
 if `$SHELL` points to it). `rg` (ripgrep) is
 optional; with it, directory listings respect `.gitignore`. Without systemd,
 e.g. in a Docker container, run `connect` instead (see below).

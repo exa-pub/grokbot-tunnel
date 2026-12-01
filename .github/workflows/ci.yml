@@ -1,6 +1,6 @@
-# CI: version → checks (lint, unit tests, end-to-end, systemd, comparison with the recorded
-# desktop client, fuzzing, generated code) and release archives in parallel → release of the
-# archives (push to main only, once every check has passed).
+# CI: version → checks (lint, unit tests on amd64 and 386, end-to-end, systemd, comparison with
+# the recorded desktop client, fuzzing, generated code) and release archives in parallel → release
+# of the archives (push to main only, once every check has passed).
 #
 # Version = latest vX.Y.Z tag + bump based on conventional commits since that tag:
 #   `type!:` / `BREAKING CHANGE:` → major (minor before 1.0), `feat:` → minor, anything else → patch.
@@ -126,6 +126,26 @@ jobs:
             coverage.txt
           if-no-files-found: error
 
+  # Unit tests as a 32-bit (i686) build: 64-bit atomics alignment, int overflow,
+  # syscall struct field sizes. The race detector does not support 386.
+  test-386:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install zsh and ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh ripgrep
+
+      - name: Test
+        run: make test-386
+
   # The built binary against the fake backend (tests/e2e/fakesand).
   e2e:
     runs-on: ubuntu-latest
@@ -233,15 +253,18 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: make dist VERSION="$VERSION"
 
+      # The x86_64 runner also runs the 32-bit (i686) build.
       - name: Smoke test
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          tar -xzf dist/grokbot-tunnel-linux-amd64.tar.gz -C "$RUNNER_TEMP"
-          out="$("$RUNNER_TEMP/grokbot-tunnel-linux-amd64" --version)"
-          echo "$out"
-          grep -qF "grokbot-tunnel $VERSION " <<<"$out"
+          for arch in amd64 386; do
+            tar -xzf "dist/grokbot-tunnel-linux-$arch.tar.gz" -C "$RUNNER_TEMP"
+            out="$("$RUNNER_TEMP/grokbot-tunnel-linux-$arch" --version)"
+            echo "$arch: $out"
+            grep -qF "grokbot-tunnel $VERSION " <<<"$out"
+          done
           ls -l dist | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -251,7 +274,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, lint, test, e2e, systemd, compare, fuzz, proto, dist]
+    needs: [version, lint, test, test-386, e2e, systemd, compare, fuzz, proto, dist]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

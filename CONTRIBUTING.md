@@ -83,8 +83,8 @@ latest `vX.Y.Z` tag and the conventional commits since then: `type!:` or a
 `BREAKING CHANGE:` footer bumps the major version, `feat:` the minor one,
 anything else the patch. Pull requests are built as that version with a
 `-g<sha>` suffix, which `grokbot-tunnel update` treats as a development build.
-The release job creates the tag and a GitHub Release with the linux/amd64 and
-linux/arm64 archives and `checksums.txt`; a re-run of a released commit keeps
+The release job creates the tag and a GitHub Release with the linux/amd64,
+linux/arm64 and linux/386 (i686) archives and `checksums.txt`; a re-run of a released commit keeps
 its version and skips the release. `grokbot-tunnel update` and the update
 timer installed by `grokbot-tunnel install` download these archives, so keep
 their names and the `checksums.txt` format.

@@ -2,11 +2,13 @@ BINARY    := grokbot-tunnel
 PKG       := github.com/exa-pub/grokbot-tunnel
 VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS   := -s -w -X $(PKG)/internal/api/cli.version=$(VERSION)
-PLATFORMS := linux/amd64 linux/arm64
+PLATFORMS := linux/amd64 linux/arm64 linux/386
+# 386 is i686; softfloat also runs on CPUs without SSE2 (GO386 is ignored elsewhere).
+GO386     ?= softfloat
 GOLANGCI_LINT ?= golangci-lint
 FUZZTIME  ?= 10s
 
-.PHONY: all build test test-race e2e systemd-test compare-image compare compare-record compare-golden compare-oracle fuzz \
+.PHONY: all build test test-race test-386 e2e systemd-test compare-image compare compare-record compare-golden compare-oracle fuzz \
 	shellcheck lint proto proto-check dist clean
 
 all: lint test build
@@ -21,7 +23,7 @@ dist:
 	@for platform in $(PLATFORMS); do \
 		os=$${platform%/*}; arch=$${platform#*/}; name=$(BINARY)-$$os-$$arch; \
 		echo "build $$name $(VERSION)"; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch GO386=$(GO386) \
 			go build -trimpath -ldflags="$(LDFLAGS)" -o dist/$$name ./cmd/grokbot-tunnel || exit 1; \
 		tar -C dist -czf dist/$$name.tar.gz $$name || exit 1; \
 		rm dist/$$name; \
@@ -35,6 +37,11 @@ test:
 # COVERPROFILE=coverage.out also writes a coverage profile.
 test-race:
 	go test -race $(if $(COVERPROFILE),-coverprofile=$(COVERPROFILE)) ./...
+
+# Unit tests as a 32-bit (i686) build; an amd64 host runs them natively. The
+# race detector does not support 386.
+test-386:
+	CGO_ENABLED=0 GOARCH=386 GO386=$(GO386) go test ./...
 
 # Runs the built binary against the fake backend in tests/e2e/fakesand.
 e2e:
