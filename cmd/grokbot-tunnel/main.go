@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"github.com/exa-pub/grokbot-tunnel/internal/app"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/ish"
 )
 
 // stopSignals returns the signals that stop the program cleanly. SIGHUP comes
@@ -24,6 +25,9 @@ func stopSignals() []os.Signal {
 }
 
 func main() {
+	if err := ish.Setup(); err != nil {
+		log.Printf("iSH: ignore SIGSYS: %v", err)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), stopSignals()...)
 	err := app.Run(ctx, os.Args[1:])
 	stop()
