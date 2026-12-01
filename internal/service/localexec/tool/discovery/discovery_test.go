@@ -139,16 +139,18 @@ func TestDiscoveryReadsLargeClaudeConfig(t *testing.T) {
 }
 
 // Like the desktop, a repeated request keeps its first, oldest time (F7d).
-func TestDiscoveryDedupKeepsFirst(t *testing.T) {
+// A repeated request keeps its newest entry, as on the desktop since 1.4.
+func TestDiscoveryDedupKeepsNewest(t *testing.T) {
 	e := discoverySetup(t)
-	put(t, filepath.Join(e.cfg.CodexHome, "history.jsonl"), `{"text":"same","ts":1700000000}`+"\n"+`{"text":"same","ts":1700000100}`+"\n")
+	put(t, filepath.Join(e.cfg.CodexHome, "history.jsonl"),
+		`{"text":"same","ts":1700000000}`+"\n"+`{"text":"same","ts":1700000100}`+"\n"+`{"text":"same","ts":1700000050}`+"\n")
 	b, err := e.Discover(context.Background(), "codex")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var r discoveryResult
 	json.Unmarshal(b, &r)
-	if len(r.Items) != 1 || r.Items[0].at() != 1700000000000 {
+	if len(r.Items) != 1 || r.Items[0].at() != 1700000100000 {
 		t.Fatal(string(b))
 	}
 }

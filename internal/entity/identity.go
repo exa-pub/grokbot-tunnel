@@ -78,6 +78,16 @@ func (id Identity) Expiry() time.Time {
 	return time.Time{}
 }
 
+// TokenExpiry returns the exp claim of a JWT, and false if token is not a JWT
+// with one.
+func TokenExpiry(token string) (time.Time, bool) {
+	exp := claims(token).Exp
+	if exp == 0 {
+		return time.Time{}, false
+	}
+	return time.Unix(exp, 0), true
+}
+
 // jwtClaims holds the JWT claims this client uses.
 type jwtClaims struct {
 	Exp int64  `json:"exp"`

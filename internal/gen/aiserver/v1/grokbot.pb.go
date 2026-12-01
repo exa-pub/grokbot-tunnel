@@ -155,6 +155,8 @@ type GetMeResponse struct {
 	AdminSessionManagementEnabled            bool                   `protobuf:"varint,23,opt,name=admin_session_management_enabled,json=adminSessionManagementEnabled,proto3" json:"admin_session_management_enabled,omitempty"`
 	HasIndividualPlan                        *bool                  `protobuf:"varint,24,opt,name=has_individual_plan,json=hasIndividualPlan,proto3,oneof" json:"has_individual_plan,omitempty"`
 	MembershipType                           *string                `protobuf:"bytes,25,opt,name=membership_type,json=membershipType,proto3,oneof" json:"membership_type,omitempty"`
+	UseCase                                  *string                `protobuf:"bytes,28,opt,name=use_case,json=useCase,proto3,oneof" json:"use_case,omitempty"`
+	PersonalTeamDeployEnabled                *bool                  `protobuf:"varint,29,opt,name=personal_team_deploy_enabled,json=personalTeamDeployEnabled,proto3,oneof" json:"personal_team_deploy_enabled,omitempty"`
 	unknownFields                            protoimpl.UnknownFields
 	sizeCache                                protoimpl.SizeCache
 }
@@ -362,6 +364,20 @@ func (x *GetMeResponse) GetMembershipType() string {
 		return *x.MembershipType
 	}
 	return ""
+}
+
+func (x *GetMeResponse) GetUseCase() string {
+	if x != nil && x.UseCase != nil {
+		return *x.UseCase
+	}
+	return ""
+}
+
+func (x *GetMeResponse) GetPersonalTeamDeployEnabled() bool {
+	if x != nil && x.PersonalTeamDeployEnabled != nil {
+		return *x.PersonalTeamDeployEnabled
+	}
+	return false
 }
 
 type GetMeRequest struct {
@@ -1239,6 +1255,7 @@ type GrokBotUserComputerLocalToolResult struct {
 	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
 	OutputJson    string                 `protobuf:"bytes,2,opt,name=output_json,json=outputJson,proto3" json:"output_json,omitempty"`
 	Error         string                 `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	ReasonCode    string                 `protobuf:"bytes,4,opt,name=reason_code,json=reasonCode,proto3" json:"reason_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1290,6 +1307,13 @@ func (x *GrokBotUserComputerLocalToolResult) GetOutputJson() string {
 func (x *GrokBotUserComputerLocalToolResult) GetError() string {
 	if x != nil {
 		return x.Error
+	}
+	return ""
+}
+
+func (x *GrokBotUserComputerLocalToolResult) GetReasonCode() string {
+	if x != nil {
+		return x.ReasonCode
 	}
 	return ""
 }
@@ -3833,7 +3857,7 @@ var File_aiserver_v1_grokbot_proto protoreflect.FileDescriptor
 
 const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\n" +
-	"\x19aiserver/v1/grokbot.proto\x12\vaiserver.v1\"\xc3\f\n" +
+	"\x19aiserver/v1/grokbot.proto\x12\vaiserver.v1\"\xd7\r\n" +
 	"\rGetMeResponse\x12\x17\n" +
 	"\aauth_id\x18\x01 \x01(\tR\x06authId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x05R\x06userId\x12\x19\n" +
@@ -3863,7 +3887,9 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\rsignup_source\x18\x16 \x01(\tH\x13R\fsignupSource\x88\x01\x01\x12G\n" +
 	" admin_session_management_enabled\x18\x17 \x01(\bR\x1dadminSessionManagementEnabled\x123\n" +
 	"\x13has_individual_plan\x18\x18 \x01(\bH\x14R\x11hasIndividualPlan\x88\x01\x01\x12,\n" +
-	"\x0fmembership_type\x18\x19 \x01(\tH\x15R\x0emembershipType\x88\x01\x01B\b\n" +
+	"\x0fmembership_type\x18\x19 \x01(\tH\x15R\x0emembershipType\x88\x01\x01\x12\x1e\n" +
+	"\buse_case\x18\x1c \x01(\tH\x16R\auseCase\x88\x01\x01\x12D\n" +
+	"\x1cpersonal_team_deploy_enabled\x18\x1d \x01(\bH\x17R\x19personalTeamDeployEnabled\x88\x01\x01B\b\n" +
 	"\x06_emailB\r\n" +
 	"\v_first_nameB\f\n" +
 	"\n" +
@@ -3890,7 +3916,9 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\x13_email_is_syntheticB\x10\n" +
 	"\x0e_signup_sourceB\x16\n" +
 	"\x14_has_individual_planB\x12\n" +
-	"\x10_membership_type\"\xcf\x03\n" +
+	"\x10_membership_typeB\v\n" +
+	"\t_use_caseB\x1f\n" +
+	"\x1d_personal_team_deploy_enabled\"\xcf\x03\n" +
 	"\fGetMeRequest\x12\x1c\n" +
 	"\ateam_id\x18\x01 \x01(\x05H\x00R\x06teamId\x88\x01\x01\x125\n" +
 	"\x14source_site_hostname\x18\x02 \x01(\tH\x01R\x12sourceSiteHostname\x88\x01\x01\x12>\n" +
@@ -3970,12 +3998,14 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\n" +
 	"size_bytes\x18\x02 \x01(\x04R\tsizeBytes\"G\n" +
 	"-GrokBotUserComputerLocalToolPermissionPending\x12\x16\n" +
-	"\x06reason\x18\x01 \x01(\tR\x06reason\"s\n" +
+	"\x06reason\x18\x01 \x01(\tR\x06reason\"\x94\x01\n" +
 	"\"GrokBotUserComputerLocalToolResult\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1f\n" +
 	"\voutput_json\x18\x02 \x01(\tR\n" +
 	"outputJson\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\tR\x05error\"U\n" +
+	"\x05error\x18\x03 \x01(\tR\x05error\x12\x1f\n" +
+	"\vreason_code\x18\x04 \x01(\tR\n" +
+	"reasonCode\"U\n" +
 	"$GrokBotUserComputerLocalToolAccepted\x12-\n" +
 	"\x12permission_granted\x18\x01 \x01(\bR\x11permissionGranted\"%\n" +
 	"#GrokBotUserComputerMessagesAccepted\"\xa4\x01\n" +

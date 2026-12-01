@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the desktop release the reference data comes from.
-const Version = "1.3.0"
+const Version = "1.4.0"
 
 // PureFunctions is pure-functions.json.
 type PureFunctions struct {
@@ -41,10 +41,11 @@ type DiscoveryTitle struct {
 // Denylist is a command checked against the rules of an administrator's
 // denylist: the simple commands found in it and, if it is refused, why.
 type Denylist struct {
-	Command  string
-	Rules    []string
-	Reason   *string
-	Commands []string
+	Command       string
+	Rules         []string
+	Reason        *string
+	Commands      []string
+	ParsingFailed bool // the desktop found commands but did not take the command as parsed
 }
 
 // CommandTitle is the title of a command with a namespace.

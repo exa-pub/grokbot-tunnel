@@ -32,6 +32,8 @@ export class Bundle {
     this.modules = new Map();
     this.context = vm.createContext({
       Buffer, Math, TextDecoder: util.TextDecoder, TextEncoder: util.TextEncoder, process: {platform: 'linux', env: {}},
+      // Since 1.4 the bash parser keeps to a time budget.
+      performance,
       require: name => {
         if (this.modules.has(name)) return this.modules.get(name)();
         if (!allowed.has(name)) throw new Error(`the bundle requires ${name}: give a stub for what uses it`);

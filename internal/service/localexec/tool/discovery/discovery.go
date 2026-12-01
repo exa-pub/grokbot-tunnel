@@ -126,10 +126,11 @@ func (dd *Discoverer) Discover(ctx context.Context, source string) ([]byte, erro
 	}
 	setup := dedupItems(d.setup)
 	setup = setup[:min(len(setup), maxSetupItems)]
-	// Like the desktop (KJe), a repeated request keeps its first, oldest
-	// entry; then the newest come first.
-	sessions := dedupItems(d.sessions)
+	// Like the desktop since 1.4 (qTe), the newest come first and a repeated
+	// request keeps its newest entry: sorted, then deduplicated.
+	sessions := slices.Clone(d.sessions)
 	slices.SortStableFunc(sessions, func(a, b discoveryItem) int { return cmp.Compare(b.at(), a.at()) })
+	sessions = dedupItems(sessions)
 	sessions = sessions[:min(len(sessions), maxItems-len(setup))]
 	result.Items = append(setup, sessions...)
 	result.SessionCount = max(d.sessionFiles, len(sessions))

@@ -27,6 +27,8 @@ message GetMeResponse {
   bool admin_session_management_enabled = 23;
   optional bool has_individual_plan = 24;
   optional string membership_type = 25;
+  optional string use_case = 28;
+  optional bool personal_team_deploy_enabled = 29;
 }
 message GetMeRequest {
   optional int32 team_id = 1;
@@ -101,6 +103,7 @@ message GrokBotUserComputerLocalToolResult {
   string status = 1;
   string output_json = 2;
   string error = 3;
+  string reason_code = 4;
 }
 message GrokBotUserComputerLocalToolAccepted {
   bool permission_granted = 1;
