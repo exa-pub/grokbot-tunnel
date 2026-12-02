@@ -25,35 +25,34 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/uuid"
 )
 
-// OAuth clients used for token refresh. Development backends have their own,
-// as in the desktop's zh.
-const (
-	ClientID    = "KbZUR41cY7W6zRSdpSUJ7I7mLYBKOCmB"
-	DevClientID = "OzaBXLClY5CAGxNzUhQ2vlknpi07tGuE"
-)
-
 // RefreshUserAgent is the User-Agent of token refreshes. The desktop sends
 // them with the global fetch of Electron's Node rather than the bundled
 // undici that polls the login.
 const RefreshUserAgent = "node"
 
-// ClientIDFor returns the OAuth client for the backend at base: override if
-// set (SAND_AUTH_CLIENT_ID), DevClientID for loopback, *.lclhst.build and
-// dev-staging.cursor.sh, else ClientID.
-func ClientIDFor(base, override string) string {
-	if override != "" {
-		return override
+// DevAuthFlow reports whether the backend at base uses the development auth
+// flow, like the desktop's devAuthFlowOf (since 1.6, which replaced the OAuth
+// client IDs): override, SAND_DEV_AUTH_FLOW, if it reads as a boolean (1 or
+// true, 0 or false, trimmed, in any case), else whether base is a
+// development backend: loopback, *.lclhst.build or dev-staging.cursor.sh.
+// Logins of the production flow are bound to a DPoP key.
+func DevAuthFlow(base, override string) bool {
+	switch strings.ToLower(strings.TrimSpace(override)) {
+	case "1", "true":
+		return true
+	case "0", "false":
+		return false
 	}
 	u, err := url.Parse(base)
 	if err != nil {
-		return ClientID
+		return false
 	}
 	switch host := strings.ToLower(u.Hostname()); {
 	case host == "localhost", host == "127.0.0.1", host == "::1",
 		strings.HasSuffix(host, ".lclhst.build"), host == "dev-staging.cursor.sh":
-		return DevClientID
+		return true
 	}
-	return ClientID
+	return false
 }
 
 // Login polling follows the desktop's Ddn: at most pollAttempts polls,
@@ -351,22 +350,18 @@ func teamID(raw json.RawMessage) string {
 	return strconv.FormatInt(int64(n), 10)
 }
 
-// Refresh exchanges a refresh token for new tokens with the OAuth client
-// clientID; empty means ClientIDFor(base, ""). The refresh token in the
-// result is empty if the server did not rotate it. A refresh token bound to
-// a DPoP key (dpop:v1:) is sent with a proof, and a rotated one stays bound
-// to the same key (vwe); one whose key cannot be read ends the session, as
-// the desktop revokes it.
-func Refresh(ctx context.Context, h *http.Client, base, clientID, refreshToken string) (entity.Identity, error) {
-	if clientID == "" {
-		clientID = ClientIDFor(base, "")
-	}
+// Refresh exchanges a refresh token for new tokens. Like the desktop since
+// 1.6 (runRefreshAccessToken), the request carries no client_id. The refresh
+// token in the result is empty if the server did not rotate it. A refresh
+// token bound to a DPoP key (dpop:v1:) is sent with a proof, and a rotated
+// one stays bound to the same key (vwe); one whose key cannot be read ends
+// the session, as the desktop revokes it.
+func Refresh(ctx context.Context, h *http.Client, base, refreshToken string) (entity.Identity, error) {
 	token, key, err := unwrapRefresh(refreshToken)
 	if err != nil {
 		return entity.Identity{}, fmt.Errorf("%w: %w", entity.ErrLogout, err)
 	}
 	b, err := json.Marshal(map[string]string{
-		"client_id":     clientID,
 		"grant_type":    "refresh_token",
 		"refresh_token": token,
 	})

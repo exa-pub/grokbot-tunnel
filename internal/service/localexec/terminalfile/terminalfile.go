@@ -121,8 +121,8 @@ func (t *File) WriteText(text string) {
 }
 
 // Truncated appends the desktop's marker for stream name, "stdout" or
-// "stderr", cut at MaxStream.
-func (t *File) Truncated(name string) { t.WriteText(truncated(name)) }
+// "stderr", cut at MaxStream after kept bytes.
+func (t *File) Truncated(name string, kept int) { t.WriteText(truncated(name, kept)) }
 
 // Stream returns the writer of output stream name, "stdout" or "stderr". Like
 // the desktop's shell core executor, it decodes the output as UTF-8, with
@@ -156,7 +156,7 @@ func (s *stream) Write(b []byte) (int, error) {
 	if s.written+len(b) > MaxStream {
 		s.trimmed = true
 		s.flush()
-		s.t.write(truncated(s.name))
+		s.t.write(truncated(s.name, s.written))
 		return len(b), nil
 	}
 	s.written += len(b)
@@ -307,10 +307,12 @@ func quote(s string) string {
 	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`).Replace(s) + `"`
 }
 
-// truncated is the desktop's marker for stream name cut at MaxStream (gN).
-func truncated(name string) string {
-	return fmt.Sprintf("\n[%s truncated by cursor: the command wrote more than %d characters to %s; "+
-		"only the first %d were captured and the rest was dropped from this file]\n", name, MaxStream, name, MaxStream)
+// truncated is the desktop's marker for stream name cut at MaxStream (Zx).
+// Since 1.6 it counts bytes and names the kept ones: those of the writes
+// before the one that would exceed MaxStream (keptBytes).
+func truncated(name string, kept int) string {
+	return fmt.Sprintf("\n[%s truncated by cursor: the command wrote more than %d bytes to %s; "+
+		"only the first %d bytes were captured and the rest was dropped from this file]\n", name, MaxStream, name, kept)
 }
 
 // padEnd pads s to the desktop's field width of 9.

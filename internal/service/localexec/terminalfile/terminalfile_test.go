@@ -107,12 +107,29 @@ func TestStreamTrimmed(t *testing.T) {
 	b, err := os.ReadFile(f.Name())
 	require.NoError(t, err)
 	data := string(b)
-	assert.Contains(t, data, "oooabc�\n[stdout truncated by cursor: the command wrote more than 1048576 characters to stdout; "+
-		"only the first 1048576 were captured and the rest was dropped from this file]\n\n[stderr truncated by cursor: ")
+	assert.Contains(t, data, "oooabc�\n[stdout truncated by cursor: the command wrote more than 1048576 bytes to stdout; "+
+		"only the first 1048576 bytes were captured and the rest was dropped from this file]\n\n[stderr truncated by cursor: ")
 	assert.Contains(t, data, "dropped from this file]\n\n---\nexit_code: unknown\n")
 	assert.Contains(t, data, "---\n"+strings.Repeat("e", terminalfile.MaxStream)+"ooo")
 	assert.NotContains(t, data, "lost-output")
 	assert.NotContains(t, data, "after exit")
+}
+
+// Since 1.6 the marker names the bytes kept: those of the writes before the
+// one that would exceed MaxStream, here fewer than MaxStream.
+func TestStreamTrimmedKeptBytes(t *testing.T) {
+	f, err := os.Create(filepath.Join(t.TempDir(), "1000.txt"))
+	require.NoError(t, err)
+	tf, err := terminalfile.Start(f, terminalfile.Command{Started: time.Now()}, "")
+	require.NoError(t, err)
+	stdout := tf.Stream("stdout")
+	_, _ = stdout.Write([]byte(strings.Repeat("o", terminalfile.MaxStream-10)))
+	_, _ = stdout.Write([]byte(strings.Repeat("x", 20)))
+	require.NoError(t, tf.Exit("0", false))
+	b, err := os.ReadFile(f.Name())
+	require.NoError(t, err)
+	assert.Contains(t, string(b), "[stdout truncated by cursor: the command wrote more than 1048576 bytes to stdout; "+
+		"only the first 1048566 bytes were captured and the rest was dropped from this file]\n")
 }
 
 // Like the desktop, output is written decoded as UTF-8: invalid bytes become

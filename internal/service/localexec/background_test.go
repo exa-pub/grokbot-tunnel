@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -326,11 +327,17 @@ func TestTerminalStreamTrimmed(t *testing.T) {
 	} {
 		e := setup(t)
 		data := waitTerminal(t, e, collect(t, e, execFrame(msg)))
-		if strings.Count(data, "[stdout truncated by cursor: the command wrote more than 1048576 characters to stdout;") != 1 {
+		if strings.Count(data, "[stdout truncated by cursor: the command wrote more than 1048576 bytes to stdout;") != 1 {
 			t.Fatalf("%s: no single marker", msg)
 		}
-		if n := strings.Count(data, "a\n") * 2; n > terminalfile.MaxStream || n < terminalfile.MaxStream/2 {
+		n := strings.Count(data, "a\n") * 2
+		if n > terminalfile.MaxStream || n < terminalfile.MaxStream/2 {
 			t.Fatalf("%s: %d bytes of stdout kept", msg, n)
+		}
+		// Since 1.6 the marker names the bytes kept (the desktop's keptBytes).
+		// Pipe chunks are even, so none ends inside an "a\n".
+		if m := regexp.MustCompile(`only the first (\d+) bytes were captured`).FindStringSubmatch(data); m == nil || m[1] != strconv.Itoa(n) {
+			t.Fatalf("%s: marker %v, %d bytes kept", msg, m, n)
 		}
 		if !strings.Contains(data, "err\n") {
 			t.Fatalf("%s: stderr lost", msg)

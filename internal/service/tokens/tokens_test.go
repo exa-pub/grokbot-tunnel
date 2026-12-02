@@ -253,18 +253,20 @@ func TestRefreshFailureKeepsLogin(t *testing.T) {
 	}
 }
 
-func TestRefreshUsesClientID(t *testing.T) {
+// Since 1.6 the desktop's refresh names no OAuth client.
+func TestRefreshSendsNoClientID(t *testing.T) {
 	var got atomic.Value
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]string
 		json.NewDecoder(r.Body).Decode(&body)
-		got.Store(body["client_id"])
+		_, has := body["client_id"]
+		got.Store(has)
 		json.NewEncoder(w).Encode(map[string]string{"access_token": "a2"})
 	}))
 	defer s.Close()
-	source := &TokenSource{Store: &staterepo.Store{Dir: t.TempDir()}, HTTP: s.Client(), Base: s.URL, ClientID: "custom",
+	source := &TokenSource{Store: &staterepo.Store{Dir: t.TempDir()}, HTTP: s.Client(), Base: s.URL,
 		Identity: entity.Identity{RefreshToken: "r"}}
-	if _, err := source.Token(context.Background(), true); err != nil || got.Load() != "custom" {
+	if _, err := source.Token(context.Background(), true); err != nil || got.Load() != false {
 		t.Fatal(err, got.Load())
 	}
 }
