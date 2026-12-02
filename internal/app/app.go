@@ -15,7 +15,6 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/exa-pub/grokbot-tunnel/internal/adapter/oauth"
 	"github.com/exa-pub/grokbot-tunnel/internal/adapter/sandapi"
 	"github.com/exa-pub/grokbot-tunnel/internal/adapter/systemd"
 	"github.com/exa-pub/grokbot-tunnel/internal/api/cli"
@@ -145,7 +144,7 @@ type user struct {
 
 func (e *env) user(identity entity.Identity) *user {
 	tokens := &tokens.TokenSource{
-		Store: e.store, HTTP: e.rest, Base: e.base, ClientID: oauth.ClientIDFor(e.base, authClientID()), Identity: identity,
+		Store: e.store, HTTP: e.rest, Base: e.base, Identity: identity,
 	}
 	u := &user{
 		tokens:    tokens,

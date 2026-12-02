@@ -136,7 +136,7 @@ func (w *streamWriter) Write(b []byte) (int, error) {
 		o.emit(w.event, held)
 		w.trimmed = true
 		if o.detached {
-			o.file.Truncated(w.name)
+			o.file.Truncated(w.name, w.sent)
 		}
 	}
 	return len(b), nil

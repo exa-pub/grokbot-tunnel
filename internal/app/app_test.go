@@ -4,9 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/exa-pub/grokbot-tunnel/internal/adapter/oauth"
 	"github.com/exa-pub/grokbot-tunnel/internal/adapter/sandapi"
-	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 )
 
 // Like the desktop's clients, auth REST and RPC speak only HTTP/1.1.
@@ -28,23 +26,28 @@ func TestClientsSpeakHTTP1(t *testing.T) {
 	}
 }
 
-// The OAuth client follows the backend and SAND_AUTH_CLIENT_ID, as in the
-// desktop's zh.
-func TestTokensClientID(t *testing.T) {
-	testStore(t)
-	for _, tc := range []struct{ backend, override, want string }{
-		{"", "", oauth.ClientID},
-		{"http://localhost:4000", "", oauth.DevClientID},
-		{"", "custom", "custom"},
+// The auth flow follows the backend and SAND_DEV_AUTH_FLOW, and the login
+// page the flow, as in the desktop's devAuthFlowOf and cI.
+func TestAuthFlow(t *testing.T) {
+	for _, tc := range []struct {
+		backend, override, website string
+		dev                        bool
+	}{
+		{"", "", "https://cursor.com", false},
+		{"http://localhost:4000", "", "https://localhost:4443", true},
+		{"http://localhost:4000", "0", "https://cursor.com", false},
+		{"", "true", "https://localhost:4443", true},
 	} {
 		t.Setenv("SAND_BACKEND_URL", tc.backend)
-		t.Setenv("SAND_AUTH_CLIENT_ID", tc.override)
-		e, err := newEnv("")
-		if err != nil {
-			t.Fatal(err)
+		t.Setenv("SAND_DEV_AUTH_FLOW", tc.override)
+		t.Setenv("SAND_CURSOR_WEBSITE_URL", "")
+		t.Setenv("CURSOR_WEBSITE_URL", "")
+		if dev := devAuthFlow(backendURL()); dev != tc.dev || websiteURL(dev) != tc.website {
+			t.Errorf("%+v: got %v, %s", tc, dev, websiteURL(dev))
 		}
-		if got := e.user(entity.Identity{}).tokens.ClientID; got != tc.want {
-			t.Errorf("%+v: got %s", tc, got)
-		}
+	}
+	t.Setenv("SAND_CURSOR_WEBSITE_URL", "https://site.example/")
+	if got := websiteURL(true); got != "https://site.example" {
+		t.Fatal(got)
 	}
 }

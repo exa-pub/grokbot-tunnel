@@ -1,0 +1,23 @@
+{
+  "ranges": "CRt",
+  "streamReader": "fUe",
+  "trimToMaxChars": "tce",
+  "mostlyUtf8": "qp",
+  "discoveryMissing": "lre",
+  "discoveryTitle": "Ll",
+  "commandTitle": "hTe",
+  "parseCommand": "Op",
+  "parseWorker": "vbe",
+  "denylist": "gx",
+  "terminalHeader": "Xx",
+  "classifyFormat": "fve",
+  "detectFormat": "Z8t",
+  "classifyAll": "mw",
+  "format": "dve",
+  "imageFit": "bLe",
+  "fs": "rce",
+  "jschardet": "sve",
+  "iconv": "ed",
+  "iconvName": "w0",
+  "encodingLabel": "x0"
+}

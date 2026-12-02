@@ -25,7 +25,6 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	"github.com/exa-pub/grokbot-tunnel/internal/adapter/oauth"
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	rpc "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1/aiserverv1connect"
@@ -98,10 +97,10 @@ func New(t testing.TB) *Server {
 
 // Env returns the environment that points the CLI at s.
 func (s *Server) Env() []string {
-	// The production OAuth client: its logins are bound to a DPoP key.
+	// The production auth flow: its logins are bound to a DPoP key.
 	return []string{
 		"SAND_BACKEND_URL=" + s.URL, "SAND_CURSOR_WEBSITE_URL=https://example.invalid",
-		"SAND_AUTH_CLIENT_ID=" + oauth.ClientID,
+		"SAND_DEV_AUTH_FLOW=0",
 	}
 }
 

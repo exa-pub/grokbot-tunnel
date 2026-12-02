@@ -170,24 +170,30 @@ func TestSelectedTeamID(t *testing.T) {
 	}
 }
 
-func TestClientIDFor(t *testing.T) {
-	for base, want := range map[string]string{
-		"https://api2.cursor.sh":           ClientID,
-		"http://localhost:8000":            DevClientID,
-		"http://127.0.0.1:8000":            DevClientID,
-		"http://[::1]:8000":                DevClientID,
-		"https://API.box.lclhst.build":     DevClientID,
-		"https://dev-staging.cursor.sh/":   DevClientID,
-		"https://staging.cursor.sh":        ClientID,
-		"https://lclhst.build.example.com": ClientID,
-		"://bad":                           ClientID,
+func TestDevAuthFlow(t *testing.T) {
+	for base, want := range map[string]bool{
+		"https://api2.cursor.sh":           false,
+		"http://localhost:8000":            true,
+		"http://127.0.0.1:8000":            true,
+		"http://[::1]:8000":                true,
+		"https://API.box.lclhst.build":     true,
+		"https://dev-staging.cursor.sh/":   true,
+		"https://staging.cursor.sh":        false,
+		"https://lclhst.build.example.com": false,
+		"://bad":                           false,
 	} {
-		if got := ClientIDFor(base, ""); got != want {
-			t.Errorf("%s: got %s, want %s", base, got, want)
+		if got := DevAuthFlow(base, ""); got != want {
+			t.Errorf("%s: got %v, want %v", base, got, want)
 		}
 	}
-	if got := ClientIDFor("https://api2.cursor.sh", "custom"); got != "custom" {
-		t.Fatal(got)
+	// SAND_DEV_AUTH_FLOW: a boolean overrides the backend, anything else not.
+	for override, want := range map[string]bool{"1": true, " TRUE ": true, "0": false, "False": false, "yes": true, "": true} {
+		if got := DevAuthFlow("http://localhost:8000", override); got != want {
+			t.Errorf("localhost, %q: got %v, want %v", override, got, want)
+		}
+	}
+	if !DevAuthFlow("https://api2.cursor.sh", "true") {
+		t.Fatal("override ignored")
 	}
 }
 
@@ -200,16 +206,13 @@ func TestRefreshRequest(t *testing.T) {
 		fmt.Fprint(w, `{"access_token":"a","refresh_token":"r2","expires_in":60}`)
 	}))
 	defer s.Close()
-	next, err := Refresh(context.Background(), s.Client(), s.URL, "", "r")
+	next, err := Refresh(context.Background(), s.Client(), s.URL, "r")
 	if err != nil || next.AccessToken != "a" || next.RefreshToken != "r2" || next.ExpiresAtMS == 0 {
 		t.Fatal(next, err)
 	}
-	// httptest listens on loopback, a development backend.
-	if got["client_id"] != DevClientID || got["grant_type"] != "refresh_token" || got["refresh_token"] != "r" || agent != RefreshUserAgent {
+	// Since 1.6 only the grant, without a client_id.
+	if len(got) != 2 || got["grant_type"] != "refresh_token" || got["refresh_token"] != "r" || agent != RefreshUserAgent {
 		t.Fatal(got, agent)
-	}
-	if _, err = Refresh(context.Background(), s.Client(), s.URL, "custom", "r"); err != nil || got["client_id"] != "custom" {
-		t.Fatal(got, err)
 	}
 }
 
@@ -224,13 +227,13 @@ func TestRefreshShouldLogoutOnlyOnSuccess(t *testing.T) {
 	defer s.Close()
 	for _, code := range []int{400, 401, 403, 500, 502} {
 		status.Store(int32(code))
-		_, err := Refresh(context.Background(), s.Client(), s.URL, "", "r")
+		_, err := Refresh(context.Background(), s.Client(), s.URL, "r")
 		if err == nil || errors.Is(err, entity.ErrLogout) || err.Error() != fmt.Sprintf("refresh failed: HTTP %d", code) {
 			t.Fatal(code, err)
 		}
 	}
 	status.Store(http.StatusOK)
-	if _, err := Refresh(context.Background(), s.Client(), s.URL, "", "r"); !errors.Is(err, entity.ErrLogout) {
+	if _, err := Refresh(context.Background(), s.Client(), s.URL, "r"); !errors.Is(err, entity.ErrLogout) {
 		t.Fatal(err)
 	}
 }

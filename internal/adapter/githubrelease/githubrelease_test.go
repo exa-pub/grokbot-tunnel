@@ -15,7 +15,7 @@ import (
 )
 
 func script(version string) []byte {
-	return []byte("#!/bin/sh\necho 'grokbot-tunnel " + version + " (Sand protocol 1.4.0)'\n")
+	return []byte("#!/bin/sh\necho 'grokbot-tunnel " + version + " (Sand protocol 1.6.0)'\n")
 }
 
 type entry struct {

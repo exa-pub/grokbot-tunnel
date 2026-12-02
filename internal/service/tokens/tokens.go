@@ -51,7 +51,6 @@ type TokenSource struct {
 	Store    *staterepo.Store
 	HTTP     *http.Client
 	Base     string
-	ClientID string // OAuth client; empty means oauth.ClientIDFor(Base, "")
 	Identity entity.Identity
 
 	rejectedAt time.Time            // when Rejected last refreshed
@@ -314,7 +313,7 @@ func (s *TokenSource) refresh(ctx context.Context, f *flight) (string, error) {
 	}
 	httpCtx, cancelHTTP := context.WithTimeout(ctx, refreshTimeout)
 	defer cancelHTTP()
-	next, err := oauth.Refresh(httpCtx, s.HTTP, s.Base, s.ClientID, grantToken(id))
+	next, err := oauth.Refresh(httpCtx, s.HTTP, s.Base, grantToken(id))
 	if errors.Is(err, entity.ErrLogout) {
 		return "", s.logout(f, onDisk == id.RefreshToken, err)
 	}

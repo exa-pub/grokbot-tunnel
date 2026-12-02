@@ -55,7 +55,7 @@ var proxyURLs = []string{"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy
 // and CURSOR_ ones select the server, and networkEnv reaches it.
 var serviceEnv = append([]string{
 	"PATH", "SHELL",
-	"SAND_BACKEND_URL", "SAND_CURSOR_WEBSITE_URL", "SAND_CLIENT_APP_VERSION", "SAND_AUTH_CLIENT_ID",
+	"SAND_BACKEND_URL", "SAND_CURSOR_WEBSITE_URL", "SAND_CLIENT_APP_VERSION", "SAND_DEV_AUTH_FLOW",
 	"CURSOR_API_BASE_URL", "CURSOR_WEBSITE_URL",
 }, networkEnv...)
 

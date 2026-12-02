@@ -292,7 +292,7 @@ func TestRefreshDPoP(t *testing.T) {
 	defer s.Close()
 	t.Cleanup(func() { refreshClock = serverClock{} })
 
-	next, err := Refresh(context.Background(), s.Client(), s.URL, "", wrapRefresh("session_rt_old", k))
+	next, err := Refresh(context.Background(), s.Client(), s.URL, wrapRefresh("session_rt_old", k))
 	require.NoError(t, err)
 	assert.Equal(t, "a2", next.AccessToken)
 	token, key, err := unwrapRefresh(next.RefreshToken)
@@ -302,17 +302,17 @@ func TestRefreshDPoP(t *testing.T) {
 
 	calls.Store(0)
 	skew.Store(true)
-	_, err = Refresh(context.Background(), s.Client(), s.URL, "", wrapRefresh("session_rt_old", k))
+	_, err = Refresh(context.Background(), s.Client(), s.URL, wrapRefresh("session_rt_old", k))
 	require.NoError(t, err)
 	assert.Equal(t, int32(2), calls.Load())
 
 	// A refused proof without a clock that moved is not sent again.
 	calls.Store(0)
-	_, err = Refresh(context.Background(), s.Client(), s.URL, "", wrapRefresh("session_rt_old", k))
+	_, err = Refresh(context.Background(), s.Client(), s.URL, wrapRefresh("session_rt_old", k))
 	require.EqualError(t, err, "refresh failed: HTTP 401")
 	assert.Equal(t, int32(1), calls.Load())
 
-	_, err = Refresh(context.Background(), s.Client(), s.URL, "", "dpop:v1:!")
+	_, err = Refresh(context.Background(), s.Client(), s.URL, "dpop:v1:!")
 	assert.True(t, errors.Is(err, entity.ErrLogout) && errors.Is(err, ErrDPoPKey), err)
 }
 
