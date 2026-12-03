@@ -49,6 +49,18 @@ func TestReferenceDenylist(t *testing.T) {
 // and takes apart, which grokbot-tunnel refuses instead (see commands).
 var stricter = map[string]bool{"[ a b ]": true}
 
+// Lines that start with a backslash are fine in text and where they continue
+// the line before, and so are the usual assignments.
+func TestAnalyzable(t *testing.T) {
+	for _, command := range []string{
+		"\\rm x", "ls\n  \\rm x", "ls \\\n\\rm x", "sed 's/a/b/\n\\x'", "echo \"a\n\\b\"", "echo \"$x\n\\b\"", "cat <<EOF\na $(ls)\n\\b\nEOF",
+		"cat <<'EOF'\na\n\\b\nEOF", "cat <<\\EOF\na\n\\b\nEOF", "a= ls", "a=; ls", "a=\nls", "a= > o; ls", "a=<(x); ls", "a=$x ls", "a=\\$ ls",
+		"a=\"$\"; ls", "a=(1 2); ls", "a[b=c]=1; ls", "a=\\x ls", "while read a; do b; done <<< \"$(x)\"", "read a <<< $(x)",
+	} {
+		assert.Empty(t, Refusal(command, []string{"zz"}), command)
+	}
+}
+
 // A command in a form the desktop's grammar reads in its own way, or that
 // is not bash, is refused whatever the rules are; without rules it runs.
 func TestUnanalyzable(t *testing.T) {
@@ -56,6 +68,11 @@ func TestUnanalyzable(t *testing.T) {
 		"echo (", "echo 'open", "[ -f x", "! { ls; }", "! for i in a; do ls; done", "time { ls; }", "coproc NAME { ls; }",
 		"<<EOF cat\nbody\nEOF", "<<EOF\nbody\nEOF", "ls |& cat\necho next", "A=1 B=2\n! cat x", "A=1 B=2\n{ ls; }", "unset", "export",
 		"unset A > out", "! A=1 ls", "", "unset A", "export A=1", "A=1",
+		// Since 1.7: assignments the grammar misreads, lines that start with
+		// a backslash, also where a here-string brings an error.
+		"a=<x ls", "a=>x ls", "a=|ls", "a+=<x ls", "a[b=c]=<x; ls", "a=\\ ls; ls", "a=\\\nls; ls", "a=$ && ls", "a=x$\nls",
+		"ls\n\\rm x", "ls \\\\\n\\rm x", "ls # c\\\n\\rm x", "ls $(a\n\\rm)", "cat <<EOF\n\\a\nEOF", "cat <<'\\E'\na\n\\E",
+		"[[ -f x ]] <<< 'a\n\\b' && ls", "{ ls; } <<< $(x)", "x=1 <<< $(x)",
 	} {
 		assert.Equal(t, Unanalyzable, Refusal(command, []string{"zz"}), command)
 		assert.Empty(t, Refusal(command, nil), command)

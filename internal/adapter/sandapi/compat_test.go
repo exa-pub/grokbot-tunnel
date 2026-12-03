@@ -40,6 +40,14 @@ func TestTransportProfiles(t *testing.T) {
 				t.Fatal(err)
 			}
 			resp.Body.Close()
+			// Since 1.7 the desktop names the app where it names its source.
+			app := "grok-bot-desktop"
+			if profile == AuthREST {
+				app = ""
+			}
+			if got := headers.Get("X-Cursor-Client-App"); got != app {
+				t.Fatalf("app %q, want %q", got, app)
+			}
 			switch profile {
 			case UserRPC:
 				if headers.Get("X-Cursor-Checksum") == "" || headers.Get("Authorization") != "Bearer fake" || headers.Get("X-Ghost-Mode") != "true" {

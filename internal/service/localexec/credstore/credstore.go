@@ -39,6 +39,7 @@ const (
 	baseCursorData base = "cursor-data"
 	baseDaemon     base = "daemon"
 	baseMoltenData base = "molten-data"
+	baseDesktopApp base = "desktop-app-data"
 )
 
 // entry is one line of the desktop's table: a base, or a directory named by
@@ -61,12 +62,19 @@ var entries = []entry{
 	{base: baseConfig, path: "agent-serve/mcp-auth.json"},
 	{envDir: envAgentServe, path: "mcp-auth.json"},
 	{base: baseCursorData, path: "projects/*/mcp-auth.json"},
+	{base: baseCursorData, path: "projects/*/mcp-inline-auth.json"},
 	{base: baseDaemon, path: "mcp/mcp-auth.json"},
 	{base: baseMoltenData, path: "auth.json"},
 	{base: baseMoltenData, path: "self-hosted-worker.json"},
 	{base: baseMoltenData, path: "byok.json"},
 	{base: baseMoltenData, path: "byok-*.json"},
+	{base: baseMoltenData, path: "plugin-mcp/mcp-auth.json"},
 	{base: baseMoltenData, path: "plugin-mcp/mcp-auth-*.json"},
+	{base: baseMoltenData, path: "local-plugin-variables.json"},
+	{base: baseMoltenData, path: "local-plugin-variables-*.json"},
+	{base: baseMoltenData, path: "github-connect-flow.json"},
+	{base: baseDesktopApp, path: "User/globalStorage/state.vscdb"},
+	{base: baseDesktopApp, path: "User/globalStorage/state.vscdb-*"},
 }
 
 // Prefixes below the home directory and the configuration directories
@@ -84,6 +92,9 @@ var (
 		{"Cursor", "molten"}, {"Cursor *", "molten"}, {"code-oss-dev", "molten"},
 		{"Molten Glass"}, {"Molten Glass *"},
 	}
+	// desktopApps are the data directories of the Cursor desktop app, below
+	// the configuration directories (since 1.7).
+	desktopApps = [][]string{{"Cursor"}, {"Cursor *"}, {"code-oss-dev"}}
 )
 
 // Store answers whether a path is a credential file. Its zero value is not
@@ -226,16 +237,23 @@ func roots(e entry, home string, getenv func(string) string) []root {
 			rs = append(rs, root{dir: home, prefix: p}, root{dir: home, prefix: append(append([]string{}, p...), daemonBackends...)})
 		}
 	case baseMoltenData:
-		for _, p := range moltenHome {
-			rs = append(rs, root{dir: home, prefix: p})
-		}
+		rs = below([]string{home}, moltenHome)
 		if d, ok := absEnv(getenv, envMoltenGlass); ok {
 			rs = append(rs, root{dir: d})
 		}
-		for _, d := range configDirs(home, getenv) {
-			for _, p := range moltenConfig {
-				rs = append(rs, root{dir: d, prefix: p})
-			}
+		rs = append(rs, below(configDirs(home, getenv), moltenConfig)...)
+	case baseDesktopApp:
+		rs = below(configDirs(home, getenv), desktopApps)
+	}
+	return rs
+}
+
+// below lists the roots with every prefix in every directory.
+func below(dirs []string, prefixes [][]string) []root {
+	rs := make([]root, 0, len(dirs)*len(prefixes))
+	for _, d := range dirs {
+		for _, p := range prefixes {
+			rs = append(rs, root{dir: d, prefix: p})
 		}
 	}
 	return rs

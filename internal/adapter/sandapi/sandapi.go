@@ -22,7 +22,14 @@ import (
 )
 
 // Version is the Sand desktop version whose protocol this client speaks.
-const Version = "1.6.0"
+const Version = "1.7.0"
+
+// The header the desktop names itself in since 1.7: on its RPCs and on the
+// login requests, but not on token refreshes.
+const (
+	ClientAppHeader = "X-Cursor-Client-App"
+	ClientApp       = "grok-bot-desktop"
+)
 
 // AuthUserAgent is the bundled Undici default: ain selects "undici" when
 // neither __UNDICI_IS_NODE__ nor esbuildDetection is defined. The desktop
@@ -111,6 +118,7 @@ func (t Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	h.Set("X-Cursor-Client-Type", "sand")
 	h.Set("X-Cursor-Client-Version", v)
 	h.Set("X-Cursor-Client-OS", runtime.GOOS)
+	h.Set(ClientAppHeader, ClientApp)
 	h.Set("X-Cursor-Client-Source", "sand-desktop")
 	h.Set("X-Sand-Box-Namespace", "prod")
 	if t.Profile == ComputerRPC {

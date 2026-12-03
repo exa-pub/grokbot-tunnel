@@ -115,6 +115,8 @@ type stubCloud struct {
 	ttl                    time.Duration
 	failIssue, failSubmit  bool
 	failPoll               bool
+	slowPoll               bool          // polls run out of their deadline
+	holdPoll               chan struct{} // closed by the next poll, which then waits until it is aborted
 	submitted              []*responseFrame
 	block                  chan struct{} // holds submits until closed
 	holdFirst              chan struct{} // holds the first submit until closed
@@ -222,10 +224,21 @@ func (c *stubCloud) PollGrokBotUserComputerRequests(
 ) (*connect.Response[aiserverv1.PollGrokBotUserComputerRequestsResponse], error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if held := c.holdPoll; held != nil {
+		c.holdPoll = nil
+		close(held)
+		c.mu.Unlock()
+		<-ctx.Done()
+		c.mu.Lock()
+		return nil, ctx.Err()
+	}
 	c.polls++
 	c.pollTimeout = timeout(ctx)
 	c.pollAcks = append(c.pollAcks, r.Msg.AckIds)
 	c.pollLimits = append(c.pollLimits, r.Msg.Limit)
+	if c.slowPoll {
+		return nil, connect.NewError(connect.CodeDeadlineExceeded, errors.New("slow"))
+	}
 	if c.failPoll {
 		return nil, connect.NewError(connect.CodeUnavailable, errors.New("down"))
 	}
@@ -787,6 +800,58 @@ func TestPollFailureRetriesWithBackoff(t *testing.T) {
 	if _, _, polls := c.counts(); polls != 2 {
 		t.Fatal("failed poll not retried", polls)
 	}
+}
+
+// A poll that runs out of its 10 s is followed by one with 100 s, and that by
+// a short one again, whatever comes of it; another failure changes nothing.
+func TestLongPollAfterShortRanOut(t *testing.T) {
+	var now time.Time
+	c := &stubCloud{slowPoll: true}
+	s := stubSession(t, c, &now)
+	withCredential(s, "c", false)
+	s.stream.Start(now, "always")
+	poll := func() time.Duration {
+		now = now.Add(time.Second)
+		s.stream.Event(now, s.stream.Generation(), connectedEvent)
+		s.poll.Reset()
+		require.NoError(t, tick(t, s))
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		return c.pollTimeout
+	}
+	short := func(d time.Duration) { t.Helper(); assert.InDelta(t, controlTimeout, d, float64(time.Second)) }
+	long := func(d time.Duration) { t.Helper(); assert.InDelta(t, 100*time.Second, d, float64(time.Second)) }
+	short(poll())
+	long(poll())
+	short(poll()) // the long poll ran out too
+	c.mu.Lock()
+	c.slowPoll, c.failPoll = false, true
+	c.mu.Unlock()
+	long(poll())
+	short(poll()) // the long poll failed
+	short(poll()) // a short poll failed, but not for its deadline
+}
+
+// A stream gone silent aborts the poll in flight, whose connection may be
+// dead too, and polls again on the next tick.
+func TestRenewAbortsPoll(t *testing.T) {
+	var now time.Time
+	held := make(chan struct{})
+	c := &stubCloud{holdPoll: held}
+	s := stubSession(t, c, &now)
+	withCredential(s, "c", false)
+	s.stream.Event(now, s.stream.Start(now, "always"), connectedEvent)
+	s.poll.Request()
+	s.onTick()
+	<-held
+	require.True(t, s.poll.Polling())
+	now = now.Add(16 * time.Second)
+	s.onTick()
+	require.NoError(t, settle(t, s))
+	require.NoError(t, tick(t, s)) // without waiting for a backoff
+	_, _, polls := c.counts()
+	assert.Equal(t, 1, polls, "no poll after the aborted one")
+	assert.False(t, s.shortPollRanOut)
 }
 
 // With the stream alive, a notify or a heartbeat with pending requests polls

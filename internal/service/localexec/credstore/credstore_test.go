@@ -40,6 +40,11 @@ func TestTable(t *testing.T) {
 		".grok/build-desktop/self-hosted-worker.json", ".molten-glass/plugin-mcp/mcp-auth-x.json",
 		".config/Cursor/molten/auth.json", ".config/Cursor Nightly/molten/auth.json", ".config/code-oss-dev/molten/byok.json",
 		".config/Molten Glass/auth.json", ".config/Molten Glass 2/auth.json",
+		".cursor/projects/p/mcp-inline-auth.json", ".molten-glass/plugin-mcp/mcp-auth.json",
+		".molten-glass/local-plugin-variables.json", ".grok/build-desktop/local-plugin-variables-x.json",
+		".config/Cursor/molten/github-connect-flow.json",
+		".config/Cursor/User/globalStorage/state.vscdb", ".config/Cursor Nightly/User/globalStorage/state.vscdb-wal",
+		".config/code-oss-dev/User/globalStorage/state.vscdb.backup",
 		// Every name also with a suffix, or hidden with one (Wht).
 		".cursor/auth.json.bak", ".cursor/.auth.json.tmp", ".cursor/.auth.json.",
 	}
@@ -59,6 +64,8 @@ func TestTable(t *testing.T) {
 		".gb/a/b/auth.json", ".cursor/mcp-auth.json", ".cursor/projects/mcp-auth.json", ".grok/auth.json",
 		".grok/agent-host-daemon/mcp-auth.json", ".config/Cursor/auth.json", ".molten-glass/byok.jsonx",
 		".config/cursor", "auth.json", ".cursor", ".Cursor/auth.json",
+		".config/Cursor/User/settings.json", ".config/Cursor/User/globalStorage/storage.json",
+		".config/cursor/User/globalStorage/state.vscdb", ".config/Molten Glass/User/globalStorage/state.vscdb",
 	}
 	for _, p := range allowed {
 		assert.False(t, s.Blocked(filepath.Join(home, p)), p)

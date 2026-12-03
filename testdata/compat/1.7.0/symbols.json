@@ -1,0 +1,23 @@
+{
+  "ranges": "abt",
+  "streamReader": "_$e",
+  "trimToMaxChars": "Fce",
+  "mostlyUtf8": "jp",
+  "discoveryMissing": "Kre",
+  "discoveryTitle": "Gl",
+  "commandTitle": "fRe",
+  "parseCommand": "Mp",
+  "parseWorker": "NCe",
+  "denylist": "Ex",
+  "terminalHeader": "tA",
+  "classifyFormat": "hke",
+  "detectFormat": "xEt",
+  "classifyAll": "Sw",
+  "format": "mke",
+  "imageFit": "OJe",
+  "fs": "qce",
+  "jschardet": "ike",
+  "iconv": "od",
+  "iconvName": "R0",
+  "encodingLabel": "I0"
+}
