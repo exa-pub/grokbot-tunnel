@@ -26,11 +26,15 @@ import (
 // Deadlines of the RPCs. Like the desktop provider's user-computer-data and
 // user-computer-control deadlines, a submit attempt gets 120 s, enough for a
 // batch of up to 8 MiB on a slow link, and a poll or a submit on shutdown
-// 10 s. Issuing the credential gets userTimeout; Register has its own.
+// 10 s. A poll after one that ran out of that gets longPollTimeout, like the
+// desktop's user-computer-long-poll since 1.7, so that a batch of requests too
+// large for the link in 10 s still arrives. Issuing the credential gets
+// userTimeout; Register has its own.
 const (
-	dataTimeout    = 120 * time.Second
-	controlTimeout = 10 * time.Second
-	userTimeout    = 20 * time.Second
+	dataTimeout     = 120 * time.Second
+	controlTimeout  = 10 * time.Second
+	longPollTimeout = dataTimeout - 2*controlTimeout
+	userTimeout     = 20 * time.Second
 )
 
 // ErrRemoved ends Run when the computer was removed from the account after

@@ -129,6 +129,11 @@ const denylistCases = [
   // What the parser marks as not parsed since 1.4.
   ['echo `a` x `b`', ['rm']], ['echo `a` `b`', ['rm']], ['echo `a\\`b`', ['rm']], ['cat >&2 <<< s', ['rm']], ['cat >&2 <<< s $(x)', ['rm']],
   ['time < in <<< s `x`', ['rm']], ['[ a b ]', ['rm']], ['[ a b "$(x)" ]', ['rm']], ['[ -f x -a ! -d y ]', ['rm']], ['echo $\\\n(x)', ['rm']],
+  // Lines that start with a backslash, since 1.7: not parsed unless they are
+  // text or continue the line before.
+  ['echo a\n\\rm x', ['rm']], ['echo a;\n\\rm x', ['rm']], ['echo a\n  \\rm x', ['rm']], ['echo a \\\n\\rm x', ['rm']], ['echo a \\\\\n\\rm x', ['rm']],
+  ['echo a # c\\\n\\rm x', ['rm']], ["echo 'a\n\\b'", ['rm']], ['echo "a\n\\b"', ['rm']], ['echo "a $(ls\n\\rm x)"', ['rm']], ['echo ${x:-a\n\\b}', ['rm']],
+  ['cat <<EOF\n\\a\nEOF', ['rm']], ['cat <<EOF\na\n\\b\nEOF', ['rm']], ['cat <<EOF\na\n\\b\nEOF\n\\rm x', ['rm']], ['x=1\n\\rm x', ['rm']],
 ];
 const denylist = [];
 for (const [command, rules] of denylistCases) denylist.push({command, rules, ...await desktop.denylist(command, rules)});

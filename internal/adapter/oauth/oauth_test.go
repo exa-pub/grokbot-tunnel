@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -194,6 +195,35 @@ func TestDevAuthFlow(t *testing.T) {
 	}
 	if !DevAuthFlow("https://api2.cursor.sh", "true") {
 		t.Fatal("override ignored")
+	}
+}
+
+// Since 1.7 the login requests name the app, refreshes do not.
+func TestClientAppHeader(t *testing.T) {
+	apps := map[string]string{}
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		apps[r.Method+" "+r.URL.Path] = r.Header.Get("X-Cursor-Client-App")
+		fmt.Fprint(w, `{"shortCode":"1","accessToken":"a","refreshToken":"r","access_token":"a"}`)
+	}))
+	defer s.Close()
+	l := NewLogin("https://example.com")
+	ctx := context.Background()
+	if _, err := Poll(ctx, s.Client(), s.URL, l); err != nil {
+		t.Fatal(err)
+	}
+	if err := RegisterIntent(ctx, s.Client(), s.URL, &l, "d"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Poll(ctx, s.Client(), s.URL, l); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Refresh(ctx, s.Client(), s.URL, "r"); err != nil {
+		t.Fatal(err)
+	}
+	const app = "grok-bot-desktop"
+	want := map[string]string{"GET /auth/poll": app, "POST /auth/poll": app, "POST /auth/login_intent": app, "POST /oauth/token": ""}
+	if !maps.Equal(apps, want) {
+		t.Fatal(apps)
 	}
 }
 

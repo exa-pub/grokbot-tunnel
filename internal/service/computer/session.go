@@ -49,6 +49,8 @@ type polled struct {
 	server     bool // the credential's ServerAuthoritative
 	requests   []*aiserverv1.GrokBotUserComputerQueuedRequest
 	err        error
+	// ranOut is set if a poll with controlTimeout ran out of it.
+	ranOut bool
 }
 
 // issued is the outcome of a credential issue run off the Run goroutine.
@@ -99,8 +101,13 @@ type session struct {
 	watchCancel                     context.CancelFunc
 	admit                           *admission.Scheduler
 	poll                            admission.Poller
-	out                             replies.Queue
-	alive                           replies.KeepAlive
+	// pollCancel aborts the poll in flight, if there is one.
+	pollCancel context.CancelFunc
+	// shortPollRanOut is set when the last poll ran out of controlTimeout;
+	// the next one gets longPollTimeout.
+	shortPollRanOut bool
+	out             replies.Queue
+	alive           replies.KeepAlive
 	// connected is set once the server first accepted the computer.
 	connected bool
 
@@ -309,7 +316,9 @@ drain:
 			s.watchCancel()
 		}
 		// Like the desktop, which renews its client then: the network may
-		// have dropped the pooled connections too.
+		// have dropped the pooled connections too, and that of the poll in
+		// flight, which is aborted and repeated.
+		s.abortPoll()
 		s.pv.closeIdle()
 	case watch.None:
 	}

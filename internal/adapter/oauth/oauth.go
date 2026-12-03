@@ -21,6 +21,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
+	"github.com/exa-pub/grokbot-tunnel/internal/adapter/sandapi"
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/uuid"
 )
@@ -163,6 +164,7 @@ func RegisterIntent(ctx context.Context, h *http.Client, base string, l *Login, 
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(sandapi.ClientAppHeader, sandapi.ClientApp)
 	r, err := send(h, req)
 	switch {
 	case err != nil:
@@ -271,6 +273,7 @@ func pollRequest(ctx context.Context, h *http.Client, base string, l Login, cloc
 		return response{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(sandapi.ClientAppHeader, sandapi.ClientApp)
 	if l.Key != nil {
 		proof, err := l.Key.Proof(http.MethodPost, target, clock.now())
 		if err != nil {

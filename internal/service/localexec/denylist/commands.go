@@ -48,7 +48,14 @@ import (
 // command too long or with too costly here-documents for the parser's
 // budget, and a command its grammar reads with an error that holds a
 // substitution. The errors followed are a here-string after a redirection
-// to a file and a group whose last command ends right before its "}".
+// to a file or after something that takes none (hereStringMisplaced), and a
+// group whose last command ends right before its "}".
+//
+// Since 1.7 it also refuses a line that starts with a backslash, unless the
+// line is text in quotes or in a here-document or continues the line before:
+// the grammar takes the first word of such a line for an argument of the
+// command before it, so that a rule would not see "\rm" there. So it does an
+// assignment that the grammar reads with an error (misreadValue).
 func commands(command string) (found []string, ok bool) {
 	if overBudget(command) || continuedSubstitution.MatchString(command) {
 		return nil, false
@@ -59,7 +66,7 @@ func commands(command string) (found []string, ok bool) {
 	}
 	w := walker{source: command, wrapped: map[*syntax.Stmt]bool{}, negated: map[*syntax.Stmt]bool{}}
 	syntax.Walk(file, w.visit)
-	if w.grammarError && substitutionMark.MatchString(command) || w.adjacentBackquotes() {
+	if w.grammarError && substitutionMark.MatchString(command) || w.adjacentBackquotes() || w.backslashLine() {
 		return nil, false
 	}
 	return w.found, !w.unknown
@@ -111,6 +118,12 @@ func overBudget(command string) bool {
 	return false
 }
 
+// hereStringError reports a here-string of st that the desktop's grammar
+// reads with an error.
+func (w *walker) hereStringError(st *syntax.Stmt) bool {
+	return w.hereStringAfterFile(st) || hereStringMisplaced(st)
+}
+
 // hereStringAfterFile reports whether a here-string of st follows a
 // redirection to or from a file after its command, which the desktop's
 // grammar does not read without an error. Redirections before a simple
@@ -138,6 +151,23 @@ func (w *walker) hereStringAfterFile(st *syntax.Stmt) bool {
 	return false
 }
 
+// hereStringMisplaced reports whether st has a here-string but no command
+// the desktop's grammar knows one after: it does after a simple command, "if"
+// and "while", not after a test, a group or assignments alone. In a pipeline
+// it loses a command with an assignment and a redirection before its name.
+func hereStringMisplaced(st *syntax.Stmt) bool {
+	if !slices.ContainsFunc(st.Redirs, func(r *syntax.Redirect) bool { return r.Op == syntax.WordHdoc }) {
+		return false
+	}
+	switch cmd := st.Cmd.(type) {
+	case *syntax.CallExpr:
+		return len(cmd.Args) == 0 || len(cmd.Assigns) > 0 && redirected(st, cmd.Args[0].Pos().Offset())
+	case nil, *syntax.IfClause, *syntax.WhileClause, *syntax.TimeClause, *syntax.CoprocClause, *syntax.LetClause:
+		return false
+	}
+	return true
+}
+
 type walker struct {
 	source string
 	found  []string
@@ -159,6 +189,107 @@ type walker struct {
 	quoted []*syntax.CmdSubst
 	// comments are the comments of the command.
 	comments []*syntax.Comment
+	// texts are the parts of the command that are literal text: in quotes,
+	// without what is expanded there, and in here-documents.
+	texts []span
+}
+
+// span is a part of the command, from its first byte to the one after its
+// last.
+type span struct{ start, end uint }
+
+func spanOf(n syntax.Node) span { return span{n.Pos().Offset(), n.End().Offset()} }
+
+func within(spans []span, at uint) bool {
+	return slices.ContainsFunc(spans, func(s span) bool { return s.start <= at && at < s.end })
+}
+
+// detail looks at the parts of commands that matter since 1.7: it notes what
+// is literal text in a quoted text or a here-document, and whether an
+// assignment has a form the desktop's grammar misreads.
+func (w *walker) detail(n syntax.Node) {
+	var parts []syntax.WordPart
+	switch x := n.(type) {
+	case *syntax.Assign:
+		w.unknown = w.unknown || w.misreadValue(x)
+	case *syntax.SglQuoted:
+		w.texts = append(w.texts, spanOf(x))
+	case *syntax.DblQuoted:
+		parts = x.Parts
+	case *syntax.Redirect:
+		if x.Hdoc != nil {
+			parts = x.Hdoc.Parts
+			// The line of the end marker is not text.
+			w.unknown = w.unknown || backslashMarker.MatchString(w.text(x.Word))
+		}
+	}
+	for _, part := range parts {
+		if lit, ok := part.(*syntax.Lit); ok {
+			w.texts = append(w.texts, spanOf(lit))
+		}
+	}
+}
+
+// misreadValue reports an assignment whose value the desktop's grammar reads
+// with an error, at least before some commands, which the desktop refuses
+// since 1.7 ($_t): one without a value right before a redirection or a pipe,
+// one whose value starts with an escaped blank or line break, or one that
+// ends in a bare "$".
+func (w *walker) misreadValue(x *syntax.Assign) bool {
+	if x.Naked || x.Array != nil {
+		return false
+	}
+	if x.Value != nil && len(x.Value.Parts) > 0 {
+		last, ok := x.Value.Parts[len(x.Value.Parts)-1].(*syntax.Lit)
+		if ok && strings.HasSuffix(last.Value, "$") && !strings.HasSuffix(last.Value, `\$`) {
+			return true
+		}
+	}
+	left := x.Name.End().Offset()
+	if x.Index != nil {
+		left = x.Index.End().Offset() // it may hold a "=" too
+	}
+	_, value, _ := strings.Cut(w.source[left:], "=")
+	if x.Value == nil && value != "" && strings.ContainsRune("<>|", rune(value[0])) {
+		return true
+	}
+	return escapedBlank.MatchString(value)
+}
+
+var (
+	// escapedBlank matches a value that starts with an escaped blank or line
+	// break.
+	escapedBlank = regexp.MustCompile(`^\\[ \t\r\n]`)
+	// backslashMarker matches the word after "<<" of a here-document whose
+	// end marker starts with a backslash.
+	backslashMarker = regexp.MustCompile(`^(\$?['"]\\|\\\\)`)
+)
+
+// backslashLine reports a line that starts with a backslash and is neither
+// literal text nor the continuation of the line before (the desktop's U_t).
+// If the desktop's grammar reads the command with an error, any line that
+// starts with a backslash counts.
+func (w *walker) backslashLine() bool {
+	for i := range len(w.source) - 1 {
+		if w.source[i] != '\n' || w.source[i+1] != '\\' {
+			continue
+		}
+		at := uint(i) //nolint:gosec // an index
+		if w.grammarError {
+			return true
+		}
+		if within(w.texts, at) {
+			continue
+		}
+		before := w.source[:i]
+		escaped := (len(before)-len(strings.TrimRight(before, `\`)))%2 == 1
+		if !escaped || slices.ContainsFunc(w.comments, func(c *syntax.Comment) bool {
+			return within([]span{spanOf(c)}, at-1)
+		}) {
+			return true
+		}
+	}
+	return false
 }
 
 // blankLines matches what separates two statements on lines of their own.
@@ -169,6 +300,7 @@ func (w *walker) text(n syntax.Node) string { return w.source[n.Pos().Offset():n
 func (w *walker) add(words []string) { w.found = append(w.found, strings.Join(words, " ")) }
 
 func (w *walker) visit(n syntax.Node) bool {
+	w.detail(n)
 	switch x := n.(type) {
 	case *syntax.BinaryCmd:
 		if x.Op == syntax.PipeAll && strings.Contains(w.source[x.OpPos.Offset():], "\n") {
@@ -181,7 +313,7 @@ func (w *walker) visit(n syntax.Node) bool {
 		if x.Negated {
 			w.negation(first(x))
 		}
-		w.grammarError = w.grammarError || w.hereStringAfterFile(x)
+		w.grammarError = w.grammarError || w.hereStringError(x)
 		w.statement(x)
 	case *syntax.Block:
 		// A group whose last command ends without ";" or a line break

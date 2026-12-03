@@ -39,7 +39,22 @@ var (
 	heredocs    = []string{"cat <<EOF\nbody $(rm z)\nEOF", "cat <<'EOF' > out\nbody $(rm z)\nEOF", "sudo tee x <<-EOF | xargs\n\tbody $(date)\n\tEOF"}
 	joiners     = []string{" ; ", " && ", " || ", " | ", " & ", "\n", ";"}
 	wildJoiners = []string{" |& ", "  ", ";;"}
-	rules       = []string{
+	// backslashLines are arguments and ends of commands with a line that
+	// starts with a backslash: one that is text, that continues the line
+	// before, or that the desktop's grammar misreads.
+	backslashLines = []string{
+		"'a\n\\b'", "\"a\n\\b\"", "$'a\n\\b'", "\"a $(ls\n\\rm y)\"", "\"a $x\n\\b\"", "\"${x:-a\n\\b}\"", "${x:-a\n\\b}", "$(\n\\rm y)",
+		"\\\n\\rm", "\\\\\n\\rm", "\n\\rm x", "\n\n\\rm x", "\n  \\rm x", "# c\n\\rm x", "# c\\\n\\rm x", "\"a\\\n\\b\"", "\\\n\\\n\\rm",
+		"<<EOF\n\\a\nEOF\n", "<<EOF\na\n\\b\nEOF\n", "<<'EOF'\na\n\\b\nEOF\n", "<<EOF\n$x\n\\b $(ls)\n\\c\nEOF\n", "<<EOF\na\nEOF\n\\rm x",
+		"<<'\\E'\na\n\\E\n", "<<-EOF\n\ta\n\\b\n\tEOF\n", "<<<'a\n\\b'", "$\"a\n\\b\"",
+	}
+	// assignments are values the grammar may read with an error.
+	assignments = []string{
+		"a=", "a=(1 2)", "a=(", "a=(1\n2)", "a+=(x y)", "a[1]=x", "a[$i]=$(ls)", "a=(x $(ls) y)", "a=([x]=1 [y]=2)", "a=\"b c\"", "a=b\\\nc", "a=$((1+2))",
+		"a=(x # c\n y)", "a=`ls`", "a=(\n)", "a=()", "a=(a;b)", "a=(a|b)", "a=${b[@]}", "a=(\"${b[@]}\" c)", "a=$(", "a=(<(ls))", "a=(a=b)", "a=(*.c)",
+		"a=(x &)", "a=$", "a=)", "a=b(c)", "a=({1..3})", "a=(!x)", "a=(x=(1))", "a=${b//(/x}", "a=${b/#x/y}", "a[b c]=d", "a[0]+=1", "a=(1)b", "a=<x",
+	}
+	rules = []string{
 		"rm", "rm -rf", "git", "git push", "git:*--force*", "*", "**", ":x", "a:b c", "r*", "*rm*", "sudo", "ls", "echo", "time",
 		"  rm  ", "", "rm\t-f", "xargs:*", "*:*", "e*o:*", "/bin/rm", "cat", "unset", "export", "[", "let", "rm:", "rm : -rf*",
 		"*:x", "git:push*", "ls -la", "date", "sort", "rm y", "rm z", "x", "$(ls", "echo*x", "a b", "body", "make", "sleep", "coproc",
@@ -268,6 +283,44 @@ func TestOracleDenylistNeverRuns(t *testing.T) {
 		}
 	}
 	t.Logf("%d read the same, %d refused as not analyzable, %d read differently", same, stricter, different)
+}
+
+// Lines that start with a backslash and assignments, which the desktop
+// looks at more closely since 1.7: what it refuses is refused.
+func TestOracleDenylistLines(t *testing.T) {
+	oracle := compattest.NewOracle(t)
+	r := rand.New(rand.NewPCG(15, 16))
+	both, stricter := 0, 0
+	for range *compattest.OracleRuns {
+		var b strings.Builder
+		if r.IntN(2) == 0 {
+			b.WriteString(pick(r, assignments) + pick(r, []string{" ", "\n", ";", " && "}))
+		}
+		b.WriteString(randomSimple(r, false))
+		if r.IntN(3) > 0 {
+			b.WriteString(" " + pick(r, backslashLines))
+		}
+		if r.IntN(3) == 0 {
+			b.WriteString(pick(r, joiners) + randomSimple(r, false))
+		}
+		command := b.String()
+		list := []string{pick(r, rules), pick(r, rules)}
+		var want verdict
+		oracle.Call(&want, "denylist", command, list)
+		got, desktop := Refusal(command, list), deref(want.Reason)
+		switch {
+		case got == "" && desktop != "":
+			t.Errorf("%q with rules %q runs; the desktop refuses it: %q\n desktop  %q", command, list, desktop, want.Commands)
+		case got != "" && desktop == "":
+			stricter++
+			if stricter <= 30 {
+				t.Logf("only refused here: %q with %q\n desktop  %q", command, list, want.Commands)
+			}
+		default:
+			both++
+		}
+	}
+	t.Logf("%d answered alike, %d refused only here", both, stricter)
 }
 
 func sorted(list []string) []string {

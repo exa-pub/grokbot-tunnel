@@ -131,11 +131,19 @@ func (s *session) startPoll() {
 		AckIds:     s.admit.Acks(),
 		Limit:      admission.PollLimit,
 	}
+	timeout := controlTimeout
+	if s.shortPollRanOut {
+		timeout = longPollTimeout
+	}
+	s.shortPollRanOut = false
+	ctx, cancel := context.WithTimeout(s.work, timeout)
+	s.pollCancel = cancel
 	go func() {
-		ctx, cancel := context.WithTimeout(s.work, controlTimeout)
 		defer cancel()
 		r, err := s.pv.Channel.PollGrokBotUserComputerRequests(ctx, connect.NewRequest(req))
 		result := polled{credential: c.Credential, server: c.ServerAuthoritative, err: err}
+		// The server knows the deadline and may report it first.
+		result.ranOut = timeout == controlTimeout && connect.CodeOf(err) == connect.CodeDeadlineExceeded
 		if err == nil {
 			result.requests = r.Msg.Requests
 		}
@@ -143,7 +151,17 @@ func (s *session) startPoll() {
 	}()
 }
 
+// abortPoll aborts the poll in flight and asks for another on the next tick,
+// without the backoff of a failed poll.
+func (s *session) abortPoll() {
+	if s.poll.Polling() {
+		s.pollCancel()
+		s.poll.Trigger()
+	}
+}
+
 func (s *session) onPolled(r polled) {
+	s.shortPollRanOut = r.ranOut
 	if r.err != nil {
 		s.invalidate(r.credential, r.err)
 		if !errors.Is(r.err, context.Canceled) {
