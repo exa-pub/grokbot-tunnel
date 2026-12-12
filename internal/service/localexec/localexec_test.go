@@ -255,6 +255,32 @@ func TestUnrecognizedFrames(t *testing.T) {
 	}
 }
 
+// A desktop MCP operation (1.9) gets the desktop's answer for a computer
+// without a desktop MCP host, which ours never has: the user is not asked,
+// since nothing could run. One the desktop does not parse is an unknown
+// frame.
+func TestDesktopMcpOp(t *testing.T) {
+	e := setup(t)
+	e.gate = func(context.Context, string, bool, bool) error {
+		t.Fatal("asked for permission")
+		return nil
+	}
+	op := func(opJSON string) *aiserverv1.GrokBotUserComputerRequestFrame {
+		return &aiserverv1.GrokBotUserComputerRequestFrame{RequestId: "r", Frame: &aiserverv1.GrokBotUserComputerRequestFrame_DesktopMcpOp{
+			DesktopMcpOp: &aiserverv1.GrokBotUserComputerDesktopMcpOp{OpJson: opJSON, AuthorizedByStanding: true},
+		}}
+	}
+	for opJSON, want := range map[string]error{
+		`{"kind":"read_resource","serverIdentifier":"a","server":{"command":"x"},"uri":"u"}`: frames.ErrNoDesktopMcpHost,
+		`{"kind":"read_resource","serverIdentifier":"a","server":{"command":""},"uri":"u"}`:  frames.ErrUnknownFrame,
+	} {
+		out := collect(t, e, op(opJSON))
+		if len(out) != 1 || out[0].GetDesktopMcpResult().GetResultJson() != `{"kind":"error","error":"`+want.Error()+`"}` {
+			t.Fatal(opJSON, out)
+		}
+	}
+}
+
 // A server-supplied path or working directory must not be able to fake a
 // different action in the permission prompt (bug 1 of the 2026-10-31 review).
 // L13: like the desktop's outlivesScope, the prompt says when a command can

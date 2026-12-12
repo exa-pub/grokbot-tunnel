@@ -1,7 +1,6 @@
 package entity
 
 import (
-	"runtime"
 	"strings"
 	"unicode"
 )
@@ -10,7 +9,8 @@ import (
 type Machine struct {
 	MachineID string `json:"machine_id"`
 	// Label is the computer's name in Grok Bot: the one chosen with --label,
-	// else DefaultLabel of the current host name. Only a chosen one is saved.
+	// else the name the desktop registers with (computername.Name). Only a
+	// chosen one is saved.
 	Label string `json:"label"`
 	// HostID is the HostID of the host that created MachineID. A different
 	// value means the store was copied from another host.
@@ -33,15 +33,6 @@ func NormalizeLabel(label string) string {
 		n++
 	}
 	return label
-}
-
-// DefaultLabel is the label the desktop registers with: the normalized host
-// name, or the platform if it is empty.
-func DefaultLabel(hostname string) string {
-	if label := NormalizeLabel(hostname); label != "" {
-		return label
-	}
-	return runtime.GOOS
 }
 
 // TrimSpace removes what JavaScript's String.prototype.trim removes: white

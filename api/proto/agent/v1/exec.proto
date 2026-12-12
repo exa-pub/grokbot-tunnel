@@ -19,6 +19,8 @@ message ExecClientThrow {
 }
 message ExecClientStreamClose {
   uint32 id = 1;
+  optional int64 received_at_unix_ms = 2;
+  optional uint32 held_ms = 3;
 }
 message ExecClientMessage {
   uint32 id = 1;

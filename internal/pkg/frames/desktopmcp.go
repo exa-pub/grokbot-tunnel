@@ -1,0 +1,222 @@
+package frames
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"net/url"
+	"strings"
+	"unicode/utf16"
+
+	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
+)
+
+// ErrNoDesktopMcpHost answers a desktop MCP operation (local connectors,
+// since 1.9) in the desktop's words for a computer without a desktop MCP
+// host, as every Linux computer of ours is: the hello does not announce
+// desktop_mcp.
+//
+//nolint:revive,staticcheck // user-facing sentence
+var ErrNoDesktopMcpHost = errors.New("Desktop MCP host is not available on this computer.")
+
+// desktopMcpResult is the result of a desktop MCP operation that failed, as
+// the desktop serializes it in result_json.
+func desktopMcpResult(err error) *aiserverv1.GrokBotUserComputerDesktopMcpResult {
+	return &aiserverv1.GrokBotUserComputerDesktopMcpResult{ResultJson: jsonStringify(struct {
+		Kind  string `json:"kind"`
+		Error string `json:"error"`
+	}{"error", err.Error()})}
+}
+
+// jsonStringify encodes v like JavaScript's JSON.stringify: without escaping
+// <, > and &, or U+2028 and U+2029.
+func jsonStringify(v any) string {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return ""
+	}
+	return strings.NewReplacer(`\u2028`, "\u2028", `\u2029`, "\u2029").Replace(strings.TrimSuffix(b.String(), "\n"))
+}
+
+// Limits of a desktop MCP operation (Og and the schemas of BSt).
+const (
+	maxMcpServers  = 16
+	maxMcpName     = 255
+	maxMcpArgs     = 128
+	maxMcpEnv      = 128
+	maxMcpHeaders  = 64
+	maxMcpKey      = 256
+	maxMcpValue    = 16384
+	maxMcpCommand  = 1024
+	maxMcpArg      = 4096
+	maxMcpURL      = 2048
+	maxMcpURI      = 4096
+	maxMcpTimeoutS = 120
+)
+
+// mcpLocalHosts are the hosts a desktop HTTP connector may use (_gt).
+var mcpLocalHosts = map[string]bool{"localhost": true, "127.0.0.1": true, "::1": true, "[::1]": true}
+
+// desktopMcpOp reports whether the desktop parses opJSON as a desktop MCP
+// operation (zTe): load_and_list, call_tool or read_resource with valid
+// servers. Anything else is a frame it does not understand (ErrUnknownFrame).
+func desktopMcpOp(opJSON string) bool {
+	op, ok := object(json.RawMessage(opJSON))
+	if !ok {
+		return false
+	}
+	var kind string
+	if json.Unmarshal(op["kind"], &kind) != nil {
+		return false
+	}
+	switch kind {
+	case "load_and_list":
+		return loadAndList(op)
+	case "call_tool":
+		_, args := object(op["args"])
+		return stringIn(op["serverIdentifier"], 1, maxMcpName) && mcpServer(op["server"]) &&
+			stringIn(op["toolName"], 1, maxMcpName) && args &&
+			optional(op, "toolCallId", func(raw json.RawMessage) bool { return stringIn(raw, 0, maxMcpName) })
+	case "read_resource":
+		return stringIn(op["serverIdentifier"], 1, maxMcpName) && mcpServer(op["server"]) &&
+			stringIn(op["uri"], 1, maxMcpURI)
+	}
+	return false
+}
+
+// loadAndList reports whether op is a valid load_and_list operation: at
+// most 16 named servers and 16 server identifiers.
+func loadAndList(op map[string]json.RawMessage) bool {
+	servers, ok := object(op["servers"])
+	if !ok || len(servers) > maxMcpServers {
+		return false
+	}
+	for name, s := range servers {
+		if !lengthIn(name, 1, maxMcpName) || !mcpServer(s) {
+			return false
+		}
+	}
+	return stringArray(op["serverIdentifiers"], maxMcpServers, 1, maxMcpName) && optional(op, "reconcile", isBool)
+}
+
+// mcpServer reports whether raw is a server the desktop accepts: an HTTP
+// server on a local host or a server it starts (stdio), each within the
+// limits (JQ and HTe).
+func mcpServer(raw json.RawMessage) bool {
+	s, ok := object(raw)
+	if !ok || !optional(s, "startupTimeoutSec", isTimeout) {
+		return false
+	}
+	t, present := s["transport"]
+	var transport string
+	switch {
+	case !present:
+		return stdioServer(s)
+	case json.Unmarshal(t, &transport) != nil:
+		return false
+	case transport == "http":
+		return httpServer(s)
+	case transport == "stdio":
+		return stdioServer(s)
+	}
+	return false
+}
+
+func httpServer(s map[string]json.RawMessage) bool {
+	var link string
+	return stringIn(s["url"], 1, maxMcpURL) && json.Unmarshal(s["url"], &link) == nil && localURL(link) &&
+		optional(s, "httpMode", func(raw json.RawMessage) bool {
+			var mode string
+			return json.Unmarshal(raw, &mode) == nil && (mode == "http" || mode == "sse")
+		}) &&
+		optional(s, "headers", func(raw json.RawMessage) bool { return stringRecord(raw, maxMcpHeaders) })
+}
+
+func stdioServer(s map[string]json.RawMessage) bool {
+	return stringIn(s["command"], 1, maxMcpCommand) &&
+		optional(s, "args", func(raw json.RawMessage) bool { return stringArray(raw, maxMcpArgs, 0, maxMcpArg) }) &&
+		optional(s, "env", func(raw json.RawMessage) bool { return stringRecord(raw, maxMcpEnv) }) &&
+		optional(s, "cwd", func(raw json.RawMessage) bool { return stringIn(raw, 0, maxMcpCommand) })
+}
+
+// stringArray reports whether raw is an array of at most n strings of low
+// to high UTF-16 units.
+func stringArray(raw json.RawMessage, n, low, high int) bool {
+	var items []json.RawMessage
+	if json.Unmarshal(raw, &items) != nil || items == nil || len(items) > n {
+		return false
+	}
+	for _, item := range items {
+		if !stringIn(item, low, high) {
+			return false
+		}
+	}
+	return true
+}
+
+// localURL reports whether link is an http or https URL without user
+// information on a local host (Iy).
+func localURL(link string) bool {
+	link = strings.TrimSpace(link)
+	u, err := url.Parse(link)
+	if link == "" || err != nil || u.Opaque != "" || u.User != nil {
+		return false
+	}
+	scheme := strings.ToLower(u.Scheme)
+	return (scheme == "http" || scheme == "https") && mcpLocalHosts[strings.ToLower(u.Hostname())]
+}
+
+// stringRecord reports whether raw is an object of at most n strings, keys
+// of at most maxMcpKey and values of at most maxMcpValue UTF-16 units.
+func stringRecord(raw json.RawMessage, n int) bool {
+	m, ok := object(raw)
+	if !ok || len(m) > n {
+		return false
+	}
+	for k, v := range m {
+		if !lengthIn(k, 0, maxMcpKey) || !stringIn(v, 0, maxMcpValue) {
+			return false
+		}
+	}
+	return true
+}
+
+// object decodes raw as a JSON object; null and other values are not.
+func object(raw json.RawMessage) (map[string]json.RawMessage, bool) {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(raw, &m) != nil || m == nil {
+		return nil, false
+	}
+	return m, true
+}
+
+// optional reports whether key is absent from m or valid. Like zod's
+// optional, null is not absent.
+func optional(m map[string]json.RawMessage, key string, valid func(json.RawMessage) bool) bool {
+	raw, present := m[key]
+	return !present || valid(raw)
+}
+
+// stringIn reports whether raw is a string of min to max UTF-16 units, as
+// JavaScript counts them.
+func stringIn(raw json.RawMessage, low, high int) bool {
+	var s *string
+	return json.Unmarshal(raw, &s) == nil && s != nil && lengthIn(*s, low, high)
+}
+
+func lengthIn(s string, low, high int) bool {
+	n := len(utf16.Encode([]rune(s)))
+	return n >= low && n <= high
+}
+
+func isBool(raw json.RawMessage) bool {
+	var b *bool
+	return json.Unmarshal(raw, &b) == nil && b != nil
+}
+
+func isTimeout(raw json.RawMessage) bool {
+	var n *float64
+	return json.Unmarshal(raw, &n) == nil && n != nil && *n > 0 && *n <= maxMcpTimeoutS
+}

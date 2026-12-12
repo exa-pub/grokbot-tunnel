@@ -581,10 +581,12 @@ func (x *ExecClientThrow) GetErrorCode() string {
 }
 
 type ExecClientStreamClose struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ReceivedAtUnixMs *int64                 `protobuf:"varint,2,opt,name=received_at_unix_ms,json=receivedAtUnixMs,proto3,oneof" json:"received_at_unix_ms,omitempty"`
+	HeldMs           *uint32                `protobuf:"varint,3,opt,name=held_ms,json=heldMs,proto3,oneof" json:"held_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ExecClientStreamClose) Reset() {
@@ -620,6 +622,20 @@ func (*ExecClientStreamClose) Descriptor() ([]byte, []int) {
 func (x *ExecClientStreamClose) GetId() uint32 {
 	if x != nil {
 		return x.Id
+	}
+	return 0
+}
+
+func (x *ExecClientStreamClose) GetReceivedAtUnixMs() int64 {
+	if x != nil && x.ReceivedAtUnixMs != nil {
+		return *x.ReceivedAtUnixMs
+	}
+	return 0
+}
+
+func (x *ExecClientStreamClose) GetHeldMs() uint32 {
+	if x != nil && x.HeldMs != nil {
+		return *x.HeldMs
 	}
 	return 0
 }
@@ -3922,9 +3938,14 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\n" +
 	"error_code\x18\x04 \x01(\tH\x01R\terrorCode\x88\x01\x01B\x0e\n" +
 	"\f_stack_traceB\r\n" +
-	"\v_error_code\"'\n" +
+	"\v_error_code\"\x9d\x01\n" +
 	"\x15ExecClientStreamClose\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\rR\x02id\"\xb2\x03\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x122\n" +
+	"\x13received_at_unix_ms\x18\x02 \x01(\x03H\x00R\x10receivedAtUnixMs\x88\x01\x01\x12\x1c\n" +
+	"\aheld_ms\x18\x03 \x01(\rH\x01R\x06heldMs\x88\x01\x01B\x16\n" +
+	"\x14_received_at_unix_msB\n" +
+	"\n" +
+	"\b_held_ms\"\xb2\x03\n" +
 	"\x11ExecClientMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x17\n" +
 	"\aexec_id\x18\x0f \x01(\tR\x06execId\x12:\n" +
@@ -4418,6 +4439,7 @@ func file_agent_v1_exec_proto_init() {
 		(*ExecClientControlMessage_Heartbeat)(nil),
 	}
 	file_agent_v1_exec_proto_msgTypes[2].OneofWrappers = []any{}
+	file_agent_v1_exec_proto_msgTypes[3].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[4].OneofWrappers = []any{
 		(*ExecClientMessage_ReadResult)(nil),
 		(*ExecClientMessage_LsResult)(nil),

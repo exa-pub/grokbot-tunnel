@@ -26,10 +26,10 @@ func NoLocalTool(toolID string) error {
 }
 
 // MessagesOff answers a Messages operation the desktop can parse (see
-// messagesOp): a send is refused as a consent verdict, anything else as an
-// error.
+// messagesOp): a send without an approval is refused as a consent verdict,
+// anything else as an error.
 func MessagesOff(f *aiserverv1.GrokBotUserComputerRequestFrame, sink Sink) error {
-	if kind, _ := messagesOp(f.GetMessagesOp().GetOpJson()); kind != "send" {
+	if kind, _ := messagesOp(f.GetMessagesOp().GetOpJson()); kind != "send" || f.GetMessagesOp().GetApprovalId() != "" {
 		return Reject(f, ErrMessagesOff, sink)
 	}
 	reason := ErrMessagesOff.Error()
@@ -42,6 +42,28 @@ func MessagesOff(f *aiserverv1.GrokBotUserComputerRequestFrame, sink Sink) error
 			},
 		},
 	})
+}
+
+// messagesCodes are the codes a Messages operation for a draft card gets
+// instead of these errors (eZe); others keep their text.
+//
+//nolint:misspell // desktop codes
+var messagesCodes = map[string]string{
+	ErrMessagesOff.Error():         "messages_disabled",
+	ErrCanceledBeforeStart.Error(): "messages_send_cancelled",
+	// admission.ErrStopped and ErrBusy.
+	"The user's computer stopped serving requests before this one started. " +
+		"Retry it once the computer is back.": "messages_local_exec_closing",
+	"The user's computer is busy with other requests right now; try again shortly.": "messages_local_exec_busy",
+}
+
+// MessagesError is the error a Messages operation for a draft card or not
+// gets for err (kpe): a draft card gets the error's code.
+func MessagesError(draftCard bool, err error) string {
+	if code, ok := messagesCodes[err.Error()]; ok && draftCard {
+		return code
+	}
+	return err.Error()
 }
 
 // opField is a field of a Messages operation.

@@ -1,7 +1,10 @@
 package scenarios
 
 import (
+	"fmt"
+
 	"google.golang.org/protobuf/encoding/protowire"
+	"google.golang.org/protobuf/proto"
 
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	. "github.com/exa-pub/grokbot-tunnel/tests/compare/scenario" //nolint:revive,staticcheck // scenarios read as a list of steps
@@ -25,6 +28,21 @@ func frame(id string, f *aiserverv1.GrokBotUserComputerRequestFrame) Frame {
 func messagesOp(id, opJSON string) Frame {
 	return frame(id, &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_MessagesOp{
 		MessagesOp: &aiserverv1.GrokBotUserComputerMessagesOp{OpJson: opJSON},
+	}})
+}
+
+// desktopMcpOps is a request for each operation, with IDs prefix1, prefix2, ….
+func desktopMcpOps(prefix string, ops []string) []Step {
+	steps := make([]Step, len(ops))
+	for i, op := range ops {
+		steps[i] = Do(desktopMcpOp(fmt.Sprintf("%s%d", prefix, i+1), op))
+	}
+	return steps
+}
+
+func desktopMcpOp(id, opJSON string) Frame {
+	return frame(id, &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_DesktopMcpOp{
+		DesktopMcpOp: &aiserverv1.GrokBotUserComputerDesktopMcpOp{OpJson: opJSON, AuthorizedByStanding: true},
 	}})
 }
 
@@ -80,6 +98,38 @@ var dispatch = []Scenario{
 		},
 		Files: []File{Text("a.txt", "x")},
 		Watch: []string{"b.txt"},
+	},
+	{
+		// Since 1.9: operations on local MCP connectors that the desktop does
+		// not parse, answered alike as frames it does not understand.
+		ID: "dispatch/desktop-mcp", About: "desktop MCP operations that do not parse",
+		Steps: desktopMcpOps("u", McpOpsUnparsed),
+	},
+	{
+		// Operations the desktop parses and runs on its desktop MCP host;
+		// grokbot-tunnel has none (known-diffs.json). The servers cannot start.
+		ID: "dispatch/desktop-mcp-parsed", About: "desktop MCP operations that parse",
+		Steps: desktopMcpOps("p", McpOpsParsed),
+	},
+	{
+		// A Messages send with an approval and one for a draft card, on a
+		// computer whose Messages are off.
+		ID: "dispatch/messages-variants", About: "Messages operations with an approval or for a draft card",
+		Steps: []Step{
+			Do(frame("r1", &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_MessagesOp{
+				MessagesOp: &aiserverv1.GrokBotUserComputerMessagesOp{
+					OpJson: `{"kind":"send","text":"hi","to":"+10000000000"}`, ApprovalId: proto.String("approval-1"),
+				},
+			}})),
+			Do(frame("r2", &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_MessagesOp{
+				MessagesOp: &aiserverv1.GrokBotUserComputerMessagesOp{
+					OpJson: `{"kind":"send","text":"hi","to":"+10000000000"}`, DraftCard: proto.Bool(true),
+				},
+			}})),
+			Do(frame("r3", &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_MessagesOp{
+				MessagesOp: &aiserverv1.GrokBotUserComputerMessagesOp{OpJson: `{"kind":"find-chats"}`, DraftCard: proto.Bool(true)},
+			}})),
+		},
 	},
 	{
 		ID: "dispatch/empty-frames", About: "frames without a request or of an unknown kind",

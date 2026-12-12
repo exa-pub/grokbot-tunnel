@@ -439,6 +439,21 @@ func TestClosingFramesRetryWithinBudget(t *testing.T) {
 	assert.Nil(t, failed)
 }
 
+// A desktop MCP result is retried for 60 s, the desktop's budget for it (Fy).
+func TestDesktopMcpResultBudget(t *testing.T) {
+	var q replies.Queue
+	now := time.Unix(1000, 0)
+	start := now
+	q.Add(&replies.Frame{RequestId: "mcp", Frame: &aiserverv1.GrokBotUserComputerResponseFrame_DesktopMcpResult{
+		DesktopMcpResult: &aiserverv1.GrokBotUserComputerDesktopMcpResult{ResultJson: `{"kind":"error","error":"x"}`},
+	}})
+	require.Equal(t, replies.Failure{Kept: 1}, *failRound(t, &q, &now, never))
+	now = start.Add(50 * time.Second)
+	require.Equal(t, replies.Failure{Kept: 1}, *failRound(t, &q, &now, never))
+	now = start.Add(60 * time.Second)
+	assert.Equal(t, replies.Failure{Dropped: 1, Expired: 1}, *failRound(t, &q, &now, never))
+}
+
 // Within a round a failed submit is retried after a constant 200 ms, like the
 // desktop's user-computer-submit.
 func TestSubmitRetryStep(t *testing.T) {

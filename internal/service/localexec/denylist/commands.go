@@ -11,8 +11,7 @@ import (
 )
 
 // commands returns the simple commands in command as the desktop's parser
-// reports them: the name and the arguments of each, as written, joined by
-// single spaces. ok is false if the command does not parse or has a form
+// reports them: the name and the arguments of each, as written. ok is false if the command does not parse or has a form
 // that the grammar the desktop uses is known to read in its own way and
 // that is not followed here; such a command is refused.
 //
@@ -56,7 +55,7 @@ import (
 // the grammar takes the first word of such a line for an argument of the
 // command before it, so that a rule would not see "\rm" there. So it does an
 // assignment that the grammar reads with an error (misreadValue).
-func commands(command string) (found []string, ok bool) {
+func commands(command string) (found []simple, ok bool) {
 	if overBudget(command) || continuedSubstitution.MatchString(command) {
 		return nil, false
 	}
@@ -170,7 +169,7 @@ func hereStringMisplaced(st *syntax.Stmt) bool {
 
 type walker struct {
 	source string
-	found  []string
+	found  []simple
 	// wrapped are the statements whose command "time" or "coproc" runs:
 	// they are reported with it.
 	wrapped map[*syntax.Stmt]bool
@@ -297,7 +296,20 @@ var blankLines = regexp.MustCompile(`^[ \t]*(#[^\n]*)?(\n[ \t]*(#[^\n]*)?)+$`)
 
 func (w *walker) text(n syntax.Node) string { return w.source[n.Pos().Offset():n.End().Offset()] }
 
-func (w *walker) add(words []string) { w.found = append(w.found, strings.Join(words, " ")) }
+// simple is a simple command as the desktop's parser reports it: its name
+// and its arguments, as written.
+type simple struct {
+	name string
+	args []string
+}
+
+// text is the command as the desktop reports it, its words joined by single
+// spaces (its fullText).
+func (c simple) text() string { return strings.Join(append([]string{c.name}, c.args...), " ") }
+
+func (w *walker) add(words []string) {
+	w.found = append(w.found, simple{name: words[0], args: slices.Clone(words[1:])})
+}
 
 func (w *walker) visit(n syntax.Node) bool {
 	w.detail(n)
@@ -567,11 +579,14 @@ func testTerm(words []string, i int) int {
 	}
 }
 
-// unaryOperator reports a word that starts with "-".
-func unaryOperator(s string) bool { return len(s) > 1 && s[0] == '-' }
+// unaryOperator reports a word of the form of the grammar's test operators:
+// "-" and ASCII letters. Another word that starts with "-", such as
+// "--force" or "-1", it reads as an operand, and as an operator with an
+// error.
+var unaryOperator = regexp.MustCompile(`^-[A-Za-z]+$`).MatchString
 
-// binaryOperator reports a word that starts with "-" or one of "=", "==",
-// "!=" and "=~".
+// binaryOperator reports a test operator or one of "=", "==", "!=" and
+// "=~".
 func binaryOperator(s string) bool {
 	return unaryOperator(s) || s == "=" || s == "==" || s == "!=" || s == "=~"
 }

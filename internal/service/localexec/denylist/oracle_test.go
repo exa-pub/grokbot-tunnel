@@ -17,7 +17,7 @@ import (
 var (
 	names = []string{
 		"rm", "echo", "git", "/bin/rm", `r\m`, "'rm'", `"rm"`, `$'r\x6d'`, "sudo", "env", "cat", "xargs", "ls", "command", "exec", "eval",
-		"$cmd", "./run.sh", "make", "cd", "test", "time", "time -p",
+		"$cmd", "./run.sh", "make", "cd", "test", "time", "time -p", "/usr/bin/git", "rm.exe", `"$HOME"/bin/rm`, "${D}/rm",
 	}
 	wildNames = []string{"unset", "export", "[", "let", "local", "declare", "readonly", "unsetenv", "coproc", "]", "!", "{", "}"}
 	arguments = []string{
@@ -188,7 +188,18 @@ func randomCommand(r *rand.Rand, depth int, wild bool) string {
 type verdict struct {
 	Reason        *string
 	Commands      []string
+	Executables   []compattest.Executable
 	ParsingFailed bool
+}
+
+// forms returns the spellings the desktop tries the rules on, made of the
+// simple commands it found.
+func (v verdict) forms(command string) []string {
+	forms := append([]string{command}, v.Commands...)
+	for _, e := range v.Executables {
+		forms = append(forms, nameForms(e.Name, e.Args)...)
+	}
+	return forms
 }
 
 // The rules of a denylist match as the desktop's do: given the simple
@@ -209,7 +220,7 @@ func TestOracleDenylistRules(t *testing.T) {
 			continue
 		}
 		got := ""
-		if rule, blocked := blockingRule(append([]string{command}, want.Commands...), list); blocked {
+		if rule, blocked := blockingRule(want.forms(command), list); blocked {
 			got = blockedBy(rule)
 		}
 		if desktop := deref(want.Reason); got != desktop {
@@ -231,7 +242,8 @@ func TestOracleDenylistCommands(t *testing.T) {
 		list := []string{pick(r, rules), pick(r, rules)}
 		var want verdict
 		oracle.Call(&want, "denylist", command, list)
-		found, ok := commands(command)
+		simples, ok := commands(command)
+		found := texts(simples)
 		got, desktop := Refusal(command, list), deref(want.Reason)
 		switch {
 		case got == "" && desktop != "":
@@ -267,7 +279,8 @@ func TestOracleDenylistNeverRuns(t *testing.T) {
 		oracle.Call(&want, "denylist", command, list)
 		desktop := deref(want.Reason)
 		got := Refusal(command, list)
-		found, ok := commands(command)
+		simples, ok := commands(command)
+		found := texts(simples)
 		switch {
 		case got == "" && desktop != "":
 			t.Errorf("%q with rules %q runs; the desktop refuses it: %q\n commands %q\n desktop  %q", command, list, desktop, found, want.Commands)
@@ -327,4 +340,33 @@ func sorted(list []string) []string {
 	out := slices.Clone(list)
 	slices.Sort(out)
 	return slices.Compact(out)
+}
+
+// What a name is made of, for the name forms: paths, quotes, substitutions,
+// escapes, ".exe" and blanks.
+var nameParts = []string{
+	"/", "\\", "rm", "git", "bin", ".exe", ".EXE", "\"", "'", "$", "$HOME", "${D}", "`x`", "$(x)", "$'", "\\x2f", " ", "\n", "}", ")", "a.b",
+}
+
+// The other spellings of a simple command are the desktop's for random
+// names and arguments.
+func TestOracleNameForms(t *testing.T) {
+	oracle := compattest.NewOracle(t)
+	r := rand.New(rand.NewPCG(17, 18))
+	for range *compattest.OracleRuns {
+		var b strings.Builder
+		for range 1 + r.IntN(5) {
+			b.WriteString(pick(r, nameParts))
+		}
+		name := b.String()
+		args := make([]string, r.IntN(3))
+		for i := range args {
+			args[i] = pick(r, arguments)
+		}
+		var want []string
+		oracle.Call(&want, "nameForms", name, args)
+		if got := orEmpty(nameForms(name, args)); !slices.Equal(orEmpty(want), got) {
+			t.Errorf("%q %q\n got     %q\n desktop %q", name, args, got, want)
+		}
+	}
 }

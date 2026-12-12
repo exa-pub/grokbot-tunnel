@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/computername"
 )
 
 func TestStorageModesAndMachinePersistence(t *testing.T) {
@@ -100,13 +101,15 @@ func TestMachineRecordsHost(t *testing.T) {
 // fakeHostname makes hostname return *name.
 func fakeHostname(t *testing.T, name *string) {
 	t.Helper()
-	old := hostname
+	old, oldName := hostname, computerName
 	hostname = func() string { return *name }
-	t.Cleanup(func() { hostname = old })
+	// The test host's /etc/machine-info does not name the computer.
+	computerName = func(host, fallback string) string { return computername.FromParts("", false, host, fallback) }
+	t.Cleanup(func() { hostname, computerName = old, oldName })
 }
 
-// The default label is the current host name, as the desktop registers it;
-// only a chosen label is saved.
+// The default label is the computer's name, the current host name here, as
+// the desktop registers it since 1.9; only a chosen label is saved.
 func TestMachineLabelFollowsHostname(t *testing.T) {
 	host := " box-1\n"
 	fakeHostname(t, &host)
@@ -125,6 +128,10 @@ func TestMachineLabelFollowsHostname(t *testing.T) {
 	}
 	host = strings.Repeat("h", 120)
 	if m, err = s.Machine(); err != nil || m.Label != strings.Repeat("h", 100) {
+		t.Fatal(m, err)
+	}
+	host = "my-box-2.local"
+	if m, err = s.Machine(); err != nil || m.Label != "my box" {
 		t.Fatal(m, err)
 	}
 

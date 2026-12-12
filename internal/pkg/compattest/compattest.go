@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the desktop release the reference data comes from.
-const Version = "1.7.0"
+const Version = "1.11.1"
 
 // PureFunctions is pure-functions.json.
 type PureFunctions struct {
@@ -30,6 +30,26 @@ type PureFunctions struct {
 	CommandTitles    []CommandTitle
 	Denylist         []Denylist
 	TerminalHeader   string
+	ComputerNames    []ComputerName
+	NameForms        []NameForm
+}
+
+// NameForm is a simple command, its name and argument values, and the other
+// spellings the denylist tries it in, since 1.11.
+type NameForm struct {
+	Name  string
+	Args  []string
+	Forms []string
+}
+
+// ComputerName is the computer's name for the text of /etc/machine-info
+// (nil: unreadable), a host name and a fallback (nil: none given), since
+// 1.9.
+type ComputerName struct {
+	MachineInfo *string
+	Hostname    string
+	Fallback    *string
+	Name        string
 }
 
 // DiscoveryTitle is a text as the title of a discovered item: Title is cut
@@ -45,7 +65,15 @@ type Denylist struct {
 	Rules         []string
 	Reason        *string
 	Commands      []string
+	Executables   []Executable
 	ParsingFailed bool // the desktop found commands but did not take the command as parsed
+}
+
+// Executable is a simple command as the desktop's parser gives it: its
+// name and argument values, as written.
+type Executable struct {
+	Name string
+	Args []string
 }
 
 // CommandTitle is the title of a command with a namespace.

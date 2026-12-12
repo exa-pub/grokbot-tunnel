@@ -2,18 +2,22 @@ package computer
 
 import (
 	"os"
-	"strings"
 
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/computername"
 )
 
-// defaultLabel names the computer in the hello when it has no label and the
-// host name is unknown, in the desktop's words.
+// defaultLabel names the computer in the hello when nothing else does, in
+// the desktop's words.
 const defaultLabel = "this computer"
 
-// hostname is os.Hostname; tests replace it.
-var hostname = os.Hostname
+// hostname is os.Hostname and computerName computername.Name; tests
+// replace them.
+var (
+	hostname     = os.Hostname
+	computerName = computername.Name
+)
 
 // hello describes this computer at the start of a watch stream. In
 // server-authoritative mode the server decides, so no standing is sent.
@@ -35,19 +39,19 @@ func (pv *Provider) hello(c entity.Credential, standing string) *aiserverv1.Grok
 	}
 }
 
-// label is the computer's label in the hello, like the desktop's
-// computerLabel: the machine's label, else the host name, trimmed, else
-// defaultLabel.
+// label is the computer's label in the hello: the machine's label, else,
+// like the desktop's computerLabel since 1.9, the computer's name
+// (computername.Name), else defaultLabel. The machine's label is the
+// computer's name unless one was chosen, which the desktop has no way to.
 func (pv *Provider) label() string {
-	if label := strings.TrimSpace(pv.Machine.Label); label != "" {
+	if label := entity.TrimSpace(pv.Machine.Label); label != "" {
 		return label
 	}
-	if host, err := hostname(); err == nil {
-		if host = strings.TrimSpace(host); host != "" {
-			return host
-		}
+	host, err := hostname()
+	if err != nil {
+		host = ""
 	}
-	return defaultLabel
+	return computerName(host, defaultLabel)
 }
 
 // standing is the standing mode announced in hello; the server decides in

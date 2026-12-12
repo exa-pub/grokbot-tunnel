@@ -15,6 +15,7 @@ const (
 	execBudget     = 30 * time.Second  // results, shell exits, throw, streamClose
 	fileBudget     = 120 * time.Second // whole files and file errors
 	messagesBudget = 180 * time.Second // messages and local tool results
+	mcpBudget      = 60 * time.Second  // desktop MCP results (Fy)
 )
 
 // Closing-frame retries wait 0.5 s, doubling up to 4 s, like the desktop's
@@ -35,21 +36,7 @@ const ErrPartialFile = "Part of the file did not upload from the user's computer
 func closingBudget(f *Frame) time.Duration {
 	switch v := f.Frame.(type) {
 	case *aiserverv1.GrokBotUserComputerResponseFrame_Client:
-		var msg agentv1.ExecClientMessage
-		if (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal([]byte(v.Client.GetMessageJson()), &msg) != nil {
-			return 0
-		}
-		if s := msg.GetShellStream(); s != nil {
-			switch s.Event.(type) {
-			case *agentv1.ShellStream_Exit, *agentv1.ShellStream_Rejected, *agentv1.ShellStream_PermissionDenied,
-				*agentv1.ShellStream_SandboxUnsupported, *agentv1.ShellStream_Backgrounded:
-				return execBudget
-			}
-			return 0
-		}
-		if msg.Message != nil {
-			return execBudget
-		}
+		return clientBudget(v.Client.GetMessageJson())
 	case *aiserverv1.GrokBotUserComputerResponseFrame_Control:
 		var msg agentv1.ExecClientControlMessage
 		if (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal([]byte(v.Control.GetMessageJson()), &msg) == nil &&
@@ -65,6 +52,29 @@ func closingBudget(f *Frame) time.Duration {
 	case *aiserverv1.GrokBotUserComputerResponseFrame_MessagesResult, *aiserverv1.GrokBotUserComputerResponseFrame_MessagesError,
 		*aiserverv1.GrokBotUserComputerResponseFrame_MessagesConsentResult, *aiserverv1.GrokBotUserComputerResponseFrame_LocalToolResult:
 		return messagesBudget
+	case *aiserverv1.GrokBotUserComputerResponseFrame_DesktopMcpResult:
+		return mcpBudget
+	}
+	return 0
+}
+
+// clientBudget returns the budget of an exec client message: a result or
+// the end of a shell stream closes its request, shell output does not.
+func clientBudget(messageJSON string) time.Duration {
+	var msg agentv1.ExecClientMessage
+	if (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal([]byte(messageJSON), &msg) != nil {
+		return 0
+	}
+	if s := msg.GetShellStream(); s != nil {
+		switch s.Event.(type) {
+		case *agentv1.ShellStream_Exit, *agentv1.ShellStream_Rejected, *agentv1.ShellStream_PermissionDenied,
+			*agentv1.ShellStream_SandboxUnsupported, *agentv1.ShellStream_Backgrounded:
+			return execBudget
+		}
+		return 0
+	}
+	if msg.Message != nil {
+		return execBudget
 	}
 	return 0
 }

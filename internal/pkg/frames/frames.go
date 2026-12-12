@@ -41,12 +41,14 @@ func Reject(f *aiserverv1.GrokBotUserComputerRequestFrame, err error, sink Sink)
 		return SendControl(f.RequestId, Throw(0, err), nil, sink)
 	case f.GetMessagesOp() != nil:
 		resp.Frame = &aiserverv1.GrokBotUserComputerResponseFrame_MessagesError{
-			MessagesError: &aiserverv1.GrokBotUserComputerMessagesError{Error: err.Error()},
+			MessagesError: &aiserverv1.GrokBotUserComputerMessagesError{Error: MessagesError(f.GetMessagesOp().GetDraftCard(), err)},
 		}
 	case f.GetLocalTool() != nil:
 		resp.Frame = &aiserverv1.GrokBotUserComputerResponseFrame_LocalToolResult{
 			LocalToolResult: &aiserverv1.GrokBotUserComputerLocalToolResult{Status: "failed", Error: err.Error()},
 		}
+	case f.GetDesktopMcpOp() != nil:
+		resp.Frame = &aiserverv1.GrokBotUserComputerResponseFrame_DesktopMcpResult{DesktopMcpResult: desktopMcpResult(err)}
 	default:
 		resp.Frame = &aiserverv1.GrokBotUserComputerResponseFrame_FileError{
 			FileError: &aiserverv1.GrokBotUserComputerFileError{Error: err.Error()},

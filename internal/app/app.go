@@ -124,8 +124,10 @@ func newEnv(clientVersion string) (*env, error) {
 			Base:    http1.Clone(),
 			Profile: sandapi.AuthREST,
 		}},
+		// Only the channel falls back to a host's last good address, as on
+		// the desktop.
 		computer: &http.Client{Transport: sandapi.Transport{
-			Base:    http1.Clone(),
+			Base:    sandapi.LastGoodAddress(http1),
 			Version: clientVersion,
 			Profile: sandapi.ComputerRPC,
 		}},

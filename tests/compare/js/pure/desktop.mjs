@@ -78,6 +78,16 @@ export function open(dist) {
   const fit = daemon.find('imageFit',
     String.raw`function (ID)\(\w,\w,\w=ID\)\{if\(\w<1\|\|\w<1\)return\{width:\w,height:\w,needsResize:!1\};`);
 
+  // Since 1.9: the computer's name the daemon greets and the app registers
+  // with, from the platform, host name and /etc/machine-info it is given.
+  const computerName = daemon.find('computerName',
+    String.raw`async function (ID)\(\w=\{\}\)\{let \w=\w\.platform\?\?process\.platform,\w=\w\.hostname\?\?ID\.hostname,`);
+
+  // Since 1.11: the other names the denylist tries a simple command by (its
+  // executable unquoted, by base name, without ".exe"), with its arguments.
+  const nameForms = daemon.find('nameForms',
+    String.raw`function (ID)\(\w,\w\)\{let \w=ID\(\w\),\w=\w===void 0\?ID\(\w\):\w\.slice\(Math\.max\(\w\.lastIndexOf\("/"\),\w\.lastIndexOf\("\\\\"\)\)\+1\);`);
+
   // What the functions reach outside themselves.
   // The reader's chunks: the file is read from memory instead.
   daemon.stub(daemon.find('fs', String.raw`\(0,(ID)\.createReadStream\)\(\w,\{highWaterMark:ID,signal:\w\.signal,`), {
@@ -123,6 +133,9 @@ export function open(dist) {
       return {
         reason: daemon.call(denylist, {command, parsingResult: parsed, blockedCommands: rules}) ?? null,
         commands: parsed.executableCommands.map(c => c.fullText),
+        // Each command's name and argument values, which the name forms
+        // (1.11) are made of.
+        executables: parsed.executableCommands.map(c => ({name: c.name, args: c.args.map(a => a.value)})),
         parsingFailed: parsed.parsingFailed,
       };
     },
@@ -138,5 +151,14 @@ export function open(dist) {
       }
     },
     imageFit: (width, height, side) => daemon.call(fit, width, height, side),
+    // The other spellings of a simple command, from its name and argument
+    // values, as the parser gives them.
+    nameForms: (name, args) => daemon.call(nameForms, name, args.map(value => ({type: 'word', value}))),
+    // machineInfo is the text of /etc/machine-info, or null if it cannot be
+    // read.
+    computerName: (machineInfo, hostname, fallback) => daemon.callAsync(computerName, {
+      platform: 'linux', hostname: () => hostname, readTextFile: async () => machineInfo ?? undefined,
+      ...(fallback === null ? {} : {fallback}),
+    }),
   };
 }

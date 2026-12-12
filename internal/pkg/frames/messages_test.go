@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
@@ -64,6 +65,26 @@ func TestMessagesOff(t *testing.T) {
 	require.NotNil(t, consent)
 	assert.Equal(t, aiserverv1.GrokBotUserComputerMessagesConsentVerdict_GROK_BOT_USER_COMPUTER_MESSAGES_CONSENT_VERDICT_REFUSED, consent.GetVerdict())
 	assert.Equal(t, frames.ErrMessagesOff.Error(), consent.GetReason())
+}
+
+// A send with an approval is answered with an error, not a verdict; an
+// operation for a draft card gets the error's code instead of its text.
+func TestMessagesOffVariants(t *testing.T) {
+	var got []*response
+	sink := func(f *response) error { got = append(got, f); return nil }
+	approved := messagesOp(`{"kind":"send","text":"hi","to":"+1"}`)
+	approved.GetMessagesOp().ApprovalId = proto.String("a")
+	require.NoError(t, frames.MessagesOff(approved, sink))
+	draft := messagesOp(`{"kind":"find-chats"}`)
+	draft.GetMessagesOp().DraftCard = proto.Bool(true)
+	require.NoError(t, frames.MessagesOff(draft, sink))
+	require.NoError(t, frames.CanceledBeforeStart(draft, sink))
+	require.NoError(t, frames.Reject(draft, frames.ErrUnknownFrame, sink))
+	require.Len(t, got, 4)
+	assert.Equal(t, frames.ErrMessagesOff.Error(), got[0].GetMessagesError().GetError())
+	assert.Equal(t, "messages_disabled", got[1].GetMessagesError().GetError())
+	assert.Equal(t, "messages_send_cancelled", got[2].GetMessagesError().GetError()) //nolint:misspell // desktop code
+	assert.Equal(t, frames.ErrUnknownFrame.Error(), got[3].GetMessagesError().GetError())
 }
 
 func TestNoLocalTool(t *testing.T) {

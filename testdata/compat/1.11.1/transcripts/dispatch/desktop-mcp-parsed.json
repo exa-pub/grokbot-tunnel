@@ -1,0 +1,78 @@
+{
+  "scenario": "dispatch/desktop-mcp-parsed",
+  "digest": "sha256:f2e5019ec2b1df72cd806c6f7a09414517db2136fc08648d955887b0e5c9b4ee",
+  "subject": "desktop-1.11.1",
+  "env": {
+    "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "bash": "5.2.21(1)-release",
+    "git": "git version 2.43.0",
+    "rg": "ripgrep 14.1.0",
+    "runtime": "node v24.22.1",
+    "zsh": "5.9"
+  },
+  "requests": {
+    "p1": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"listed\",\"servers\":[{\"serverIdentifier\":\"a\",\"status\":\"error\",\"statusDetail\":\"Failed to start desktop MCP server \\\"a\\\" (spawn /nonexistent/mcp-server ENOENT)\",\"tools\":[]},{\"serverIdentifier\":\"b\",\"status\":\"error\",\"statusDetail\":\"Failed connecting to local SSE MCP server: fetch failed (cause: bad port)\",\"tools\":[]}]}"
+        }
+      }
+    ],
+    "p2": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"listed\",\"servers\":[]}"
+        }
+      }
+    ],
+    "p3": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"tool_error\",\"error\":\"Failed to start desktop MCP server \\\"a\\\" (spawn /nonexistent/mcp-server ENOENT)\"}"
+        }
+      }
+    ],
+    "p4": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"tool_error\",\"error\":\"Failed to start desktop MCP server \\\"a\\\" (spawn /nonexistent/mcp-server ENOENT)\"}"
+        }
+      }
+    ],
+    "p5": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"resource_error\",\"error\":\"Failed connecting to local SSE MCP server: fetch failed (cause: bad port)\"}"
+        }
+      }
+    ],
+    "p6": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"resource_error\",\"error\":\"Failed connecting to local SSE MCP server: fetch failed (cause: bad port)\"}"
+        }
+      }
+    ],
+    "p7": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"resource_error\",\"error\":\"Failed connecting to local SSE MCP server: fetch failed (cause: bad port)\"}"
+        }
+      }
+    ],
+    "p8": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"resource_error\",\"error\":\"Failed connecting to local SSE MCP server: fetch failed (cause: bad port)\"}"
+        }
+      }
+    ],
+    "p9": [
+      {
+        "desktopMcpResult": {
+          "resultJson": "{\"kind\":\"resource_error\",\"error\":\"Failed to start desktop MCP server \\\"a\\\" (spawn /nonexistent/mcp-server ENOENT)\"}"
+        }
+      }
+    ]
+  }
+}

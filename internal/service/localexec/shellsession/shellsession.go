@@ -67,7 +67,8 @@ import (
 )
 
 const (
-	// maxSnapshot only guards memory; the desktop has no limit.
+	// maxSnapshot only guards memory. Since 1.11 the desktop drops a state
+	// longer than 64 Mi UTF-16 code units (Tg); this counts bytes.
 	maxSnapshot = 64 << 20
 	// initTimeout bounds reading the profile, like the desktop's state init
 	// since 1.0.1 (Bp, zTt): a startup file that blocks longer is killed.
