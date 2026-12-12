@@ -37,6 +37,7 @@ message GetMeRequest {
   optional bool include_individual_plan = 4;
   optional bool include_context = 5;
   optional bool include_unification = 6;
+  optional bool include_synced_settings = 7;
 }
 message RegisterSandMachineResponse {
   string credential = 1;
@@ -66,6 +67,7 @@ message SandMachine {
   bool connected = 6;
   optional int64 last_heartbeat_at_ms = 7;
   int64 last_registered_at_ms = 8;
+  optional string app = 10;
 }
 message SubmitGrokBotUserComputerResponsesResponse {
   uint32 accepted_count = 1;
@@ -90,7 +92,11 @@ message GrokBotUserComputerResponseFrame {
     .aiserver.v1.GrokBotUserComputerLocalToolResult local_tool_result = 11;
     .aiserver.v1.GrokBotUserComputerLocalToolPermissionPending local_tool_permission_pending = 12;
     .aiserver.v1.GrokBotUserComputerUrlTransfer url_transfer = 13;
+    .aiserver.v1.GrokBotUserComputerDesktopMcpResult desktop_mcp_result = 14;
   }
+}
+message GrokBotUserComputerDesktopMcpResult {
+  string result_json = 1;
 }
 message GrokBotUserComputerUrlTransfer {
   string sha256 = 1;
@@ -122,6 +128,7 @@ enum GrokBotUserComputerMessagesConsentVerdict {
 }
 message GrokBotUserComputerMessagesError {
   string error = 1;
+  optional string error_code = 2;
 }
 message GrokBotUserComputerMessagesResult {
   string result_json = 1;
@@ -165,7 +172,14 @@ message GrokBotUserComputerRequestFrame {
     .aiserver.v1.GrokBotUserComputerDiscoverAiTool discover_ai_tool = 12;
     .aiserver.v1.GrokBotUserComputerPutFileToUrl put_file_to_url = 13;
     .aiserver.v1.GrokBotUserComputerGetFileFromUrl get_file_from_url = 14;
+    .aiserver.v1.GrokBotUserComputerDesktopMcpOp desktop_mcp_op = 15;
   }
+}
+message GrokBotUserComputerDesktopMcpOp {
+  string op_json = 1;
+  optional string approval_id = 2;
+  bool authorized_by_standing = 3;
+  bool authorized_by_approval = 4;
 }
 message GrokBotUserComputerGetFileFromUrl {
   string path = 1;
@@ -282,6 +296,7 @@ message GrokBotUserComputerCapabilities {
   optional string local_tool_helper_name = 10;
   optional bool url_file_transfer = 11;
   optional bool local_tool_image_uploads = 12;
+  optional bool desktop_mcp = 13;
 }
 message GrokBotUserComputerLocalTool {
   string tool_id = 1;

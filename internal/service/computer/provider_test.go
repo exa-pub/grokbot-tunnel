@@ -12,6 +12,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	rpc "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1/aiserverv1connect"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/computername"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
 )
@@ -238,10 +239,12 @@ func TestSilentStreamClosesIdleConnections(t *testing.T) {
 	}
 }
 
-// The hello names the computer like the desktop's computerLabel: its label,
-// else the host name, trimmed, else "this computer".
+// The hello names the computer like the desktop's computerLabel since 1.9:
+// its label, else the computer's name for the host name, which falls back
+// to "this computer".
 func TestHelloLabel(t *testing.T) {
-	defer func(h func() (string, error)) { hostname = h }(hostname)
+	defer func(h func() (string, error), n func(string, string) string) { hostname, computerName = h, n }(hostname, computerName)
+	computerName = func(host, fallback string) string { return computername.FromParts("", false, host, fallback) }
 	for _, tc := range []struct {
 		label, host string
 		hostErr     error
@@ -251,6 +254,7 @@ func TestHelloLabel(t *testing.T) {
 		{"  desk \n", "host", nil, "desk"},
 		{"", " host\n", nil, "host"},
 		{"  ", "host", nil, "host"},
+		{"", "my-mac-2.local", nil, "my mac"},
 		{"", "  ", nil, "this computer"},
 		{"", "host", errors.New("no host name"), "this computer"},
 	} {

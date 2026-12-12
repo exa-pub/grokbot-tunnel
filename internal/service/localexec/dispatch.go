@@ -56,6 +56,10 @@ func parse(f *aiserverv1.GrokBotUserComputerRequestFrame) (request, error) {
 		auth = v.Download
 	case *aiserverv1.GrokBotUserComputerRequestFrame_LocalTool:
 		return r, frames.NoLocalTool(v.LocalTool.GetToolId())
+	case *aiserverv1.GrokBotUserComputerRequestFrame_DesktopMcpOp:
+		// The desktop asks for permission first and then finds no host;
+		// without a host nothing could run, so the user is not asked.
+		return r, frames.ErrNoDesktopMcpHost
 	default:
 		// A Messages operation; unknown kinds of frames were answered above.
 		return r, frames.ErrMessagesOff

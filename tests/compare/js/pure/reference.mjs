@@ -134,9 +134,47 @@ const denylistCases = [
   ['echo a\n\\rm x', ['rm']], ['echo a;\n\\rm x', ['rm']], ['echo a\n  \\rm x', ['rm']], ['echo a \\\n\\rm x', ['rm']], ['echo a \\\\\n\\rm x', ['rm']],
   ['echo a # c\\\n\\rm x', ['rm']], ["echo 'a\n\\b'", ['rm']], ['echo "a\n\\b"', ['rm']], ['echo "a $(ls\n\\rm x)"', ['rm']], ['echo ${x:-a\n\\b}', ['rm']],
   ['cat <<EOF\n\\a\nEOF', ['rm']], ['cat <<EOF\na\n\\b\nEOF', ['rm']], ['cat <<EOF\na\n\\b\nEOF\n\\rm x', ['rm']], ['x=1\n\\rm x', ['rm']],
+  // Executables named by a path or with ".exe", since 1.11 also tried by
+  // their base name.
+  ['"$HOME"/bin/rm -rf x', ['rm -rf']], ['/usr/bin/git push --force', ['git:*--force*']], ['rm.exe -rf x', ['rm']],
+  ['./tool.EXE run', ['tool run']], ['${D}/rm x', ['rm']], ['$D/rm x', ['rm']], ['sudo /bin/rm -rf /', ['rm']],
+  ['echo $(/bin/rm x)', ['rm']], ['C:\\bin\\rm.exe x', ['rm x']], ["'/bin/rm' -rf x", ['rm -rf']], ['/bin/r\\m x', ['rm']],
+  // Test operators are "-" and letters: other words that start with "-" are
+  // operands, and as operators read with an error.
+  ['ls && [ --force $(x) ]', ['rm']], ['[ a --b c ]', ['a']], ['ls && [ -f -1 ] && echo $(x)', ['rm']], ['[ -n --y ]', ['rm']],
+  ['ls && [ -f x -a --y z ] && echo $(x)', ['rm']],
 ];
 const denylist = [];
 for (const [command, rules] of denylistCases) denylist.push({command, rules, ...await desktop.denylist(command, rules)});
+
+// The computer's name (1.9): /etc/machine-info (null: unreadable), host
+// name and fallback (null: none given).
+const nameCases = [
+  [null, 'box', null], [null, ' box\n', null], [null, 'my-laptop-2.local', null], [null, 'My-Mac.LOCALDOMAIN.', null],
+  [null, 'mac-123.local', null], [null, 'box.example.local', null], [null, '-.local', null], [null, 'a\tb\x01c\u200ed\u2066', null],
+  [null, '\u0085box', null], [null, 'x'.repeat(120), null], [null, '', null], [null, ' ', 'this computer'],
+  ['PRETTY_HOSTNAME=Work Laptop\n', 'box', null], ['PRETTY_HOSTNAME="Anna\'s \\"Mac\\""\n', 'box', null],
+  ["PRETTY_HOSTNAME='quoted'\r\n", 'box', null], ['  PRETTY_HOSTNAME = spaced  \n', 'box', null],
+  ['PRETTY_HOSTNAME=\nPRETTY_HOSTNAME=second\n', 'box', null], ['PRETTY_HOSTNAME=""\n', 'box', null], ['PRETTY_HOSTNAME=a\rb\n', 'box', null],
+  ['PRETTY_HOSTNAME=studio-3.local\n', 'box', null], ['# PRETTY_HOSTNAME=x\nCHASSIS=laptop\n', 'box', null],
+  ['\u2028PRETTY_HOSTNAME=x\n', 'box', null], ['\u0085PRETTY_HOSTNAME=x\n', 'box', null], ['PRETTY_HOSTNAME=\u202eevil\n', 'box', null],
+];
+const computerNames = [];
+for (const [machineInfo, hostname, fallback] of nameCases) {
+  computerNames.push({machineInfo, hostname, fallback, name: await desktop.computerName(machineInfo, hostname, fallback)});
+}
+
+// The other names a simple command is tried by (1.11): its name and
+// argument values as the parser gives them.
+const nameFormCases = [
+  ['/bin/rm', ['-rf', 'x']], ['rm', ['-rf']], ['"/bin/rm"', ['-rf']], ["'/usr/bin/git'", ['push']], ['\\rm', ['x']], ['./rm', []],
+  ['rm.exe', ['-rf']], ['C:\\Windows\\rm.EXE', ['x']], ['"$HOME"/bin/rm', ['-rf']], ['${D}/rm', ['-rf']], ['$D/rm', []],
+  ['`which rm`', ['-rf']], ['$(which rm)', ['x']], ["$'/bin/rm'", ['x']], ["$'\\x2fbin/rm'", ['x']], ['"/my dir/rm"', ['x']],
+  ['/bin/', ['x']], ['.exe', []], ['a.exe', []], ['/bin/rm\\ x', []], ['"${D}"\\rm', []], ['"$D"\\"rm"', []],
+  ['${D:-/bin}/rm', ['x']], ['"${D:-/bin}"/rm', ['x']], ['"${D}"/"r m"', ['x']], ['/usr/bin/env', ['FOO=1', 'rm']],
+  ['"$x"/a\\"b', []], ['a/b"', []], ['"a/b', []], ['$"/bin/rm"', ['x']], ['/bin/rm.Exe', []], ['x\n.exe', []], ['/a\u2028b', []],
+];
+const nameForms = nameFormCases.map(([name, args]) => ({name, args, forms: desktop.nameForms(name, args)}));
 
 const output = {
   provenance: {
@@ -150,7 +188,7 @@ const output = {
   terminalHeader: desktop.terminalHeader({
     pid: 42, cwd: '/workspace', command: 'printf hello', status: 'running', startedAt: '2026-01-01T00:00:00.000Z', runningForMs: 0,
   }),
-  format, imageFit,
+  format, imageFit, computerNames, nameForms,
 };
 process.stdout.write(JSON.stringify(output, null, 2) + '\n');
 if (process.argv[3] !== undefined) fs.writeFileSync(process.argv[3], JSON.stringify(desktop.symbols, null, 2) + '\n');

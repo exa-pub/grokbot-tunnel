@@ -5,7 +5,8 @@
 // A rule matches a command by its beginning ("rm" matches "rm -f x"), with
 // "*" as a wildcard, or as "executable:arguments" patterns. It is tried on
 // the whole command and on every simple command in it, also those in
-// pipelines, lists, subshells and substitutions.
+// pipelines, lists, subshells and substitutions; since 1.11 also with the
+// executable named by its base name ("/bin/rm" as "rm", names.go).
 //
 // The desktop finds the simple commands with the bash grammar of
 // tree-sitter; grokbot-tunnel with a bash parser in Go, corrected where the
@@ -46,8 +47,10 @@ func Refusal(command string, rules []string) string {
 	}
 	forms := []string{command}
 	for _, c := range found {
-		if !slices.Contains(forms, c) {
-			forms = append(forms, c)
+		for _, form := range append([]string{c.text()}, nameForms(c.name, c.args)...) {
+			if !slices.Contains(forms, form) {
+				forms = append(forms, form)
+			}
 		}
 	}
 	if rule, blocked := blockingRule(forms, rules); blocked {

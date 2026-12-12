@@ -33,10 +33,16 @@ func TestReferenceDenylist(t *testing.T) {
 		}
 		require.True(t, ok, c.Command)
 		want := append([]string{}, c.Commands...)
-		found = append([]string{}, found...)
+		got := texts(found)
 		slices.Sort(want)
-		slices.Sort(found)
-		assert.Equal(t, slices.Compact(want), slices.Compact(found), c.Command)
+		slices.Sort(got)
+		assert.Equal(t, slices.Compact(want), slices.Compact(got), c.Command)
+		// Name and arguments are split as the desktop splits them (1.11).
+		for _, e := range c.Executables {
+			assert.True(t, slices.ContainsFunc(found, func(s simple) bool {
+				return s.name == e.Name && slices.Equal(s.args, e.Args)
+			}), "%q: no command %q %q", c.Command, e.Name, e.Args)
+		}
 		reason := ""
 		if c.Reason != nil {
 			reason = *c.Reason
@@ -47,7 +53,7 @@ func TestReferenceDenylist(t *testing.T) {
 
 // stricter are reference commands the desktop's grammar reads with an error
 // and takes apart, which grokbot-tunnel refuses instead (see commands).
-var stricter = map[string]bool{"[ a b ]": true}
+var stricter = map[string]bool{"[ a b ]": true, "[ a --b c ]": true}
 
 // Lines that start with a backslash are fine in text and where they continue
 // the line before, and so are the usual assignments.
@@ -92,11 +98,20 @@ func TestUnanalyzable(t *testing.T) {
 func TestBackquotes(t *testing.T) {
 	found, ok := commands("echo `date` x `id -u`")
 	require.True(t, ok)
-	assert.Equal(t, []string{"echo `date` x `id -u`", "date", "id -u"}, found)
+	assert.Equal(t, []string{"echo `date` x `id -u`", "date", "id -u"}, texts(found))
 	for _, command := range []string{"echo `a` `b`", "echo x`a`\t `b`", "echo \"`a` `b`\"", "x=`a` `b`", "echo `a` # x ` y", "echo \"`a`\" # `"} {
 		_, ok := commands(command)
 		assert.False(t, ok, command)
 	}
+}
+
+// texts returns the commands as the desktop reports them.
+func texts(found []simple) []string {
+	out := make([]string, len(found))
+	for i, c := range found {
+		out[i] = c.text()
+	}
+	return out
 }
 
 func deref(s *string) string {
@@ -132,11 +147,16 @@ func TestTestExpression(t *testing.T) {
 	for _, words := range [][]string{
 		{}, {"a"}, {"-z"}, {"!", "-f", "x"}, {"-f", "x", "-a", "-d", "y"}, {"a", "=", "b", "-o", "c", "=", "d"}, {"a", "-x", "b"},
 		{"!", "a"}, {"$x"}, {"a", "=~", "b"}, {"1", "-lt", "2"},
+		// Words that start with "-" but are not operators are operands.
+		{"-f", "-1"}, {"-n", "--y"}, {"--y"}, {"-1", "=", "1"}, {"$x", "-eq", "-1"},
 	} {
 		assert.True(t, testExpression(words), "%q", words)
 	}
 	for _, words := range [][]string{
 		{"a", "b"}, {"a", "="}, {"=", "a"}, {"-f", "x", "y"}, {"a", "=", "b", "c"}, {"!"}, {`\(`, "a", "=", "b", `\)`}, {"a", `\<`, "b"},
+		// Operators the grammar reads with an error, taking "a --b c ]" for
+		// a command.
+		{"--force", "x"}, {"a", "--b", "c"}, {"-f1", "x"}, {"-f", "x", "-a", "--y", "z"},
 	} {
 		assert.False(t, testExpression(words), "%q", words)
 	}

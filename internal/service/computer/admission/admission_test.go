@@ -390,3 +390,11 @@ func TestPollerReset(t *testing.T) {
 	assert.False(t, p.Start(now.Add(time.Second-time.Millisecond)))
 	assert.True(t, p.Start(now.Add(time.Second)), "backoff not reset")
 }
+
+// A Messages operation for a draft card that is refused here gets the
+// desktop's code for the refusal.
+func TestMessagesCodes(t *testing.T) {
+	assert.Equal(t, "messages_local_exec_busy", frames.MessagesError(true, admission.ErrBusy))
+	assert.Equal(t, "messages_local_exec_closing", frames.MessagesError(true, admission.ErrStopped))
+	assert.Equal(t, admission.ErrBusy.Error(), frames.MessagesError(false, admission.ErrBusy))
+}

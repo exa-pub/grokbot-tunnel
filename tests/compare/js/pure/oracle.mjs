@@ -21,6 +21,7 @@ const functions = {
   discoveryTitle: (text, limit) => desktop.discoveryTitle(text, limit),
   commandTitle: parts => desktop.commandTitle(parts),
   denylist: (command, rules) => desktop.denylist(command, rules),
+  nameForms: (name, args) => desktop.nameForms(name, args),
   version: () => desktop.version,
 };
 const decode = value => (value !== null && typeof value === 'object' && typeof value.hex === 'string' ? Buffer.from(value.hex, 'hex') : value);

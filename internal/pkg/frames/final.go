@@ -10,9 +10,10 @@ import (
 )
 
 // Final reports whether f is the last frame of a request other than an exec:
-// an error, a tool result or the last file chunk.
+// an error, a tool or desktop MCP result or the last file chunk.
 func Final(f *aiserverv1.GrokBotUserComputerResponseFrame) bool {
-	return f.GetFileError() != nil || f.GetMessagesError() != nil || f.GetLocalToolResult() != nil || f.GetFile().GetLast()
+	return f.GetFileError() != nil || f.GetMessagesError() != nil || f.GetLocalToolResult() != nil ||
+		f.GetDesktopMcpResult() != nil || f.GetFile().GetLast()
 }
 
 // Closes reports whether f ends its request's stream.

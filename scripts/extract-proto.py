@@ -143,6 +143,9 @@ class JSLit:
         raise ValueError("cannot parse at %d: %r" % (self.i, self.s[self.i:self.i + 60]))
 
 
+METHOD_KINDS = {0: "Unary", 1: "ServerStreaming", 2: "ClientStreaming", 3: "BiDiStreaming"}
+
+
 def parse_at(s, i):
     p = JSLit(s, i)
     return p.value(), p.i
@@ -194,7 +197,7 @@ def extract_bundle(path, schema):
 
     # package string vars
     pkgvars = {}
-    for m in re.finditer(r"(?:var |let |const |,)(" + ID + r')="((?:[a-z_][a-z0-9_]*\.)+)"', src):
+    for m in re.finditer(r"(?:var |let |const |[,;])(" + ID + r')="((?:[a-z_][a-z0-9_]*\.)+)"', src):
         pkgvars[m.group(1)] = m.group(2)
 
     # class headers
@@ -341,13 +344,26 @@ def extract_bundle(path, schema):
         obj, _ = parse_at(src, m.start())
         methods = []
         for _, md in obj["methods"].items():
+            if isinstance(md, tuple) and md[0] == "id":
+                # Since 1.11 a method is a variable: m={name:"M",I:..,O:..,kind:0}.
+                d = re.search(r"(?<![\w$.])" + re.escape(md[1]) + r"=\{name:", src)
+                if d is None:
+                    schema.warnings.append("%s: unresolved method %s in %s" % (bname, md[1], obj["typeName"]))
+                    continue
+                md, _ = parse_at(src, d.end() - len("{name:"))
             def res(v):
                 k = ident_kind.get(v[1])
                 if k is None:
                     schema.warnings.append("%s: unresolved method type %s" % (bname, v[1]))
                     return "google.protobuf.Empty"
                 return k[1]
-            kind = md["kind"][1].rsplit(".", 1)[-1] if isinstance(md["kind"], tuple) else str(md["kind"])
+            if isinstance(md["kind"], tuple):
+                kind = md["kind"][1].rsplit(".", 1)[-1]
+            elif isinstance(md["kind"], int):
+                # protobuf-es MethodKind, inlined as a number since 1.11.
+                kind = METHOD_KINDS.get(md["kind"], str(md["kind"]))
+            else:
+                kind = str(md["kind"])
             methods.append((md["name"], res(md["I"]), res(md["O"]), kind))
         schema.add(schema.services, obj["typeName"], Service(obj["typeName"], methods, bname),
                    lambda s: s.methods)

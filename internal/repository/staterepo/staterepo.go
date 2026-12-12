@@ -16,6 +16,7 @@ import (
 
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/atomicfile"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/computername"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/uuid"
 )
 
@@ -112,6 +113,13 @@ type machineFile struct {
 	HostID    string `json:"host_id,omitempty"`
 }
 
+// defaultLabel is the label the desktop registers with since 1.9: the
+// computer's name, else the platform.
+func defaultLabel() string { return entity.NormalizeLabel(computerName(hostname(), "")) }
+
+// computerName is computername.Name; a variable for tests.
+var computerName = computername.Name
+
 // hostname is os.Hostname, empty on error; a variable for tests.
 var hostname = func() string {
 	h, err := os.Hostname()
@@ -156,7 +164,7 @@ func (s *Store) Machine() (entity.Machine, error) {
 	}
 	m := entity.Machine{MachineID: f.MachineID, Label: entity.NormalizeLabel(f.Label), HostID: f.HostID}
 	if m.Label == "" {
-		m.Label = entity.DefaultLabel(hostname())
+		m.Label = defaultLabel()
 	}
 	return m, err
 }
@@ -165,7 +173,7 @@ func (s *Store) Machine() (entity.Machine, error) {
 // the default one, which then follows the host name.
 func toFile(m entity.Machine) machineFile {
 	f := machineFile{MachineID: m.MachineID, HostID: m.HostID}
-	if label := entity.NormalizeLabel(m.Label); label != "" && label != entity.DefaultLabel(hostname()) {
+	if label := entity.NormalizeLabel(m.Label); label != "" && label != defaultLabel() {
 		f.Label, f.LabelSet = label, true
 	}
 	return f
