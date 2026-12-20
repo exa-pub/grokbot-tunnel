@@ -156,6 +156,9 @@ tunnel runs per user at a time, so stop the service first
 - File reads, directory listings, and uploads and downloads up to 100 MiB.
   Paths may start with `~` or be `file://` URLs; they are checked against
   `--root` after expansion.
+  Uploads and downloads do not go through symbolic links below `--root`: like
+  the desktop app, they are refused, and the agent is told to use the file's
+  real path. Reads, listings and commands follow links as usual.
 - Names of Codex and Claude Code skills, MCP servers, plugins and commands, with
   keys, links, emails and paths removed.
 

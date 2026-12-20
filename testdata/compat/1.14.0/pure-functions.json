@@ -2950,6 +2950,146 @@
         "height": 1280,
         "needsResize": true
       }
+    },
+    {
+      "width": 8,
+      "height": 3000,
+      "side": 1024,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": false
+      }
+    },
+    {
+      "width": 8,
+      "height": 3000,
+      "side": 1280,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": false
+      }
+    },
+    {
+      "width": 8,
+      "height": 3001,
+      "side": 1024,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 8,
+      "height": 3001,
+      "side": 1280,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 8,
+      "height": 3100,
+      "side": 1024,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 8,
+      "height": 3100,
+      "side": 1280,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 3200,
+      "height": 8,
+      "side": 1024,
+      "result": {
+        "width": 3000,
+        "height": 8,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 3200,
+      "height": 8,
+      "side": 1280,
+      "result": {
+        "width": 3000,
+        "height": 8,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 8,
+      "height": 3201,
+      "side": 1024,
+      "result": {
+        "width": 8,
+        "height": 3201,
+        "needsResize": false
+      }
+    },
+    {
+      "width": 8,
+      "height": 3201,
+      "side": 1280,
+      "result": {
+        "width": 8,
+        "height": 3201,
+        "needsResize": false
+      }
+    },
+    {
+      "width": 9,
+      "height": 3500,
+      "side": 1024,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 9,
+      "height": 3500,
+      "side": 1280,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 16,
+      "height": 6100,
+      "side": 1024,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
+    },
+    {
+      "width": 16,
+      "height": 6100,
+      "side": 1280,
+      "result": {
+        "width": 8,
+        "height": 3000,
+        "needsResize": true
+      }
     }
   ],
   "computerNames": [

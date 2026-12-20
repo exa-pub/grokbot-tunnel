@@ -91,7 +91,9 @@ const format = formatInputs.flatMap(bytes => {
 
 // The size prepareImageForModel scales an image to.
 const sizes = [[1, 1], [1024, 1024], [1025, 10], [4000, 3000], [3840, 2160], [2160, 3840], [10000, 9], [10000, 7], [7, 10000], [2000, 8],
-  [1281, 800], [0, 5], [1500, 1501]];
+  [1281, 800], [0, 5], [1500, 1501],
+  // Thin images, whose long side is limited to 3000 since 1.14.
+  [8, 3000], [8, 3001], [8, 3100], [3200, 8], [8, 3201], [9, 3500], [16, 6100]];
 const imageFit = sizes.flatMap(([width, height]) => [1024, 1280].map(side => ({width, height, side, result: desktop.imageFit(width, height, side)})));
 
 // Titles of discovered sessions and setup: what the desktop replaces in
