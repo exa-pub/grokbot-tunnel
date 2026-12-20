@@ -63,9 +63,12 @@ type Scheduler struct {
 	tasks    map[string]*Task
 	backlog  []string // IDs of tasks waiting to start
 	active   int
-	seen     dedup    // queue IDs
-	canceled dedup    // request IDs canceled by the server; their results are dropped
-	acks     []string // queue IDs to acknowledge on the next poll
+	seen     dedup // queue IDs
+	canceled dedup // request IDs canceled by the server; their results are dropped
+	// completed are the request IDs that ended or were canceled: they are
+	// not served again.
+	completed dedup
+	acks      []string // queue IDs to acknowledge on the next poll
 	// polled holds the request IDs that the current poll canceled; their
 	// work frames later in the same poll are answered.
 	polled map[string]bool
@@ -73,7 +76,9 @@ type Scheduler struct {
 
 // New returns an empty Scheduler.
 func New() *Scheduler {
-	return &Scheduler{tasks: map[string]*Task{}, seen: newDedup(), canceled: newDedup()}
+	return &Scheduler{
+		tasks: map[string]*Task{}, seen: newDedup(dedupWindow), canceled: newDedup(dedupWindow), completed: newDedup(completedWindow),
+	}
 }
 
 // Polled records a successful poll: its queue IDs are acknowledged by the
@@ -99,15 +104,15 @@ func (s *Scheduler) Acks() []string { return s.acks }
 // admission; one without a request ID is left unanswered. A work frame that
 // follows the cancel of its request in the same poll is answered with
 // frames.ErrCanceledBeforeStart. A frame whose request waits or runs is
-// ignored. Queue IDs are the only memory of what was delivered (Polled): a
-// request ID that arrives again once its request has ended, been refused or
-// been canceled in an earlier poll is a new request, since the server queues
-// a request again when it is still owed an answer.
+// ignored, and since 1.14 so is one whose request has ended or was canceled
+// (completedIds): a request is served once, however often the server queues
+// it. One that was refused for lack of room, or stopped before it started,
+// is a new request when it arrives again.
 func (s *Scheduler) Accept(f *Request, server bool) (Verdict, error) {
 	switch {
 	case f.GetCancel() != nil:
 		return Cancel, nil
-	case f.GetRetireApproval() != nil:
+	case f.GetRetireApproval() != nil, f.GetStopComputerUse() != nil:
 		return Ignore, nil
 	case frames.Unrecognized(f):
 		if f.RequestId == "" {
@@ -116,8 +121,8 @@ func (s *Scheduler) Accept(f *Request, server bool) (Verdict, error) {
 		return Reject, frames.ErrUnknownFrame
 	case s.polled[f.RequestId]:
 		return Reject, frames.ErrCanceledBeforeStart
-	case s.tasks[f.RequestId] != nil:
-		return Ignore, nil // waits or runs
+	case s.tasks[f.RequestId] != nil, s.completed.has(f.RequestId):
+		return Ignore, nil // waits, runs or was served
 	case s.active >= MaxActive && len(s.backlog) >= MaxBacklog:
 		return Reject, ErrBusy
 	}
@@ -137,6 +142,7 @@ func (s *Scheduler) Cancel(id string) *Task {
 	}
 	s.polled[id] = true
 	s.canceled.add(id)
+	s.complete(id)
 	s.backlog = slices.DeleteFunc(s.backlog, func(queued string) bool { return queued == id })
 	t := s.tasks[id]
 	if t != nil && !t.started {
@@ -174,10 +180,12 @@ func (s *Scheduler) Ready(usable, server bool) (run, stopped []*Task) {
 	return run, stopped
 }
 
-// Finish forgets a task that Ready returned to run, once it is done.
+// Finish forgets a task that Ready returned to run, once it is done; its
+// request is not served again.
 func (s *Scheduler) Finish(id string) {
 	delete(s.tasks, id)
 	s.active--
+	s.complete(id)
 }
 
 // Active returns the number of running tasks.
@@ -208,4 +216,10 @@ func (s *Scheduler) Drop() []*Task {
 		}
 	}
 	return dropped
+}
+
+// complete remembers id as the latest completed request.
+func (s *Scheduler) complete(id string) {
+	s.completed.remove(id)
+	s.completed.add(id)
 }

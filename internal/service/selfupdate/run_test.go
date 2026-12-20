@@ -21,7 +21,7 @@ import (
 )
 
 func fakeBinary(version string) []byte {
-	return []byte("#!/bin/sh\necho 'grokbot-tunnel " + version + " (Sand protocol 1.11.1)'\n")
+	return []byte("#!/bin/sh\necho 'grokbot-tunnel " + version + " (Sand protocol 1.14.0)'\n")
 }
 
 // fakeReleases serves a repository whose latest release is v1.2.3.

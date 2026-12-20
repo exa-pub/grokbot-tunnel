@@ -55,6 +55,9 @@ import (
 // the grammar takes the first word of such a line for an argument of the
 // command before it, so that a rule would not see "\rm" there. So it does an
 // assignment that the grammar reads with an error (misreadValue).
+//
+// Since 1.14 it also refuses a here-document that its grammar may end
+// elsewhere than bash does (heredocMisread).
 func commands(command string) (found []simple, ok bool) {
 	if overBudget(command) || continuedSubstitution.MatchString(command) {
 		return nil, false
@@ -220,6 +223,9 @@ func (w *walker) detail(n syntax.Node) {
 			parts = x.Hdoc.Parts
 			// The line of the end marker is not text.
 			w.unknown = w.unknown || backslashMarker.MatchString(w.text(x.Word))
+		}
+		if x.Op == syntax.Hdoc || x.Op == syntax.DashHdoc {
+			w.unknown = w.unknown || w.heredocMisread(x)
 		}
 	}
 	for _, part := range parts {

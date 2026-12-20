@@ -39,12 +39,6 @@ func openRegular(r *pathroot.Root, path string) (*os.File, error) {
 	return p.OpenRegular()
 }
 
-// uploadTarget returns the upload target of rel below r.
-func uploadTarget(t *testing.T, r *pathroot.Root, rel string) (string, error) {
-	t.Helper()
-	return check(t, r, rel).UploadTarget()
-}
-
 // L2-1: like the desktop (dqe, _5), a root given through a symlink is kept
 // as it is: paths are checked lexically against it, and only their realpath
 // against its realpath. Its target is outside the root.
@@ -83,9 +77,7 @@ func TestOpenKeepsSymlinks(t *testing.T) {
 		require.EqualError(t, err, "Path resolves through a symlink to outside the allowed local-exec root and was refused: "+in)
 	}
 
-	got, err := uploadTarget(t, r, "live")
-	require.NoError(t, err)
-	assert.Equal(t, "d/f", got)
+	assert.Equal(t, "d/f", check(t, r, "live").Real)
 
 	for in, want := range map[string]string{"": link, "d": filepath.Join(link, "d")} {
 		cwd, warning := r.Cwd(in)
@@ -143,32 +135,6 @@ func TestOpenRegular(t *testing.T) {
 
 	_, err = openRegular(r, "../x")
 	require.ErrorIs(t, err, pathroot.ErrOutside)
-}
-
-func TestUploadTarget(t *testing.T) {
-	r := open(t)
-	outside := t.TempDir()
-	require.NoError(t, os.Mkdir(filepath.Join(r.Dir(), "d"), 0o700))
-	require.NoError(t, os.WriteFile(filepath.Join(r.Dir(), "d", "file"), nil, 0o600))
-	require.NoError(t, os.WriteFile(filepath.Join(outside, "x"), nil, 0o600))
-	require.NoError(t, os.Symlink("d/file", filepath.Join(r.Dir(), "live")))
-	require.NoError(t, os.Symlink("d/target", filepath.Join(r.Dir(), "dangling")))
-	require.NoError(t, os.Symlink(filepath.Join(outside, "missing"), filepath.Join(r.Dir(), "dangling-out")))
-	require.NoError(t, os.Symlink("loop", filepath.Join(r.Dir(), "loop")))
-
-	// A dangling symlink is replaced, as on the desktop.
-	for in, want := range map[string]string{"new": "new", "live": "d/file", "dangling": "dangling", "dangling-out": "dangling-out", "d": "d"} {
-		got, err := uploadTarget(t, r, in)
-		require.NoError(t, err, in)
-		assert.Equal(t, want, got, in)
-	}
-	// A symlink out of the root swapped in after the check.
-	out := check(t, r, "out")
-	require.NoError(t, os.Symlink(filepath.Join(outside, "x"), filepath.Join(r.Dir(), "out")))
-	_, err := out.UploadTarget()
-	require.ErrorIs(t, err, pathroot.ErrOutside)
-	_, err = uploadTarget(t, r, "loop")
-	require.Error(t, err)
 }
 
 // D4: like the desktop, any existing directory is a working directory, also

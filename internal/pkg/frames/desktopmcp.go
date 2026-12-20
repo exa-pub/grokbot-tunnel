@@ -54,21 +54,25 @@ const (
 	maxMcpURL      = 2048
 	maxMcpURI      = 4096
 	maxMcpTimeoutS = 120
+	maxMcpHosts    = 256 // a sandbox policy allows
+	maxMcpHost     = 512
 )
 
 // mcpLocalHosts are the hosts a desktop HTTP connector may use (_gt).
 var mcpLocalHosts = map[string]bool{"localhost": true, "127.0.0.1": true, "::1": true, "[::1]": true}
 
 // desktopMcpOp reports whether the desktop parses opJSON as a desktop MCP
-// operation (zTe): load_and_list, call_tool or read_resource with valid
-// servers. Anything else is a frame it does not understand (ErrUnknownFrame).
+// operation (jB): load_and_list, call_tool or read_resource with valid
+// servers; since 1.14 the latter two may name their server by the
+// fingerprint of its configuration instead. Anything else is a frame it does
+// not understand (ErrUnknownFrame).
 func desktopMcpOp(opJSON string) bool {
 	op, ok := object(json.RawMessage(opJSON))
 	if !ok {
 		return false
 	}
 	var kind string
-	if json.Unmarshal(op["kind"], &kind) != nil {
+	if json.Unmarshal(op["kind"], &kind) != nil || !optional(op, "toolCallId", isMcpName) {
 		return false
 	}
 	switch kind {
@@ -76,14 +80,24 @@ func desktopMcpOp(opJSON string) bool {
 		return loadAndList(op)
 	case "call_tool":
 		_, args := object(op["args"])
-		return stringIn(op["serverIdentifier"], 1, maxMcpName) && mcpServer(op["server"]) &&
-			stringIn(op["toolName"], 1, maxMcpName) && args &&
-			optional(op, "toolCallId", func(raw json.RawMessage) bool { return stringIn(raw, 0, maxMcpName) })
+		return mcpTarget(op) && stringIn(op["toolName"], 1, maxMcpName) && args
 	case "read_resource":
-		return stringIn(op["serverIdentifier"], 1, maxMcpName) && mcpServer(op["server"]) &&
-			stringIn(op["uri"], 1, maxMcpURI)
+		return mcpTarget(op) && stringIn(op["uri"], 1, maxMcpURI)
 	}
 	return false
+}
+
+// mcpTarget reports whether op names its server, by its configuration or the
+// fingerprint of that, not both.
+func mcpTarget(op map[string]json.RawMessage) bool {
+	if !stringIn(op["serverIdentifier"], 1, maxMcpName) {
+		return false
+	}
+	if fingerprint, ok := op["configFingerprint"]; ok {
+		_, server := op["server"]
+		return !server && isFingerprint(fingerprint)
+	}
+	return mcpServer(op["server"])
 }
 
 // loadAndList reports whether op is a valid load_and_list operation: at
@@ -98,7 +112,23 @@ func loadAndList(op map[string]json.RawMessage) bool {
 			return false
 		}
 	}
-	return stringArray(op["serverIdentifiers"], maxMcpServers, 1, maxMcpName) && optional(op, "reconcile", isBool)
+	return stringArray(op["serverIdentifiers"], maxMcpServers, 1, maxMcpName) && optional(op, "reconcile", isBool) &&
+		optional(op, "cachedOnly", isBool) && optional(op, "configFingerprints", fingerprints)
+}
+
+// fingerprints reports whether raw is an object of fingerprints by server
+// name.
+func fingerprints(raw json.RawMessage) bool {
+	m, ok := object(raw)
+	if !ok {
+		return false
+	}
+	for name, f := range m {
+		if !lengthIn(name, 1, maxMcpName) || !isFingerprint(f) {
+			return false
+		}
+	}
+	return true
 }
 
 // mcpServer reports whether raw is a server the desktop accepts: an HTTP
@@ -131,14 +161,34 @@ func httpServer(s map[string]json.RawMessage) bool {
 			var mode string
 			return json.Unmarshal(raw, &mode) == nil && (mode == "http" || mode == "sse")
 		}) &&
-		optional(s, "headers", func(raw json.RawMessage) bool { return stringRecord(raw, maxMcpHeaders) })
+		optional(s, "headers", func(raw json.RawMessage) bool { return stringRecord(raw, maxMcpHeaders) }) &&
+		optional(s, "headerSecretKeys", func(raw json.RawMessage) bool { return stringArray(raw, maxMcpHeaders, 1, maxMcpKey) })
 }
 
 func stdioServer(s map[string]json.RawMessage) bool {
 	return stringIn(s["command"], 1, maxMcpCommand) &&
 		optional(s, "args", func(raw json.RawMessage) bool { return stringArray(raw, maxMcpArgs, 0, maxMcpArg) }) &&
 		optional(s, "env", func(raw json.RawMessage) bool { return stringRecord(raw, maxMcpEnv) }) &&
-		optional(s, "cwd", func(raw json.RawMessage) bool { return stringIn(raw, 0, maxMcpCommand) })
+		optional(s, "cwd", func(raw json.RawMessage) bool { return stringIn(raw, 0, maxMcpCommand) }) &&
+		optional(s, "envSecretKeys", func(raw json.RawMessage) bool { return stringArray(raw, maxMcpEnv, 1, maxMcpKey) }) &&
+		optional(s, "sandboxPolicy", sandboxPolicy)
+}
+
+// sandboxPolicy reports whether raw is a policy for the sandbox of a server
+// (Qj, since 1.14).
+func sandboxPolicy(raw json.RawMessage) bool {
+	p, ok := object(raw)
+	var mode string
+	if !ok || json.Unmarshal(p["mode"], &mode) != nil {
+		return false
+	}
+	switch mode {
+	case "deny_all", "allow_all", "no_sandbox":
+		return true
+	case "allowlist":
+		return optional(p, "allow", func(raw json.RawMessage) bool { return stringArray(raw, maxMcpHosts, 0, maxMcpHost) })
+	}
+	return false
 }
 
 // stringArray reports whether raw is an array of at most n strings of low
@@ -209,6 +259,15 @@ func stringIn(raw json.RawMessage, low, high int) bool {
 func lengthIn(s string, low, high int) bool {
 	n := len(utf16.Encode([]rune(s)))
 	return n >= low && n <= high
+}
+
+func isMcpName(raw json.RawMessage) bool { return stringIn(raw, 0, maxMcpName) }
+
+// isFingerprint reports whether raw is a SHA-256 in lower-case hexadecimal
+// (VB).
+func isFingerprint(raw json.RawMessage) bool {
+	var s string
+	return json.Unmarshal(raw, &s) == nil && len(s) == 64 && strings.Trim(s, "0123456789abcdef") == ""
 }
 
 func isBool(raw json.RawMessage) bool {

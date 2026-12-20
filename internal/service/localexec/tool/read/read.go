@@ -9,6 +9,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"time"
 
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/textcodec"
@@ -58,14 +59,18 @@ func (rd *Executor) Execute(ctx context.Context, x *agentv1.ReadArgs, send execs
 
 // result reads a file into a typed result. Like the desktop since 1.3, a
 // credential file is refused before the read, and again after it in case
-// the path changed meanwhile (credentialStoreBlock).
+// the path changed meanwhile (credentialStoreBlock); since 1.14 the same goes
+// for the file that is opened, which the path led to when it was checked.
 func (rd *Executor) result(ctx context.Context, p *pathroot.Path, x *agentv1.ReadArgs) (*agentv1.ReadResult, error) {
 	path := rd.root.Abs(p.Rel)
-	if credstore.Blocked(path) {
+	blocked := func() bool {
+		return credstore.Blocked(path) || p.Real != p.Rel && credstore.Blocked(rd.root.Abs(p.Real))
+	}
+	if blocked() {
 		return permissionDenied(path), nil
 	}
 	r, err := rd.read(ctx, p, path, x)
-	if err == nil && r.GetSuccess() != nil && credstore.Blocked(path) {
+	if err == nil && r.GetSuccess() != nil && blocked() {
 		return permissionDenied(path), nil
 	}
 	return r, err
@@ -114,7 +119,20 @@ func (rd *Executor) read(ctx context.Context, p *pathroot.Path, path string, x *
 	success.TotalLines = int32(min(res.totalLines, math.MaxInt32)) //nolint:gosec // clamped
 	success.Truncated = truncated
 	success.RangeApplied = res.rangeApplied
+	success.ModifiedTimeMs = modifiedMs(st.ModTime())
 	return &agentv1.ReadResult{Result: &agentv1.ReadResult_Success{Success: success}}, nil
+}
+
+// modifiedMs is a file's modification time as the desktop reports it since
+// 1.14 for text: milliseconds, truncated toward zero. The desktop leaves it
+// out for the terminal files of its own projects directory, which are not
+// where these terminal files are.
+func modifiedMs(t time.Time) *int64 {
+	ms := t.UnixMilli()
+	if ms < 0 && t.Nanosecond()%int(time.Millisecond) != 0 {
+		ms++
+	}
+	return &ms
 }
 
 // binaryResult answers for a PDF or binary file: a PDF or a video as data,

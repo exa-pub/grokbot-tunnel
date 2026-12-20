@@ -24,6 +24,9 @@ const (
 	maxImageSide  = 1024    // Gct
 	maxWebPSide   = 1280    // Fct
 	minImageSide  = 8       // Hs
+	// maxStripSide bounds the long side of an image so thin that keeping
+	// its short side at minImageSide leaves it longer (Hw, since 1.14).
+	maxStripSide = 3000
 	// maxImagePixels is the desktop's decode limit ($ct), lowered here; 50
 	// Mpx fit an 8K screenshot.
 	maxImagePixels  = 50_000_000
@@ -413,7 +416,7 @@ func checkDimensions(w, h int) error {
 func jsRound(x float64) int { return int(math.Floor(x + 0.5)) }
 
 // fitImage scales w×h to fit side pixels, keeping both sides at least 8
-// pixels (zct).
+// pixels, and then to fit maxStripSide if that still keeps them (uz).
 func fitImage(w, h, side int) (int, int, bool) {
 	if w < 1 || h < 1 || max(w, h) <= side || min(w, h) < minImageSide {
 		return w, h, false
@@ -423,6 +426,13 @@ func fitImage(w, h, side int) (int, int, bool) {
 	if nw < minImageSide || nh < minImageSide {
 		scale = float64(minImageSide) / float64(min(w, h))
 		nw, nh = max(minImageSide, jsRound(float64(w)*scale)), max(minImageSide, jsRound(float64(h)*scale))
+	}
+	if long := max(nw, nh); long > maxStripSide {
+		scale = maxStripSide / float64(long)
+		sw, sh := jsRound(float64(nw)*scale), jsRound(float64(nh)*scale)
+		if sw >= minImageSide && sh >= minImageSide {
+			nw, nh = sw, sh
+		}
 	}
 	return nw, nh, nw != w || nh != h
 }

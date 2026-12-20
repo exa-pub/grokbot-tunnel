@@ -31,10 +31,26 @@ var transfer = []Scenario{
 		Watch: []string{"up"},
 	},
 	{
-		ID: "transfer/upload-link", Ref: "I-7", About: "an upload through a symbolic link writes its target",
+		ID: "transfer/upload-link", Ref: "I-7", About: "an upload through a symbolic link is refused",
 		Files: []File{Text("up/target.txt", "old"), Link("up/link.txt", "target.txt"), Link("up/dangling.txt", "missing.txt")},
 		Steps: []Step{Do(Upload("r1", "up/link.txt", []byte("new"))), Do(Upload("r2", "up/dangling.txt", []byte("new")))},
 		Watch: []string{"up"},
+	},
+	{
+		ID: "transfer/links", About: "uploads and downloads with a symbolic link on the way, wherever it leads", Home: outside,
+		Files: []File{
+			Text("real/a.txt", "old"), Link("dir", "real"), Link("abs", "$DIR/real"), Link("loop", "loop"),
+			Link("gone", "$DIR/../home/outside/gone"), Link("out", "$DIR/../home/outside"),
+		},
+		Steps: []Step{
+			Do(Upload("r1", "dir/a.txt", []byte("new"))), Do(Upload("r2", "dir/sub/b.txt", []byte("new"))),
+			Do(Upload("r3", "abs/a.txt", []byte("new"))),
+			Do(Upload("r4", "loop", []byte("new"))), Do(Upload("r5", "gone/x", []byte("new"))), Do(Upload("r6", "out/x", []byte("new"))),
+			Do(Download("r7", "dir/a.txt")), Do(Download("r8", "$ROOT/abs/a.txt")), Do(Download("r9", "loop")),
+			Do(Download("r10", "gone/x")),
+			Do(Download("r11", "real/a.txt")), Do(Upload("r12", "$ROOT", []byte("new"))),
+		},
+		Watch: []string{"real"},
 	},
 	{
 		ID: "transfer/upload-errors", About: "uploads that cannot be written",

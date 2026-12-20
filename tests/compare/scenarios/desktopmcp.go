@@ -15,7 +15,10 @@ const (
 		`"headers":{"Authorization":"Bearer x"},"startupTimeoutSec":1}`
 )
 
-// McpOpsParsed are desktop MCP operations (op_json) the 1.9 desktop parses;
+// mcpFingerprint is what the fingerprint of a configuration looks like.
+var mcpFingerprint = `"` + strings.Repeat("0a", 32) + `"`
+
+// McpOpsParsed are desktop MCP operations (op_json) the 1.14 desktop parses;
 // McpOpsUnparsed are ones it answers as frames it does not understand. The
 // unit tests of internal/pkg/frames use the same lists.
 var (
@@ -32,6 +35,12 @@ var (
 		readResource(server(mcpHTTP, "url", `"http://[::1]:9/"`)),
 		readResource(server(mcpHTTP, "url", `"HTTP://LocalHost:9/"`)),
 		readResource(server(mcpStdio, "unknown", `true`)),
+		// Since 1.14.
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"cachedOnly":true,"toolCallId":"c","configFingerprints":{"a":` +
+			mcpFingerprint + `}}`,
+		`{"kind":"call_tool","serverIdentifier":"a","configFingerprint":` + mcpFingerprint + `,"toolName":"t","args":{}}`,
+		`{"kind":"read_resource","serverIdentifier":"a","configFingerprint":` + mcpFingerprint + `,"uri":"u","toolCallId":""}`,
+		readResource(server(mcpHTTP, "headerSecretKeys", `["Authorization"]`)),
 	}
 	McpOpsUnparsed = []string{
 		readResource(server(mcpHTTP, "url", `"http://example.com/"`)),
@@ -58,6 +67,17 @@ var (
 		`{"kind":"load_and_list","servers":{"a":` + mcpStdio + `},"serverIdentifiers":` + list(17, func(int) string { return `"a"` }) + `}`,
 		`{"kind":"load_and_list","servers":{"a":` + mcpStdio + `},"serverIdentifiers":["a"],"reconcile":"yes"}`,
 		`{"kind":"load_and_list","servers":{"a":` + mcpStdio + `}}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"cachedOnly":1}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"toolCallId":null}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"configFingerprints":{"a":"0a"}}`,
+		`{"kind":"call_tool","serverIdentifier":"a","server":` + mcpStdio + `,"configFingerprint":` +
+			mcpFingerprint + `,"toolName":"t","args":{}}`,
+		`{"kind":"call_tool","serverIdentifier":"a","server":null,"configFingerprint":` + mcpFingerprint + `,"toolName":"t","args":{}}`,
+		`{"kind":"read_resource","serverIdentifier":"a","configFingerprint":"` + strings.Repeat("0A", 32) + `","uri":"u"}`,
+		readResource(server(mcpHTTP, "headerSecretKeys", list(65, func(int) string { return `"a"` }))),
+		readResource(server(mcpStdio, "envSecretKeys", `[""]`)),
+		readResource(server(mcpStdio, "sandboxPolicy", `{"mode":"some"}`)),
+		readResource(server(mcpStdio, "sandboxPolicy", `{"mode":"allowlist","allow":[1]}`)),
 		`{"kind":"list"}`, `{}`, `[]`, `null`, `"load_and_list"`, ``, `{`, `not json`,
 	}
 )

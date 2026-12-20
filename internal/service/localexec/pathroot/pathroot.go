@@ -28,6 +28,8 @@ var ErrOutside = errors.New("path is outside the allowed local-exec root")
 type OutsideError struct {
 	Path    string // as requested
 	Symlink bool   // the path leads outside only through a symlink
+	// dangling is set when that symlink does not resolve.
+	dangling bool
 }
 
 func (e *OutsideError) Error() string {
@@ -272,9 +274,9 @@ func (r *Root) Check(path string) (*Path, error) {
 	// s.real has no symlinks, so the path resolves from it as from the
 	// root's path, and in the directory that s.fs has open.
 	resolved, ok := within(s.real, resolveExisting(filepath.Join(s.real, rel)))
-	if !ok || danglingOut(s.real, filepath.Join(s.real, rel)) {
+	if dangling := ok && danglingOut(s.real, filepath.Join(s.real, rel)); !ok || dangling {
 		s.release()
-		return nil, &OutsideError{Path: path, Symlink: true}
+		return nil, &OutsideError{Path: path, Symlink: true, dangling: dangling}
 	}
 	p.Real = resolved
 	return p, nil
@@ -373,33 +375,6 @@ func (p *Path) OpenRegular() (*os.File, error) {
 		return nil, err
 	}
 	return f, nil
-}
-
-// UploadTarget resolves the symlinks in p, so that an upload writes through
-// a symlink to its target instead of replacing it; the target must stay
-// inside the root. The target is returned relative to the root's realpath,
-// for FS. Like the desktop's atomic write (cp), a path that does not
-// resolve, such as a dangling symlink, is used as it is: the upload replaces
-// the dangling symlink with a regular file.
-func (p *Path) UploadTarget() (string, error) {
-	base := p.snap.real
-	if base == "" {
-		base = p.snap.dir
-	}
-	resolved, err := filepath.EvalSymlinks(filepath.Join(base, p.Real))
-	if errors.Is(err, os.ErrNotExist) {
-		return p.Real, nil
-	}
-	if err != nil {
-		return "", err
-	}
-	// The root's own symlinks are resolved too, so resolved is below the
-	// root's realpath.
-	target, ok := within(base, resolved)
-	if !ok {
-		return "", &OutsideError{Path: resolved}
-	}
-	return target, nil
 }
 
 // acquire returns the snapshot of the directory that the root's path names

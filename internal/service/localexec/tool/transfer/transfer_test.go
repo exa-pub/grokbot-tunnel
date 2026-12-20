@@ -87,15 +87,12 @@ func TestDownloadExactBoundariesAndMutation(t *testing.T) {
 	}
 }
 
-func TestUploadAtomicModeAndInsideSymlink(t *testing.T) {
+func TestUploadKeepsModeAndCreatesDirectories(t *testing.T) {
 	tr, root := setup(t)
 	target := filepath.Join(root.Dir(), "target")
 	os.WriteFile(target, []byte("old"), 0600)
 	os.Chmod(target, 0640)
-	if err := os.Symlink("target", filepath.Join(root.Dir(), "link")); err != nil {
-		t.Fatal(err)
-	}
-	if err := tr.Upload("link", []byte("new")); err != nil {
+	if err := tr.Upload("target", []byte("new")); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(target)
@@ -103,56 +100,80 @@ func TestUploadAtomicModeAndInsideSymlink(t *testing.T) {
 	if string(b) != "new" || st.Mode().Perm() != 0640 {
 		t.Fatal(string(b), st.Mode())
 	}
-	if st, _ := os.Lstat(filepath.Join(root.Dir(), "link")); st.Mode()&os.ModeSymlink == 0 {
-		t.Fatal("symlink replaced")
-	}
 	if err := tr.Upload("nested/new/file", []byte("created")); err != nil {
 		t.Fatal(err)
 	}
-}
-
-// Invariant 25, Go+: the desktop replaces a dangling symlink with a regular
-// file and does not refuse one that points outside the root (rnd-v2,
-// SUMMARY row 10). Pinned until aligned.
-// D9: like the desktop, an upload writes through a symlink to an existing
-// file, but replaces a dangling symlink, wherever it points, with a regular
-// file.
-func TestUploadThroughDanglingSymlink(t *testing.T) {
-	tr, root := setup(t)
-	if err := os.Mkdir(filepath.Join(root.Dir(), "sub"), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(root.Dir(), "sub", "existing"), []byte("old"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink("sub/existing", filepath.Join(root.Dir(), "live")); err != nil {
-		t.Fatal(err)
-	}
-	if err := tr.Upload("live", []byte("new")); err != nil {
-		t.Fatal(err)
-	}
-	if b, err := os.ReadFile(filepath.Join(root.Dir(), "sub", "existing")); err != nil || string(b) != "new" {
+	if b, err := os.ReadFile(filepath.Join(root.Dir(), "nested/new/file")); err != nil || string(b) != "created" {
 		t.Fatal(string(b), err)
 	}
-	outside := filepath.Join(t.TempDir(), "outside")
-	for _, target := range []string{"sub/missing", outside} {
-		link := filepath.Join(root.Dir(), "dangling")
-		_ = os.Remove(link)
-		if err := os.Symlink(target, link); err != nil {
+}
+
+// Like the desktop since 1.14, an upload or download whose path goes through
+// a symbolic link below the root is refused, wherever the link leads, and
+// nothing is written; so is the root itself.
+func TestTransferRefusesLinks(t *testing.T) {
+	tr, root := setup(t)
+	abs := func(name string) string { return filepath.Join(root.Dir(), name) }
+	outside := t.TempDir()
+	if err := os.MkdirAll(abs("sub"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(abs("sub/file"), []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for link, target := range map[string]string{
+		"live": "sub/file", "absolute": abs("sub/file"), "dangling": "sub/missing", "dangling-out": filepath.Join(outside, "missing"),
+		"dir": "sub", "dangling-dir": filepath.Join(outside, "gone"), "loop": "loop",
+	} {
+		if err := os.Symlink(target, abs(link)); err != nil {
 			t.Fatal(err)
 		}
-		if err := tr.Upload("dangling", []byte("x")); err != nil {
-			t.Fatal(target, err)
+	}
+	linked := func(path string) string {
+		return "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: " +
+			path + ". Ask for the file at the link's real location instead."
+	}
+	sink := func(*aiserverv1.GrokBotUserComputerResponseFrame) error { t.Fatal("sent"); return nil }
+	for path, want := range map[string]string{
+		"live": linked("live"), abs("absolute"): linked(abs("absolute")), "dangling": linked("dangling"), "dangling-out": linked("dangling-out"),
+		"dir/file": linked("dir/file"), "dir/new/file": linked("dir/new/file"), "dangling-dir/x": linked("dangling-dir/x"),
+		"loop": "ELOOP: too many symbolic links encountered, realpath '" + abs("loop") + "'",
+		"":     "Path is outside the allowed local-exec root and was refused: " + root.Dir(),
+	} {
+		if err := tr.Upload(path, []byte("new")); err == nil || err.Error() != want {
+			t.Errorf("upload %q: %v", path, err)
 		}
-		if st, err := os.Lstat(link); err != nil || !st.Mode().IsRegular() {
-			t.Fatal(target, "dangling symlink not replaced", err)
+		if err := tr.Download(context.Background(), "r", path, sink); err == nil || err.Error() != want {
+			t.Errorf("download %q: %v", path, err)
 		}
 	}
-	if _, err := os.Stat(outside); err == nil {
-		t.Fatal("file written outside root")
+	if b, err := os.ReadFile(abs("sub/file")); err != nil || string(b) != "old" {
+		t.Fatal(string(b), err)
 	}
-	if _, err := os.Stat(filepath.Join(root.Dir(), "sub", "missing")); err == nil {
-		t.Fatal("dangling symlink followed")
+	if left, err := os.ReadDir(outside); err != nil || len(left) != 0 {
+		t.Fatal(left, err)
+	}
+	if left, err := os.ReadDir(abs("sub")); err != nil || len(left) != 1 {
+		t.Fatal(left, err)
+	}
+}
+
+// A root given through a symbolic link is no link of the path.
+func TestTransferLinkedRoot(t *testing.T) {
+	link := filepath.Join(t.TempDir(), "root")
+	if err := os.Symlink(t.TempDir(), link); err != nil {
+		t.Fatal(err)
+	}
+	root, err := pathroot.Open(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { root.Close() })
+	if err := transfer.New(root).Upload("a/b", []byte("x")); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(filepath.Join(link, "a/b")); err != nil || string(b) != "x" {
+		t.Fatal(string(b), err)
 	}
 }
 
