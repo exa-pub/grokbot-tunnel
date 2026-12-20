@@ -2,16 +2,21 @@ package admission
 
 import "slices"
 
-// dedupWindow is how many IDs a dedup remembers.
-const dedupWindow = 4096
+const (
+	// dedupWindow is how many queue and canceled IDs are remembered.
+	dedupWindow = 4096
+	// completedWindow is how many completed requests the desktop remembers.
+	completedWindow = 1024
+)
 
-// dedup remembers the most recent IDs.
+// dedup remembers the most recent IDs, at most window.
 type dedup struct {
-	seen  map[string]bool
-	order []string
+	window int
+	seen   map[string]bool
+	order  []string
 }
 
-func newDedup() dedup { return dedup{seen: map[string]bool{}} }
+func newDedup(window int) dedup { return dedup{window: window, seen: map[string]bool{}} }
 
 func (d *dedup) has(id string) bool { return d.seen[id] }
 
@@ -22,7 +27,7 @@ func (d *dedup) add(id string) bool {
 	}
 	d.seen[id] = true
 	d.order = append(d.order, id)
-	if len(d.order) > dedupWindow {
+	if len(d.order) > d.window {
 		delete(d.seen, d.order[0])
 		d.order = d.order[1:]
 	}

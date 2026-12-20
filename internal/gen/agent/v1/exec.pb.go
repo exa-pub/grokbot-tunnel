@@ -168,6 +168,208 @@ func (TimeoutBehavior) EnumDescriptor() ([]byte, []int) {
 	return file_agent_v1_exec_proto_rawDescGZIP(), []int{2}
 }
 
+type ApprovalDecline int32
+
+const (
+	ApprovalDecline_APPROVAL_DECLINE_UNSPECIFIED ApprovalDecline = 0
+	ApprovalDecline_APPROVAL_DECLINE_REJECTED    ApprovalDecline = 1
+	ApprovalDecline_APPROVAL_DECLINE_DISMISSED   ApprovalDecline = 2
+	ApprovalDecline_APPROVAL_DECLINE_POLICY      ApprovalDecline = 3
+	ApprovalDecline_APPROVAL_DECLINE_UNANSWERED  ApprovalDecline = 4
+	ApprovalDecline_APPROVAL_DECLINE_FOLLOWUP    ApprovalDecline = 5
+)
+
+// Enum value maps for ApprovalDecline.
+var (
+	ApprovalDecline_name = map[int32]string{
+		0: "APPROVAL_DECLINE_UNSPECIFIED",
+		1: "APPROVAL_DECLINE_REJECTED",
+		2: "APPROVAL_DECLINE_DISMISSED",
+		3: "APPROVAL_DECLINE_POLICY",
+		4: "APPROVAL_DECLINE_UNANSWERED",
+		5: "APPROVAL_DECLINE_FOLLOWUP",
+	}
+	ApprovalDecline_value = map[string]int32{
+		"APPROVAL_DECLINE_UNSPECIFIED": 0,
+		"APPROVAL_DECLINE_REJECTED":    1,
+		"APPROVAL_DECLINE_DISMISSED":   2,
+		"APPROVAL_DECLINE_POLICY":      3,
+		"APPROVAL_DECLINE_UNANSWERED":  4,
+		"APPROVAL_DECLINE_FOLLOWUP":    5,
+	}
+)
+
+func (x ApprovalDecline) Enum() *ApprovalDecline {
+	p := new(ApprovalDecline)
+	*p = x
+	return p
+}
+
+func (x ApprovalDecline) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ApprovalDecline) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_exec_proto_enumTypes[3].Descriptor()
+}
+
+func (ApprovalDecline) Type() protoreflect.EnumType {
+	return &file_agent_v1_exec_proto_enumTypes[3]
+}
+
+func (x ApprovalDecline) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ApprovalDecline.Descriptor instead.
+func (ApprovalDecline) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{3}
+}
+
+type OsErrorCode int32
+
+const (
+	OsErrorCode_OS_ERROR_CODE_UNSPECIFIED OsErrorCode = 0
+	OsErrorCode_OS_ERROR_CODE_EACCES      OsErrorCode = 1
+	OsErrorCode_OS_ERROR_CODE_EPERM       OsErrorCode = 2
+)
+
+// Enum value maps for OsErrorCode.
+var (
+	OsErrorCode_name = map[int32]string{
+		0: "OS_ERROR_CODE_UNSPECIFIED",
+		1: "OS_ERROR_CODE_EACCES",
+		2: "OS_ERROR_CODE_EPERM",
+	}
+	OsErrorCode_value = map[string]int32{
+		"OS_ERROR_CODE_UNSPECIFIED": 0,
+		"OS_ERROR_CODE_EACCES":      1,
+		"OS_ERROR_CODE_EPERM":       2,
+	}
+)
+
+func (x OsErrorCode) Enum() *OsErrorCode {
+	p := new(OsErrorCode)
+	*p = x
+	return p
+}
+
+func (x OsErrorCode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OsErrorCode) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_exec_proto_enumTypes[4].Descriptor()
+}
+
+func (OsErrorCode) Type() protoreflect.EnumType {
+	return &file_agent_v1_exec_proto_enumTypes[4]
+}
+
+func (x OsErrorCode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OsErrorCode.Descriptor instead.
+func (OsErrorCode) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{4}
+}
+
+type PermissionDeniedBy int32
+
+const (
+	PermissionDeniedBy_PERMISSION_DENIED_BY_UNSPECIFIED PermissionDeniedBy = 0
+	PermissionDeniedBy_PERMISSION_DENIED_BY_RULE        PermissionDeniedBy = 1
+	PermissionDeniedBy_PERMISSION_DENIED_BY_FILE_SYSTEM PermissionDeniedBy = 2
+)
+
+// Enum value maps for PermissionDeniedBy.
+var (
+	PermissionDeniedBy_name = map[int32]string{
+		0: "PERMISSION_DENIED_BY_UNSPECIFIED",
+		1: "PERMISSION_DENIED_BY_RULE",
+		2: "PERMISSION_DENIED_BY_FILE_SYSTEM",
+	}
+	PermissionDeniedBy_value = map[string]int32{
+		"PERMISSION_DENIED_BY_UNSPECIFIED": 0,
+		"PERMISSION_DENIED_BY_RULE":        1,
+		"PERMISSION_DENIED_BY_FILE_SYSTEM": 2,
+	}
+)
+
+func (x PermissionDeniedBy) Enum() *PermissionDeniedBy {
+	p := new(PermissionDeniedBy)
+	*p = x
+	return p
+}
+
+func (x PermissionDeniedBy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PermissionDeniedBy) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_exec_proto_enumTypes[5].Descriptor()
+}
+
+func (PermissionDeniedBy) Type() protoreflect.EnumType {
+	return &file_agent_v1_exec_proto_enumTypes[5]
+}
+
+func (x PermissionDeniedBy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PermissionDeniedBy.Descriptor instead.
+func (PermissionDeniedBy) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{5}
+}
+
+type ReadCallerSlicing int32
+
+const (
+	ReadCallerSlicing_READ_CALLER_SLICING_UNSPECIFIED  ReadCallerSlicing = 0
+	ReadCallerSlicing_READ_CALLER_SLICING_BY_READ_WITH ReadCallerSlicing = 1
+)
+
+// Enum value maps for ReadCallerSlicing.
+var (
+	ReadCallerSlicing_name = map[int32]string{
+		0: "READ_CALLER_SLICING_UNSPECIFIED",
+		1: "READ_CALLER_SLICING_BY_READ_WITH",
+	}
+	ReadCallerSlicing_value = map[string]int32{
+		"READ_CALLER_SLICING_UNSPECIFIED":  0,
+		"READ_CALLER_SLICING_BY_READ_WITH": 1,
+	}
+)
+
+func (x ReadCallerSlicing) Enum() *ReadCallerSlicing {
+	p := new(ReadCallerSlicing)
+	*p = x
+	return p
+}
+
+func (x ReadCallerSlicing) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReadCallerSlicing) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_exec_proto_enumTypes[6].Descriptor()
+}
+
+func (ReadCallerSlicing) Type() protoreflect.EnumType {
+	return &file_agent_v1_exec_proto_enumTypes[6]
+}
+
+func (x ReadCallerSlicing) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReadCallerSlicing.Descriptor instead.
+func (ReadCallerSlicing) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{6}
+}
+
 type SandboxPolicy_ReadBoundaryMode int32
 
 const (
@@ -201,11 +403,11 @@ func (x SandboxPolicy_ReadBoundaryMode) String() string {
 }
 
 func (SandboxPolicy_ReadBoundaryMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_agent_v1_exec_proto_enumTypes[3].Descriptor()
+	return file_agent_v1_exec_proto_enumTypes[7].Descriptor()
 }
 
 func (SandboxPolicy_ReadBoundaryMode) Type() protoreflect.EnumType {
-	return &file_agent_v1_exec_proto_enumTypes[3]
+	return &file_agent_v1_exec_proto_enumTypes[7]
 }
 
 func (x SandboxPolicy_ReadBoundaryMode) Number() protoreflect.EnumNumber {
@@ -253,11 +455,11 @@ func (x SandboxPolicy_Type) String() string {
 }
 
 func (SandboxPolicy_Type) Descriptor() protoreflect.EnumDescriptor {
-	return file_agent_v1_exec_proto_enumTypes[4].Descriptor()
+	return file_agent_v1_exec_proto_enumTypes[8].Descriptor()
 }
 
 func (SandboxPolicy_Type) Type() protoreflect.EnumType {
-	return &file_agent_v1_exec_proto_enumTypes[4]
+	return &file_agent_v1_exec_proto_enumTypes[8]
 }
 
 func (x SandboxPolicy_Type) Number() protoreflect.EnumNumber {
@@ -302,11 +504,11 @@ func (x NetworkPolicy_DefaultAction) String() string {
 }
 
 func (NetworkPolicy_DefaultAction) Descriptor() protoreflect.EnumDescriptor {
-	return file_agent_v1_exec_proto_enumTypes[5].Descriptor()
+	return file_agent_v1_exec_proto_enumTypes[9].Descriptor()
 }
 
 func (NetworkPolicy_DefaultAction) Type() protoreflect.EnumType {
-	return &file_agent_v1_exec_proto_enumTypes[5]
+	return &file_agent_v1_exec_proto_enumTypes[9]
 }
 
 func (x NetworkPolicy_DefaultAction) Number() protoreflect.EnumNumber {
@@ -354,11 +556,11 @@ func (x ShellOomKill_Kind) String() string {
 }
 
 func (ShellOomKill_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_agent_v1_exec_proto_enumTypes[6].Descriptor()
+	return file_agent_v1_exec_proto_enumTypes[10].Descriptor()
 }
 
 func (ShellOomKill_Kind) Type() protoreflect.EnumType {
-	return &file_agent_v1_exec_proto_enumTypes[6]
+	return &file_agent_v1_exec_proto_enumTypes[10]
 }
 
 func (x ShellOomKill_Kind) Number() protoreflect.EnumNumber {
@@ -368,6 +570,52 @@ func (x ShellOomKill_Kind) Number() protoreflect.EnumNumber {
 // Deprecated: Use ShellOomKill_Kind.Descriptor instead.
 func (ShellOomKill_Kind) EnumDescriptor() ([]byte, []int) {
 	return file_agent_v1_exec_proto_rawDescGZIP(), []int{20, 0}
+}
+
+type ShellHookApprovalRequirement_Kind int32
+
+const (
+	ShellHookApprovalRequirement_KIND_UNSPECIFIED  ShellHookApprovalRequirement_Kind = 0
+	ShellHookApprovalRequirement_KIND_FORCE_PROMPT ShellHookApprovalRequirement_Kind = 1
+)
+
+// Enum value maps for ShellHookApprovalRequirement_Kind.
+var (
+	ShellHookApprovalRequirement_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "KIND_FORCE_PROMPT",
+	}
+	ShellHookApprovalRequirement_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED":  0,
+		"KIND_FORCE_PROMPT": 1,
+	}
+)
+
+func (x ShellHookApprovalRequirement_Kind) Enum() *ShellHookApprovalRequirement_Kind {
+	p := new(ShellHookApprovalRequirement_Kind)
+	*p = x
+	return p
+}
+
+func (x ShellHookApprovalRequirement_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ShellHookApprovalRequirement_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_exec_proto_enumTypes[11].Descriptor()
+}
+
+func (ShellHookApprovalRequirement_Kind) Type() protoreflect.EnumType {
+	return &file_agent_v1_exec_proto_enumTypes[11]
+}
+
+func (x ShellHookApprovalRequirement_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ShellHookApprovalRequirement_Kind.Descriptor instead.
+func (ShellHookApprovalRequirement_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{45, 0}
 }
 
 type ExecClientControlMessage struct {
@@ -651,9 +899,11 @@ type ExecClientMessage struct {
 	//	*ExecClientMessage_LsResult
 	//	*ExecClientMessage_ShellStream
 	//	*ExecClientMessage_BackgroundShellSpawnResult
-	Message       isExecClientMessage_Message `protobuf_oneof:"message"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Message                isExecClientMessage_Message `protobuf_oneof:"message"`
+	LocalApprovalWaitMs    *int32                      `protobuf:"varint,58,opt,name=local_approval_wait_ms,json=localApprovalWaitMs,proto3,oneof" json:"local_approval_wait_ms,omitempty"`
+	LocalApprovalRequested *bool                       `protobuf:"varint,59,opt,name=local_approval_requested,json=localApprovalRequested,proto3,oneof" json:"local_approval_requested,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *ExecClientMessage) Reset() {
@@ -748,6 +998,20 @@ func (x *ExecClientMessage) GetBackgroundShellSpawnResult() *BackgroundShellSpaw
 		}
 	}
 	return nil
+}
+
+func (x *ExecClientMessage) GetLocalApprovalWaitMs() int32 {
+	if x != nil && x.LocalApprovalWaitMs != nil {
+		return *x.LocalApprovalWaitMs
+	}
+	return 0
+}
+
+func (x *ExecClientMessage) GetLocalApprovalRequested() bool {
+	if x != nil && x.LocalApprovalRequested != nil {
+		return *x.LocalApprovalRequested
+	}
+	return false
 }
 
 type isExecClientMessage_Message interface {
@@ -1058,6 +1322,7 @@ type ShellRejected struct {
 	WorkingDirectory string                 `protobuf:"bytes,2,opt,name=working_directory,json=workingDirectory,proto3" json:"working_directory,omitempty"`
 	Reason           string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	IsReadonly       bool                   `protobuf:"varint,4,opt,name=is_readonly,json=isReadonly,proto3" json:"is_readonly,omitempty"`
+	Decline          ApprovalDecline        `protobuf:"varint,5,opt,name=decline,proto3,enum=agent.v1.ApprovalDecline" json:"decline,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1118,6 +1383,13 @@ func (x *ShellRejected) GetIsReadonly() bool {
 		return x.IsReadonly
 	}
 	return false
+}
+
+func (x *ShellRejected) GetDecline() ApprovalDecline {
+	if x != nil {
+		return x.Decline
+	}
+	return ApprovalDecline_APPROVAL_DECLINE_UNSPECIFIED
 }
 
 type BackgroundShellSpawnError struct {
@@ -1623,11 +1895,12 @@ func (x *ShellStreamBackgrounded) GetReason() ShellBackgroundReason {
 }
 
 type ShellStreamStart struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SandboxPolicy *SandboxPolicy         `protobuf:"bytes,1,opt,name=sandbox_policy,json=sandboxPolicy,proto3,oneof" json:"sandbox_policy,omitempty"`
-	Command       *string                `protobuf:"bytes,2,opt,name=command,proto3,oneof" json:"command,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	SandboxPolicy    *SandboxPolicy         `protobuf:"bytes,1,opt,name=sandbox_policy,json=sandboxPolicy,proto3,oneof" json:"sandbox_policy,omitempty"`
+	Command          *string                `protobuf:"bytes,2,opt,name=command,proto3,oneof" json:"command,omitempty"`
+	WorkingDirectory *string                `protobuf:"bytes,3,opt,name=working_directory,json=workingDirectory,proto3,oneof" json:"working_directory,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ShellStreamStart) Reset() {
@@ -1670,6 +1943,13 @@ func (x *ShellStreamStart) GetSandboxPolicy() *SandboxPolicy {
 func (x *ShellStreamStart) GetCommand() string {
 	if x != nil && x.Command != nil {
 		return *x.Command
+	}
+	return ""
+}
+
+func (x *ShellStreamStart) GetWorkingDirectory() string {
+	if x != nil && x.WorkingDirectory != nil {
+		return *x.WorkingDirectory
 	}
 	return ""
 }
@@ -1975,6 +2255,10 @@ type ShellStreamExit struct {
 	AbortReason          *ShellAbortReason      `protobuf:"varint,5,opt,name=abort_reason,json=abortReason,proto3,enum=agent.v1.ShellAbortReason,oneof" json:"abort_reason,omitempty"`
 	LocalExecutionTimeMs *int32                 `protobuf:"varint,6,opt,name=local_execution_time_ms,json=localExecutionTimeMs,proto3,oneof" json:"local_execution_time_ms,omitempty"`
 	OomKill              *ShellOomKill          `protobuf:"bytes,7,opt,name=oom_kill,json=oomKill,proto3,oneof" json:"oom_kill,omitempty"`
+	Signal               *string                `protobuf:"bytes,8,opt,name=signal,proto3,oneof" json:"signal,omitempty"`
+	OutputTruncated      *bool                  `protobuf:"varint,9,opt,name=output_truncated,json=outputTruncated,proto3,oneof" json:"output_truncated,omitempty"`
+	OutputTotalBytes     *uint64                `protobuf:"varint,10,opt,name=output_total_bytes,json=outputTotalBytes,proto3,oneof" json:"output_total_bytes,omitempty"`
+	WorkingDirectory     *string                `protobuf:"bytes,11,opt,name=working_directory,json=workingDirectory,proto3,oneof" json:"working_directory,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -2056,6 +2340,34 @@ func (x *ShellStreamExit) GetOomKill() *ShellOomKill {
 		return x.OomKill
 	}
 	return nil
+}
+
+func (x *ShellStreamExit) GetSignal() string {
+	if x != nil && x.Signal != nil {
+		return *x.Signal
+	}
+	return ""
+}
+
+func (x *ShellStreamExit) GetOutputTruncated() bool {
+	if x != nil && x.OutputTruncated != nil {
+		return *x.OutputTruncated
+	}
+	return false
+}
+
+func (x *ShellStreamExit) GetOutputTotalBytes() uint64 {
+	if x != nil && x.OutputTotalBytes != nil {
+		return *x.OutputTotalBytes
+	}
+	return 0
+}
+
+func (x *ShellStreamExit) GetWorkingDirectory() string {
+	if x != nil && x.WorkingDirectory != nil {
+		return *x.WorkingDirectory
+	}
+	return ""
 }
 
 type ShellOomKill struct {
@@ -2727,6 +3039,7 @@ type ReadResult struct {
 	//	*ReadResult_PermissionDenied
 	//	*ReadResult_InvalidFile
 	Result        isReadResult_Result `protobuf_oneof:"result"`
+	Replacement   *string             `protobuf:"bytes,7,opt,name=replacement,proto3,oneof" json:"replacement,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2822,6 +3135,13 @@ func (x *ReadResult) GetInvalidFile() *ReadInvalidFile {
 	return nil
 }
 
+func (x *ReadResult) GetReplacement() string {
+	if x != nil && x.Replacement != nil {
+		return *x.Replacement
+	}
+	return ""
+}
+
 type isReadResult_Result interface {
 	isReadResult_Result()
 }
@@ -2866,6 +3186,7 @@ type ReadInvalidFile struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
 	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	Binary        bool                   `protobuf:"varint,3,opt,name=binary,proto3" json:"binary,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2914,9 +3235,19 @@ func (x *ReadInvalidFile) GetReason() string {
 	return ""
 }
 
+func (x *ReadInvalidFile) GetBinary() bool {
+	if x != nil {
+		return x.Binary
+	}
+	return false
+}
+
 type ReadPermissionDenied struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	DeniedBy      PermissionDeniedBy     `protobuf:"varint,2,opt,name=denied_by,json=deniedBy,proto3,enum=agent.v1.PermissionDeniedBy" json:"denied_by,omitempty"`
+	PolicyDenial  *ReadPolicyDenial      `protobuf:"bytes,3,opt,name=policy_denial,json=policyDenial,proto3" json:"policy_denial,omitempty"`
+	OsError       *OsErrorCode           `protobuf:"varint,4,opt,name=os_error,json=osError,proto3,enum=agent.v1.OsErrorCode,oneof" json:"os_error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2956,6 +3287,27 @@ func (x *ReadPermissionDenied) GetPath() string {
 		return x.Path
 	}
 	return ""
+}
+
+func (x *ReadPermissionDenied) GetDeniedBy() PermissionDeniedBy {
+	if x != nil {
+		return x.DeniedBy
+	}
+	return PermissionDeniedBy_PERMISSION_DENIED_BY_UNSPECIFIED
+}
+
+func (x *ReadPermissionDenied) GetPolicyDenial() *ReadPolicyDenial {
+	if x != nil {
+		return x.PolicyDenial
+	}
+	return nil
+}
+
+func (x *ReadPermissionDenied) GetOsError() OsErrorCode {
+	if x != nil && x.OsError != nil {
+		return *x.OsError
+	}
+	return OsErrorCode_OS_ERROR_CODE_UNSPECIFIED
 }
 
 type ReadFileNotFound struct {
@@ -3006,6 +3358,7 @@ type ReadRejected struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
 	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	Decline       ApprovalDecline        `protobuf:"varint,3,opt,name=decline,proto3,enum=agent.v1.ApprovalDecline" json:"decline,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3052,6 +3405,13 @@ func (x *ReadRejected) GetReason() string {
 		return x.Reason
 	}
 	return ""
+}
+
+func (x *ReadRejected) GetDecline() ApprovalDecline {
+	if x != nil {
+		return x.Decline
+	}
+	return ApprovalDecline_APPROVAL_DECLINE_UNSPECIFIED
 }
 
 type ReadError struct {
@@ -3113,17 +3473,20 @@ type ReadSuccess struct {
 	//
 	//	*ReadSuccess_Content
 	//	*ReadSuccess_Data
-	Output        isReadSuccess_Output `protobuf_oneof:"output"`
-	TotalLines    int32                `protobuf:"varint,3,opt,name=total_lines,json=totalLines,proto3" json:"total_lines,omitempty"`
-	FileSize      int64                `protobuf:"varint,4,opt,name=file_size,json=fileSize,proto3" json:"file_size,omitempty"`
-	Truncated     bool                 `protobuf:"varint,6,opt,name=truncated,proto3" json:"truncated,omitempty"`
-	OutputBlobId  []byte               `protobuf:"bytes,7,opt,name=output_blob_id,json=outputBlobId,proto3,oneof" json:"output_blob_id,omitempty"`
-	RangeApplied  bool                 `protobuf:"varint,8,opt,name=range_applied,json=rangeApplied,proto3" json:"range_applied,omitempty"`
-	Sha256        *string              `protobuf:"bytes,9,opt,name=sha256,proto3,oneof" json:"sha256,omitempty"`
-	SizeBytes     *int64               `protobuf:"varint,10,opt,name=size_bytes,json=sizeBytes,proto3,oneof" json:"size_bytes,omitempty"`
-	Redacted      *bool                `protobuf:"varint,11,opt,name=redacted,proto3,oneof" json:"redacted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Output                    isReadSuccess_Output `protobuf_oneof:"output"`
+	TotalLines                int32                `protobuf:"varint,3,opt,name=total_lines,json=totalLines,proto3" json:"total_lines,omitempty"`
+	FileSize                  int64                `protobuf:"varint,4,opt,name=file_size,json=fileSize,proto3" json:"file_size,omitempty"`
+	Truncated                 bool                 `protobuf:"varint,6,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	OutputBlobId              []byte               `protobuf:"bytes,7,opt,name=output_blob_id,json=outputBlobId,proto3,oneof" json:"output_blob_id,omitempty"`
+	RangeApplied              bool                 `protobuf:"varint,8,opt,name=range_applied,json=rangeApplied,proto3" json:"range_applied,omitempty"`
+	Sha256                    *string              `protobuf:"bytes,9,opt,name=sha256,proto3,oneof" json:"sha256,omitempty"`
+	SizeBytes                 *int64               `protobuf:"varint,10,opt,name=size_bytes,json=sizeBytes,proto3,oneof" json:"size_bytes,omitempty"`
+	Redacted                  *bool                `protobuf:"varint,11,opt,name=redacted,proto3,oneof" json:"redacted,omitempty"`
+	ModifiedTimeMs            *int64               `protobuf:"varint,12,opt,name=modified_time_ms,json=modifiedTimeMs,proto3,oneof" json:"modified_time_ms,omitempty"`
+	MemoryTopicModifiedTimeMs *int64               `protobuf:"varint,13,opt,name=memory_topic_modified_time_ms,json=memoryTopicModifiedTimeMs,proto3,oneof" json:"memory_topic_modified_time_ms,omitempty"`
+	ReadWith                  *ReadRunRange        `protobuf:"bytes,14,opt,name=read_with,json=readWith,proto3,oneof" json:"read_with,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *ReadSuccess) Reset() {
@@ -3242,6 +3605,27 @@ func (x *ReadSuccess) GetRedacted() bool {
 		return *x.Redacted
 	}
 	return false
+}
+
+func (x *ReadSuccess) GetModifiedTimeMs() int64 {
+	if x != nil && x.ModifiedTimeMs != nil {
+		return *x.ModifiedTimeMs
+	}
+	return 0
+}
+
+func (x *ReadSuccess) GetMemoryTopicModifiedTimeMs() int64 {
+	if x != nil && x.MemoryTopicModifiedTimeMs != nil {
+		return *x.MemoryTopicModifiedTimeMs
+	}
+	return 0
+}
+
+func (x *ReadSuccess) GetReadWith() *ReadRunRange {
+	if x != nil {
+		return x.ReadWith
+	}
+	return nil
 }
 
 type isReadSuccess_Output interface {
@@ -3699,17 +4083,19 @@ func (x *LsArgs) GetTimeoutMs() uint32 {
 }
 
 type ReadArgs struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	ToolCallId    string                 `protobuf:"bytes,2,opt,name=tool_call_id,json=toolCallId,proto3" json:"tool_call_id,omitempty"`
-	Offset        *int32                 `protobuf:"varint,4,opt,name=offset,proto3,oneof" json:"offset,omitempty"`
-	Limit         *uint32                `protobuf:"varint,5,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
-	EncodingHint  *string                `protobuf:"bytes,6,opt,name=encoding_hint,json=encodingHint,proto3,oneof" json:"encoding_hint,omitempty"`
-	DigestOnly    *bool                  `protobuf:"varint,7,opt,name=digest_only,json=digestOnly,proto3,oneof" json:"digest_only,omitempty"`
-	MaxChars      *uint32                `protobuf:"varint,8,opt,name=max_chars,json=maxChars,proto3,oneof" json:"max_chars,omitempty"`
-	MaxVideoBytes *uint32                `protobuf:"varint,9,opt,name=max_video_bytes,json=maxVideoBytes,proto3,oneof" json:"max_video_bytes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                   protoimpl.MessageState        `protogen:"open.v1"`
+	Path                    string                        `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	ToolCallId              string                        `protobuf:"bytes,2,opt,name=tool_call_id,json=toolCallId,proto3" json:"tool_call_id,omitempty"`
+	Offset                  *int32                        `protobuf:"varint,4,opt,name=offset,proto3,oneof" json:"offset,omitempty"`
+	Limit                   *uint32                       `protobuf:"varint,5,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	EncodingHint            *string                       `protobuf:"bytes,6,opt,name=encoding_hint,json=encodingHint,proto3,oneof" json:"encoding_hint,omitempty"`
+	DigestOnly              *bool                         `protobuf:"varint,7,opt,name=digest_only,json=digestOnly,proto3,oneof" json:"digest_only,omitempty"`
+	MaxChars                *uint32                       `protobuf:"varint,8,opt,name=max_chars,json=maxChars,proto3,oneof" json:"max_chars,omitempty"`
+	MaxVideoBytes           *uint32                       `protobuf:"varint,9,opt,name=max_video_bytes,json=maxVideoBytes,proto3,oneof" json:"max_video_bytes,omitempty"`
+	HookApprovalRequirement *ShellHookApprovalRequirement `protobuf:"bytes,10,opt,name=hook_approval_requirement,json=hookApprovalRequirement,proto3,oneof" json:"hook_approval_requirement,omitempty"`
+	CallerSlicing           ReadCallerSlicing             `protobuf:"varint,11,opt,name=caller_slicing,json=callerSlicing,proto3,enum=agent.v1.ReadCallerSlicing" json:"caller_slicing,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ReadArgs) Reset() {
@@ -3798,6 +4184,184 @@ func (x *ReadArgs) GetMaxVideoBytes() uint32 {
 	return 0
 }
 
+func (x *ReadArgs) GetHookApprovalRequirement() *ShellHookApprovalRequirement {
+	if x != nil {
+		return x.HookApprovalRequirement
+	}
+	return nil
+}
+
+func (x *ReadArgs) GetCallerSlicing() ReadCallerSlicing {
+	if x != nil {
+		return x.CallerSlicing
+	}
+	return ReadCallerSlicing_READ_CALLER_SLICING_UNSPECIFIED
+}
+
+type ReadPolicyDenial struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reason        string                 `protobuf:"bytes,1,opt,name=reason,proto3" json:"reason,omitempty"`
+	RefusesEdit   bool                   `protobuf:"varint,2,opt,name=refuses_edit,json=refusesEdit,proto3" json:"refuses_edit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadPolicyDenial) Reset() {
+	*x = ReadPolicyDenial{}
+	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadPolicyDenial) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadPolicyDenial) ProtoMessage() {}
+
+func (x *ReadPolicyDenial) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadPolicyDenial.ProtoReflect.Descriptor instead.
+func (*ReadPolicyDenial) Descriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ReadPolicyDenial) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *ReadPolicyDenial) GetRefusesEdit() bool {
+	if x != nil {
+		return x.RefusesEdit
+	}
+	return false
+}
+
+type ReadRunRange struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Offset        *int32                 `protobuf:"varint,1,opt,name=offset,proto3,oneof" json:"offset,omitempty"`
+	Limit         *uint32                `protobuf:"varint,2,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadRunRange) Reset() {
+	*x = ReadRunRange{}
+	mi := &file_agent_v1_exec_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadRunRange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadRunRange) ProtoMessage() {}
+
+func (x *ReadRunRange) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_exec_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadRunRange.ProtoReflect.Descriptor instead.
+func (*ReadRunRange) Descriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ReadRunRange) GetOffset() int32 {
+	if x != nil && x.Offset != nil {
+		return *x.Offset
+	}
+	return 0
+}
+
+func (x *ReadRunRange) GetLimit() uint32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+type ShellHookApprovalRequirement struct {
+	state         protoimpl.MessageState            `protogen:"open.v1"`
+	Kind          ShellHookApprovalRequirement_Kind `protobuf:"varint,1,opt,name=kind,proto3,enum=agent.v1.ShellHookApprovalRequirement_Kind" json:"kind,omitempty"`
+	Reason        *string                           `protobuf:"bytes,2,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	HookName      *string                           `protobuf:"bytes,3,opt,name=hook_name,json=hookName,proto3,oneof" json:"hook_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShellHookApprovalRequirement) Reset() {
+	*x = ShellHookApprovalRequirement{}
+	mi := &file_agent_v1_exec_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShellHookApprovalRequirement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShellHookApprovalRequirement) ProtoMessage() {}
+
+func (x *ShellHookApprovalRequirement) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_exec_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShellHookApprovalRequirement.ProtoReflect.Descriptor instead.
+func (*ShellHookApprovalRequirement) Descriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ShellHookApprovalRequirement) GetKind() ShellHookApprovalRequirement_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return ShellHookApprovalRequirement_KIND_UNSPECIFIED
+}
+
+func (x *ShellHookApprovalRequirement) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
+func (x *ShellHookApprovalRequirement) GetHookName() string {
+	if x != nil && x.HookName != nil {
+		return *x.HookName
+	}
+	return ""
+}
+
 type LsDirectoryTreeNode_File struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -3808,7 +4372,7 @@ type LsDirectoryTreeNode_File struct {
 
 func (x *LsDirectoryTreeNode_File) Reset() {
 	*x = LsDirectoryTreeNode_File{}
-	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	mi := &file_agent_v1_exec_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3820,7 +4384,7 @@ func (x *LsDirectoryTreeNode_File) String() string {
 func (*LsDirectoryTreeNode_File) ProtoMessage() {}
 
 func (x *LsDirectoryTreeNode_File) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	mi := &file_agent_v1_exec_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3862,7 +4426,7 @@ type TerminalMetadata_Command struct {
 
 func (x *TerminalMetadata_Command) Reset() {
 	*x = TerminalMetadata_Command{}
-	mi := &file_agent_v1_exec_proto_msgTypes[45]
+	mi := &file_agent_v1_exec_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3874,7 +4438,7 @@ func (x *TerminalMetadata_Command) String() string {
 func (*TerminalMetadata_Command) ProtoMessage() {}
 
 func (x *TerminalMetadata_Command) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[45]
+	mi := &file_agent_v1_exec_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3945,7 +4509,7 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\aheld_ms\x18\x03 \x01(\rH\x01R\x06heldMs\x88\x01\x01B\x16\n" +
 	"\x14_received_at_unix_msB\n" +
 	"\n" +
-	"\b_held_ms\"\xb2\x03\n" +
+	"\b_held_ms\"\xe3\x04\n" +
 	"\x11ExecClientMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x17\n" +
 	"\aexec_id\x18\x0f \x01(\tR\x06execId\x12:\n" +
@@ -3954,9 +4518,13 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"readResult\x121\n" +
 	"\tls_result\x18\b \x01(\v2\x12.agent.v1.LsResultH\x00R\blsResult\x12:\n" +
 	"\fshell_stream\x18\x0e \x01(\v2\x15.agent.v1.ShellStreamH\x00R\vshellStream\x12i\n" +
-	"\x1dbackground_shell_spawn_result\x18\x10 \x01(\v2$.agent.v1.BackgroundShellSpawnResultH\x00R\x1abackgroundShellSpawnResultB\t\n" +
+	"\x1dbackground_shell_spawn_result\x18\x10 \x01(\v2$.agent.v1.BackgroundShellSpawnResultH\x00R\x1abackgroundShellSpawnResult\x128\n" +
+	"\x16local_approval_wait_ms\x18: \x01(\x05H\x02R\x13localApprovalWaitMs\x88\x01\x01\x12=\n" +
+	"\x18local_approval_requested\x18; \x01(\bH\x03R\x16localApprovalRequested\x88\x01\x01B\t\n" +
 	"\amessageB\x1a\n" +
-	"\x18_local_execution_time_ms\"\x83\x03\n" +
+	"\x18_local_execution_time_msB\x19\n" +
+	"\x17_local_approval_wait_msB\x1b\n" +
+	"\x19_local_approval_requested\"\x83\x03\n" +
 	"\x1aBackgroundShellSpawnResult\x12A\n" +
 	"\asuccess\x18\x01 \x01(\v2%.agent.v1.BackgroundShellSpawnSuccessH\x00R\asuccess\x12;\n" +
 	"\x05error\x18\x02 \x01(\v2#.agent.v1.BackgroundShellSpawnErrorH\x00R\x05error\x125\n" +
@@ -3976,13 +4544,14 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x11working_directory\x18\x02 \x01(\tR\x10workingDirectory\x12\x14\n" +
 	"\x05error\x18\x03 \x01(\tR\x05error\x12\x1f\n" +
 	"\vis_readonly\x18\x04 \x01(\bR\n" +
-	"isReadonly\"\x8f\x01\n" +
+	"isReadonly\"\xc4\x01\n" +
 	"\rShellRejected\x12\x18\n" +
 	"\acommand\x18\x01 \x01(\tR\acommand\x12+\n" +
 	"\x11working_directory\x18\x02 \x01(\tR\x10workingDirectory\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1f\n" +
 	"\vis_readonly\x18\x04 \x01(\bR\n" +
-	"isReadonly\"x\n" +
+	"isReadonly\x123\n" +
+	"\adecline\x18\x05 \x01(\x0e2\x19.agent.v1.ApprovalDeclineR\adecline\"x\n" +
 	"\x19BackgroundShellSpawnError\x12\x18\n" +
 	"\acommand\x18\x01 \x01(\tR\acommand\x12+\n" +
 	"\x11working_directory\x18\x02 \x01(\tR\x10workingDirectory\x12\x14\n" +
@@ -4019,13 +4588,15 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x06reason\x18\x06 \x01(\x0e2\x1f.agent.v1.ShellBackgroundReasonH\x02R\x06reason\x88\x01\x01B\x06\n" +
 	"\x04_pidB\r\n" +
 	"\v_ms_to_waitB\t\n" +
-	"\a_reason\"\x95\x01\n" +
+	"\a_reason\"\xdd\x01\n" +
 	"\x10ShellStreamStart\x12C\n" +
 	"\x0esandbox_policy\x18\x01 \x01(\v2\x17.agent.v1.SandboxPolicyH\x00R\rsandboxPolicy\x88\x01\x01\x12\x1d\n" +
-	"\acommand\x18\x02 \x01(\tH\x01R\acommand\x88\x01\x01B\x11\n" +
+	"\acommand\x18\x02 \x01(\tH\x01R\acommand\x88\x01\x01\x120\n" +
+	"\x11working_directory\x18\x03 \x01(\tH\x02R\x10workingDirectory\x88\x01\x01B\x11\n" +
 	"\x0f_sandbox_policyB\n" +
 	"\n" +
-	"\b_command\"\xfd\n" +
+	"\b_commandB\x14\n" +
+	"\x12_working_directory\"\xfd\n" +
 	"\n" +
 	"\rSandboxPolicy\x120\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1c.agent.v1.SandboxPolicy.TypeR\x04type\x12*\n" +
@@ -4087,7 +4658,7 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\n" +
 	"log_format\x18\x02 \x01(\tH\x01R\tlogFormat\x88\x01\x01B\x14\n" +
 	"\x12_decision_log_pathB\r\n" +
-	"\v_log_format\"\x9f\x03\n" +
+	"\v_log_format\"\x9e\x05\n" +
 	"\x0fShellStreamExit\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x10\n" +
 	"\x03cwd\x18\x02 \x01(\tR\x03cwd\x12F\n" +
@@ -4095,11 +4666,20 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\aaborted\x18\x04 \x01(\bR\aaborted\x12B\n" +
 	"\fabort_reason\x18\x05 \x01(\x0e2\x1a.agent.v1.ShellAbortReasonH\x01R\vabortReason\x88\x01\x01\x12:\n" +
 	"\x17local_execution_time_ms\x18\x06 \x01(\x05H\x02R\x14localExecutionTimeMs\x88\x01\x01\x126\n" +
-	"\boom_kill\x18\a \x01(\v2\x16.agent.v1.ShellOomKillH\x03R\aoomKill\x88\x01\x01B\x12\n" +
+	"\boom_kill\x18\a \x01(\v2\x16.agent.v1.ShellOomKillH\x03R\aoomKill\x88\x01\x01\x12\x1b\n" +
+	"\x06signal\x18\b \x01(\tH\x04R\x06signal\x88\x01\x01\x12.\n" +
+	"\x10output_truncated\x18\t \x01(\bH\x05R\x0foutputTruncated\x88\x01\x01\x121\n" +
+	"\x12output_total_bytes\x18\n" +
+	" \x01(\x04H\x06R\x10outputTotalBytes\x88\x01\x01\x120\n" +
+	"\x11working_directory\x18\v \x01(\tH\aR\x10workingDirectory\x88\x01\x01B\x12\n" +
 	"\x10_output_locationB\x0f\n" +
 	"\r_abort_reasonB\x1a\n" +
 	"\x18_local_execution_time_msB\v\n" +
-	"\t_oom_kill\"\xd3\x01\n" +
+	"\t_oom_killB\t\n" +
+	"\a_signalB\x13\n" +
+	"\x11_output_truncatedB\x15\n" +
+	"\x13_output_total_bytesB\x14\n" +
+	"\x12_working_directory\"\xd3\x01\n" +
 	"\fShellOomKill\x12/\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1b.agent.v1.ShellOomKill.KindR\x04kind\x12,\n" +
 	"\x12memory_limit_bytes\x18\x02 \x01(\x04R\x10memoryLimitBytes\"d\n" +
@@ -4166,7 +4746,7 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05error\x18\x02 \x01(\tR\x05error\"Z\n" +
 	"\tLsSuccess\x12M\n" +
-	"\x13directory_tree_root\x18\x01 \x01(\v2\x1d.agent.v1.LsDirectoryTreeNodeR\x11directoryTreeRoot\"\xff\x02\n" +
+	"\x13directory_tree_root\x18\x01 \x01(\v2\x1d.agent.v1.LsDirectoryTreeNodeR\x11directoryTreeRoot\"\xb6\x03\n" +
 	"\n" +
 	"ReadResult\x121\n" +
 	"\asuccess\x18\x01 \x01(\v2\x15.agent.v1.ReadSuccessH\x00R\asuccess\x12+\n" +
@@ -4174,21 +4754,29 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\brejected\x18\x03 \x01(\v2\x16.agent.v1.ReadRejectedH\x00R\brejected\x12B\n" +
 	"\x0efile_not_found\x18\x04 \x01(\v2\x1a.agent.v1.ReadFileNotFoundH\x00R\ffileNotFound\x12M\n" +
 	"\x11permission_denied\x18\x05 \x01(\v2\x1e.agent.v1.ReadPermissionDeniedH\x00R\x10permissionDenied\x12>\n" +
-	"\finvalid_file\x18\x06 \x01(\v2\x19.agent.v1.ReadInvalidFileH\x00R\vinvalidFileB\b\n" +
-	"\x06result\"=\n" +
+	"\finvalid_file\x18\x06 \x01(\v2\x19.agent.v1.ReadInvalidFileH\x00R\vinvalidFile\x12%\n" +
+	"\vreplacement\x18\a \x01(\tH\x01R\vreplacement\x88\x01\x01B\b\n" +
+	"\x06resultB\x0e\n" +
+	"\f_replacement\"U\n" +
 	"\x0fReadInvalidFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"*\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x16\n" +
+	"\x06binary\x18\x03 \x01(\bR\x06binary\"\xea\x01\n" +
 	"\x14ReadPermissionDenied\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\"&\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x129\n" +
+	"\tdenied_by\x18\x02 \x01(\x0e2\x1c.agent.v1.PermissionDeniedByR\bdeniedBy\x12?\n" +
+	"\rpolicy_denial\x18\x03 \x01(\v2\x1a.agent.v1.ReadPolicyDenialR\fpolicyDenial\x125\n" +
+	"\bos_error\x18\x04 \x01(\x0e2\x15.agent.v1.OsErrorCodeH\x00R\aosError\x88\x01\x01B\v\n" +
+	"\t_os_error\"&\n" +
 	"\x10ReadFileNotFound\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\":\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\"o\n" +
 	"\fReadRejected\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"5\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x123\n" +
+	"\adecline\x18\x03 \x01(\x0e2\x19.agent.v1.ApprovalDeclineR\adecline\"5\n" +
 	"\tReadError\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
-	"\x05error\x18\x02 \x01(\tR\x05error\"\xa5\x03\n" +
+	"\x05error\x18\x02 \x01(\tR\x05error\"\x9a\x05\n" +
 	"\vReadSuccess\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x1a\n" +
 	"\acontent\x18\x02 \x01(\tH\x00R\acontent\x12\x14\n" +
@@ -4203,12 +4791,19 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\n" +
 	"size_bytes\x18\n" +
 	" \x01(\x03H\x03R\tsizeBytes\x88\x01\x01\x12\x1f\n" +
-	"\bredacted\x18\v \x01(\bH\x04R\bredacted\x88\x01\x01B\b\n" +
+	"\bredacted\x18\v \x01(\bH\x04R\bredacted\x88\x01\x01\x12-\n" +
+	"\x10modified_time_ms\x18\f \x01(\x03H\x05R\x0emodifiedTimeMs\x88\x01\x01\x12E\n" +
+	"\x1dmemory_topic_modified_time_ms\x18\r \x01(\x03H\x06R\x19memoryTopicModifiedTimeMs\x88\x01\x01\x128\n" +
+	"\tread_with\x18\x0e \x01(\v2\x16.agent.v1.ReadRunRangeH\aR\breadWith\x88\x01\x01B\b\n" +
 	"\x06outputB\x11\n" +
 	"\x0f_output_blob_idB\t\n" +
 	"\a_sha256B\r\n" +
 	"\v_size_bytesB\v\n" +
-	"\t_redacted\"\xcf\x02\n" +
+	"\t_redactedB\x13\n" +
+	"\x11_modified_time_msB \n" +
+	"\x1e_memory_topic_modified_time_msB\f\n" +
+	"\n" +
+	"_read_with\"\xcf\x02\n" +
 	"\x11ExecServerMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x17\n" +
 	"\aexec_id\x18\x0f \x01(\tR\x06execId\x121\n" +
@@ -4260,7 +4855,7 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\n" +
 	"timeout_ms\x18\x05 \x01(\rH\x01R\ttimeoutMs\x88\x01\x01B\x11\n" +
 	"\x0f_sandbox_policyB\r\n" +
-	"\v_timeout_ms\"\xf0\x02\n" +
+	"\v_timeout_ms\"\xbb\x04\n" +
 	"\bReadArgs\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12 \n" +
 	"\ftool_call_id\x18\x02 \x01(\tR\n" +
@@ -4271,14 +4866,36 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\vdigest_only\x18\a \x01(\bH\x03R\n" +
 	"digestOnly\x88\x01\x01\x12 \n" +
 	"\tmax_chars\x18\b \x01(\rH\x04R\bmaxChars\x88\x01\x01\x12+\n" +
-	"\x0fmax_video_bytes\x18\t \x01(\rH\x05R\rmaxVideoBytes\x88\x01\x01B\t\n" +
+	"\x0fmax_video_bytes\x18\t \x01(\rH\x05R\rmaxVideoBytes\x88\x01\x01\x12g\n" +
+	"\x19hook_approval_requirement\x18\n" +
+	" \x01(\v2&.agent.v1.ShellHookApprovalRequirementH\x06R\x17hookApprovalRequirement\x88\x01\x01\x12B\n" +
+	"\x0ecaller_slicing\x18\v \x01(\x0e2\x1b.agent.v1.ReadCallerSlicingR\rcallerSlicingB\t\n" +
 	"\a_offsetB\b\n" +
 	"\x06_limitB\x10\n" +
 	"\x0e_encoding_hintB\x0e\n" +
 	"\f_digest_onlyB\f\n" +
 	"\n" +
 	"_max_charsB\x12\n" +
-	"\x10_max_video_bytes*\x8f\x01\n" +
+	"\x10_max_video_bytesB\x1c\n" +
+	"\x1a_hook_approval_requirement\"M\n" +
+	"\x10ReadPolicyDenial\x12\x16\n" +
+	"\x06reason\x18\x01 \x01(\tR\x06reason\x12!\n" +
+	"\frefuses_edit\x18\x02 \x01(\bR\vrefusesEdit\"[\n" +
+	"\fReadRunRange\x12\x1b\n" +
+	"\x06offset\x18\x01 \x01(\x05H\x00R\x06offset\x88\x01\x01\x12\x19\n" +
+	"\x05limit\x18\x02 \x01(\rH\x01R\x05limit\x88\x01\x01B\t\n" +
+	"\a_offsetB\b\n" +
+	"\x06_limit\"\xec\x01\n" +
+	"\x1cShellHookApprovalRequirement\x12?\n" +
+	"\x04kind\x18\x01 \x01(\x0e2+.agent.v1.ShellHookApprovalRequirement.KindR\x04kind\x12\x1b\n" +
+	"\x06reason\x18\x02 \x01(\tH\x00R\x06reason\x88\x01\x01\x12 \n" +
+	"\thook_name\x18\x03 \x01(\tH\x01R\bhookName\x88\x01\x01\"3\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11KIND_FORCE_PROMPT\x10\x01B\t\n" +
+	"\a_reasonB\f\n" +
+	"\n" +
+	"_hook_name*\x8f\x01\n" +
 	"\x15ShellBackgroundReason\x12'\n" +
 	"#SHELL_BACKGROUND_REASON_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fSHELL_BACKGROUND_REASON_TIMEOUT\x10\x01\x12(\n" +
@@ -4290,7 +4907,25 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x0fTimeoutBehavior\x12 \n" +
 	"\x1cTIMEOUT_BEHAVIOR_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17TIMEOUT_BEHAVIOR_CANCEL\x10\x01\x12\x1f\n" +
-	"\x1bTIMEOUT_BEHAVIOR_BACKGROUND\x10\x02BAZ?github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1;agentv1b\x06proto3"
+	"\x1bTIMEOUT_BEHAVIOR_BACKGROUND\x10\x02*\xcf\x01\n" +
+	"\x0fApprovalDecline\x12 \n" +
+	"\x1cAPPROVAL_DECLINE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19APPROVAL_DECLINE_REJECTED\x10\x01\x12\x1e\n" +
+	"\x1aAPPROVAL_DECLINE_DISMISSED\x10\x02\x12\x1b\n" +
+	"\x17APPROVAL_DECLINE_POLICY\x10\x03\x12\x1f\n" +
+	"\x1bAPPROVAL_DECLINE_UNANSWERED\x10\x04\x12\x1d\n" +
+	"\x19APPROVAL_DECLINE_FOLLOWUP\x10\x05*_\n" +
+	"\vOsErrorCode\x12\x1d\n" +
+	"\x19OS_ERROR_CODE_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14OS_ERROR_CODE_EACCES\x10\x01\x12\x17\n" +
+	"\x13OS_ERROR_CODE_EPERM\x10\x02*\x7f\n" +
+	"\x12PermissionDeniedBy\x12$\n" +
+	" PERMISSION_DENIED_BY_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19PERMISSION_DENIED_BY_RULE\x10\x01\x12$\n" +
+	" PERMISSION_DENIED_BY_FILE_SYSTEM\x10\x02*^\n" +
+	"\x11ReadCallerSlicing\x12#\n" +
+	"\x1fREAD_CALLER_SLICING_UNSPECIFIED\x10\x00\x12$\n" +
+	" READ_CALLER_SLICING_BY_READ_WITH\x10\x01BAZ?github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_agent_v1_exec_proto_rawDescOnce sync.Once
@@ -4304,128 +4939,145 @@ func file_agent_v1_exec_proto_rawDescGZIP() []byte {
 	return file_agent_v1_exec_proto_rawDescData
 }
 
-var file_agent_v1_exec_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_agent_v1_exec_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_agent_v1_exec_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
+var file_agent_v1_exec_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_agent_v1_exec_proto_goTypes = []any{
-	(ShellBackgroundReason)(0),          // 0: agent.v1.ShellBackgroundReason
-	(ShellAbortReason)(0),               // 1: agent.v1.ShellAbortReason
-	(TimeoutBehavior)(0),                // 2: agent.v1.TimeoutBehavior
-	(SandboxPolicy_ReadBoundaryMode)(0), // 3: agent.v1.SandboxPolicy.ReadBoundaryMode
-	(SandboxPolicy_Type)(0),             // 4: agent.v1.SandboxPolicy.Type
-	(NetworkPolicy_DefaultAction)(0),    // 5: agent.v1.NetworkPolicy.DefaultAction
-	(ShellOomKill_Kind)(0),              // 6: agent.v1.ShellOomKill.Kind
-	(*ExecClientControlMessage)(nil),    // 7: agent.v1.ExecClientControlMessage
-	(*ExecClientHeartbeat)(nil),         // 8: agent.v1.ExecClientHeartbeat
-	(*ExecClientThrow)(nil),             // 9: agent.v1.ExecClientThrow
-	(*ExecClientStreamClose)(nil),       // 10: agent.v1.ExecClientStreamClose
-	(*ExecClientMessage)(nil),           // 11: agent.v1.ExecClientMessage
-	(*BackgroundShellSpawnResult)(nil),  // 12: agent.v1.BackgroundShellSpawnResult
-	(*ShellSandboxUnsupported)(nil),     // 13: agent.v1.ShellSandboxUnsupported
-	(*ShellPermissionDenied)(nil),       // 14: agent.v1.ShellPermissionDenied
-	(*ShellRejected)(nil),               // 15: agent.v1.ShellRejected
-	(*BackgroundShellSpawnError)(nil),   // 16: agent.v1.BackgroundShellSpawnError
-	(*BackgroundShellSpawnSuccess)(nil), // 17: agent.v1.BackgroundShellSpawnSuccess
-	(*ShellStream)(nil),                 // 18: agent.v1.ShellStream
-	(*ShellStreamHookContext)(nil),      // 19: agent.v1.ShellStreamHookContext
-	(*HookAdditionalContext)(nil),       // 20: agent.v1.HookAdditionalContext
-	(*ShellStreamBackgrounded)(nil),     // 21: agent.v1.ShellStreamBackgrounded
-	(*ShellStreamStart)(nil),            // 22: agent.v1.ShellStreamStart
-	(*SandboxPolicy)(nil),               // 23: agent.v1.SandboxPolicy
-	(*NetworkPolicy)(nil),               // 24: agent.v1.NetworkPolicy
-	(*NetworkPolicyLoggingConfig)(nil),  // 25: agent.v1.NetworkPolicyLoggingConfig
-	(*ShellStreamExit)(nil),             // 26: agent.v1.ShellStreamExit
-	(*ShellOomKill)(nil),                // 27: agent.v1.ShellOomKill
-	(*OutputLocation)(nil),              // 28: agent.v1.OutputLocation
-	(*ShellStreamStderr)(nil),           // 29: agent.v1.ShellStreamStderr
-	(*ShellStreamStdout)(nil),           // 30: agent.v1.ShellStreamStdout
-	(*LsResult)(nil),                    // 31: agent.v1.LsResult
-	(*LsTimeout)(nil),                   // 32: agent.v1.LsTimeout
-	(*LsDirectoryTreeNode)(nil),         // 33: agent.v1.LsDirectoryTreeNode
-	(*TerminalMetadata)(nil),            // 34: agent.v1.TerminalMetadata
-	(*LsRejected)(nil),                  // 35: agent.v1.LsRejected
-	(*LsError)(nil),                     // 36: agent.v1.LsError
-	(*LsSuccess)(nil),                   // 37: agent.v1.LsSuccess
-	(*ReadResult)(nil),                  // 38: agent.v1.ReadResult
-	(*ReadInvalidFile)(nil),             // 39: agent.v1.ReadInvalidFile
-	(*ReadPermissionDenied)(nil),        // 40: agent.v1.ReadPermissionDenied
-	(*ReadFileNotFound)(nil),            // 41: agent.v1.ReadFileNotFound
-	(*ReadRejected)(nil),                // 42: agent.v1.ReadRejected
-	(*ReadError)(nil),                   // 43: agent.v1.ReadError
-	(*ReadSuccess)(nil),                 // 44: agent.v1.ReadSuccess
-	(*ExecServerMessage)(nil),           // 45: agent.v1.ExecServerMessage
-	(*BackgroundShellSpawnArgs)(nil),    // 46: agent.v1.BackgroundShellSpawnArgs
-	(*ShellArgs)(nil),                   // 47: agent.v1.ShellArgs
-	(*LsArgs)(nil),                      // 48: agent.v1.LsArgs
-	(*ReadArgs)(nil),                    // 49: agent.v1.ReadArgs
-	(*LsDirectoryTreeNode_File)(nil),    // 50: agent.v1.LsDirectoryTreeNode.File
-	nil,                                 // 51: agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
-	(*TerminalMetadata_Command)(nil),    // 52: agent.v1.TerminalMetadata.Command
+	(ShellBackgroundReason)(0),             // 0: agent.v1.ShellBackgroundReason
+	(ShellAbortReason)(0),                  // 1: agent.v1.ShellAbortReason
+	(TimeoutBehavior)(0),                   // 2: agent.v1.TimeoutBehavior
+	(ApprovalDecline)(0),                   // 3: agent.v1.ApprovalDecline
+	(OsErrorCode)(0),                       // 4: agent.v1.OsErrorCode
+	(PermissionDeniedBy)(0),                // 5: agent.v1.PermissionDeniedBy
+	(ReadCallerSlicing)(0),                 // 6: agent.v1.ReadCallerSlicing
+	(SandboxPolicy_ReadBoundaryMode)(0),    // 7: agent.v1.SandboxPolicy.ReadBoundaryMode
+	(SandboxPolicy_Type)(0),                // 8: agent.v1.SandboxPolicy.Type
+	(NetworkPolicy_DefaultAction)(0),       // 9: agent.v1.NetworkPolicy.DefaultAction
+	(ShellOomKill_Kind)(0),                 // 10: agent.v1.ShellOomKill.Kind
+	(ShellHookApprovalRequirement_Kind)(0), // 11: agent.v1.ShellHookApprovalRequirement.Kind
+	(*ExecClientControlMessage)(nil),       // 12: agent.v1.ExecClientControlMessage
+	(*ExecClientHeartbeat)(nil),            // 13: agent.v1.ExecClientHeartbeat
+	(*ExecClientThrow)(nil),                // 14: agent.v1.ExecClientThrow
+	(*ExecClientStreamClose)(nil),          // 15: agent.v1.ExecClientStreamClose
+	(*ExecClientMessage)(nil),              // 16: agent.v1.ExecClientMessage
+	(*BackgroundShellSpawnResult)(nil),     // 17: agent.v1.BackgroundShellSpawnResult
+	(*ShellSandboxUnsupported)(nil),        // 18: agent.v1.ShellSandboxUnsupported
+	(*ShellPermissionDenied)(nil),          // 19: agent.v1.ShellPermissionDenied
+	(*ShellRejected)(nil),                  // 20: agent.v1.ShellRejected
+	(*BackgroundShellSpawnError)(nil),      // 21: agent.v1.BackgroundShellSpawnError
+	(*BackgroundShellSpawnSuccess)(nil),    // 22: agent.v1.BackgroundShellSpawnSuccess
+	(*ShellStream)(nil),                    // 23: agent.v1.ShellStream
+	(*ShellStreamHookContext)(nil),         // 24: agent.v1.ShellStreamHookContext
+	(*HookAdditionalContext)(nil),          // 25: agent.v1.HookAdditionalContext
+	(*ShellStreamBackgrounded)(nil),        // 26: agent.v1.ShellStreamBackgrounded
+	(*ShellStreamStart)(nil),               // 27: agent.v1.ShellStreamStart
+	(*SandboxPolicy)(nil),                  // 28: agent.v1.SandboxPolicy
+	(*NetworkPolicy)(nil),                  // 29: agent.v1.NetworkPolicy
+	(*NetworkPolicyLoggingConfig)(nil),     // 30: agent.v1.NetworkPolicyLoggingConfig
+	(*ShellStreamExit)(nil),                // 31: agent.v1.ShellStreamExit
+	(*ShellOomKill)(nil),                   // 32: agent.v1.ShellOomKill
+	(*OutputLocation)(nil),                 // 33: agent.v1.OutputLocation
+	(*ShellStreamStderr)(nil),              // 34: agent.v1.ShellStreamStderr
+	(*ShellStreamStdout)(nil),              // 35: agent.v1.ShellStreamStdout
+	(*LsResult)(nil),                       // 36: agent.v1.LsResult
+	(*LsTimeout)(nil),                      // 37: agent.v1.LsTimeout
+	(*LsDirectoryTreeNode)(nil),            // 38: agent.v1.LsDirectoryTreeNode
+	(*TerminalMetadata)(nil),               // 39: agent.v1.TerminalMetadata
+	(*LsRejected)(nil),                     // 40: agent.v1.LsRejected
+	(*LsError)(nil),                        // 41: agent.v1.LsError
+	(*LsSuccess)(nil),                      // 42: agent.v1.LsSuccess
+	(*ReadResult)(nil),                     // 43: agent.v1.ReadResult
+	(*ReadInvalidFile)(nil),                // 44: agent.v1.ReadInvalidFile
+	(*ReadPermissionDenied)(nil),           // 45: agent.v1.ReadPermissionDenied
+	(*ReadFileNotFound)(nil),               // 46: agent.v1.ReadFileNotFound
+	(*ReadRejected)(nil),                   // 47: agent.v1.ReadRejected
+	(*ReadError)(nil),                      // 48: agent.v1.ReadError
+	(*ReadSuccess)(nil),                    // 49: agent.v1.ReadSuccess
+	(*ExecServerMessage)(nil),              // 50: agent.v1.ExecServerMessage
+	(*BackgroundShellSpawnArgs)(nil),       // 51: agent.v1.BackgroundShellSpawnArgs
+	(*ShellArgs)(nil),                      // 52: agent.v1.ShellArgs
+	(*LsArgs)(nil),                         // 53: agent.v1.LsArgs
+	(*ReadArgs)(nil),                       // 54: agent.v1.ReadArgs
+	(*ReadPolicyDenial)(nil),               // 55: agent.v1.ReadPolicyDenial
+	(*ReadRunRange)(nil),                   // 56: agent.v1.ReadRunRange
+	(*ShellHookApprovalRequirement)(nil),   // 57: agent.v1.ShellHookApprovalRequirement
+	(*LsDirectoryTreeNode_File)(nil),       // 58: agent.v1.LsDirectoryTreeNode.File
+	nil,                                    // 59: agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
+	(*TerminalMetadata_Command)(nil),       // 60: agent.v1.TerminalMetadata.Command
 }
 var file_agent_v1_exec_proto_depIdxs = []int32{
-	10, // 0: agent.v1.ExecClientControlMessage.stream_close:type_name -> agent.v1.ExecClientStreamClose
-	9,  // 1: agent.v1.ExecClientControlMessage.throw:type_name -> agent.v1.ExecClientThrow
-	8,  // 2: agent.v1.ExecClientControlMessage.heartbeat:type_name -> agent.v1.ExecClientHeartbeat
-	38, // 3: agent.v1.ExecClientMessage.read_result:type_name -> agent.v1.ReadResult
-	31, // 4: agent.v1.ExecClientMessage.ls_result:type_name -> agent.v1.LsResult
-	18, // 5: agent.v1.ExecClientMessage.shell_stream:type_name -> agent.v1.ShellStream
-	12, // 6: agent.v1.ExecClientMessage.background_shell_spawn_result:type_name -> agent.v1.BackgroundShellSpawnResult
-	17, // 7: agent.v1.BackgroundShellSpawnResult.success:type_name -> agent.v1.BackgroundShellSpawnSuccess
-	16, // 8: agent.v1.BackgroundShellSpawnResult.error:type_name -> agent.v1.BackgroundShellSpawnError
-	15, // 9: agent.v1.BackgroundShellSpawnResult.rejected:type_name -> agent.v1.ShellRejected
-	14, // 10: agent.v1.BackgroundShellSpawnResult.permission_denied:type_name -> agent.v1.ShellPermissionDenied
-	13, // 11: agent.v1.BackgroundShellSpawnResult.sandbox_unsupported:type_name -> agent.v1.ShellSandboxUnsupported
-	30, // 12: agent.v1.ShellStream.stdout:type_name -> agent.v1.ShellStreamStdout
-	29, // 13: agent.v1.ShellStream.stderr:type_name -> agent.v1.ShellStreamStderr
-	26, // 14: agent.v1.ShellStream.exit:type_name -> agent.v1.ShellStreamExit
-	22, // 15: agent.v1.ShellStream.start:type_name -> agent.v1.ShellStreamStart
-	15, // 16: agent.v1.ShellStream.rejected:type_name -> agent.v1.ShellRejected
-	14, // 17: agent.v1.ShellStream.permission_denied:type_name -> agent.v1.ShellPermissionDenied
-	21, // 18: agent.v1.ShellStream.backgrounded:type_name -> agent.v1.ShellStreamBackgrounded
-	19, // 19: agent.v1.ShellStream.hook_context:type_name -> agent.v1.ShellStreamHookContext
-	13, // 20: agent.v1.ShellStream.sandbox_unsupported:type_name -> agent.v1.ShellSandboxUnsupported
-	20, // 21: agent.v1.ShellStreamHookContext.hook_additional_contexts:type_name -> agent.v1.HookAdditionalContext
-	0,  // 22: agent.v1.ShellStreamBackgrounded.reason:type_name -> agent.v1.ShellBackgroundReason
-	23, // 23: agent.v1.ShellStreamStart.sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	4,  // 24: agent.v1.SandboxPolicy.type:type_name -> agent.v1.SandboxPolicy.Type
-	24, // 25: agent.v1.SandboxPolicy.network_policy:type_name -> agent.v1.NetworkPolicy
-	3,  // 26: agent.v1.SandboxPolicy.read_boundary:type_name -> agent.v1.SandboxPolicy.ReadBoundaryMode
-	5,  // 27: agent.v1.NetworkPolicy.default_action:type_name -> agent.v1.NetworkPolicy.DefaultAction
-	25, // 28: agent.v1.NetworkPolicy.logging:type_name -> agent.v1.NetworkPolicyLoggingConfig
-	28, // 29: agent.v1.ShellStreamExit.output_location:type_name -> agent.v1.OutputLocation
-	1,  // 30: agent.v1.ShellStreamExit.abort_reason:type_name -> agent.v1.ShellAbortReason
-	27, // 31: agent.v1.ShellStreamExit.oom_kill:type_name -> agent.v1.ShellOomKill
-	6,  // 32: agent.v1.ShellOomKill.kind:type_name -> agent.v1.ShellOomKill.Kind
-	37, // 33: agent.v1.LsResult.success:type_name -> agent.v1.LsSuccess
-	36, // 34: agent.v1.LsResult.error:type_name -> agent.v1.LsError
-	35, // 35: agent.v1.LsResult.rejected:type_name -> agent.v1.LsRejected
-	32, // 36: agent.v1.LsResult.timeout:type_name -> agent.v1.LsTimeout
-	33, // 37: agent.v1.LsTimeout.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
-	33, // 38: agent.v1.LsDirectoryTreeNode.children_dirs:type_name -> agent.v1.LsDirectoryTreeNode
-	50, // 39: agent.v1.LsDirectoryTreeNode.children_files:type_name -> agent.v1.LsDirectoryTreeNode.File
-	51, // 40: agent.v1.LsDirectoryTreeNode.full_subtree_extension_counts:type_name -> agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
-	52, // 41: agent.v1.TerminalMetadata.last_commands:type_name -> agent.v1.TerminalMetadata.Command
-	52, // 42: agent.v1.TerminalMetadata.current_command:type_name -> agent.v1.TerminalMetadata.Command
-	33, // 43: agent.v1.LsSuccess.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
-	44, // 44: agent.v1.ReadResult.success:type_name -> agent.v1.ReadSuccess
-	43, // 45: agent.v1.ReadResult.error:type_name -> agent.v1.ReadError
-	42, // 46: agent.v1.ReadResult.rejected:type_name -> agent.v1.ReadRejected
-	41, // 47: agent.v1.ReadResult.file_not_found:type_name -> agent.v1.ReadFileNotFound
-	40, // 48: agent.v1.ReadResult.permission_denied:type_name -> agent.v1.ReadPermissionDenied
-	39, // 49: agent.v1.ReadResult.invalid_file:type_name -> agent.v1.ReadInvalidFile
-	49, // 50: agent.v1.ExecServerMessage.read_args:type_name -> agent.v1.ReadArgs
-	48, // 51: agent.v1.ExecServerMessage.ls_args:type_name -> agent.v1.LsArgs
-	47, // 52: agent.v1.ExecServerMessage.shell_stream_args:type_name -> agent.v1.ShellArgs
-	46, // 53: agent.v1.ExecServerMessage.background_shell_spawn_args:type_name -> agent.v1.BackgroundShellSpawnArgs
-	23, // 54: agent.v1.BackgroundShellSpawnArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	23, // 55: agent.v1.ShellArgs.requested_sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	2,  // 56: agent.v1.ShellArgs.timeout_behavior:type_name -> agent.v1.TimeoutBehavior
-	23, // 57: agent.v1.LsArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	34, // 58: agent.v1.LsDirectoryTreeNode.File.terminal_metadata:type_name -> agent.v1.TerminalMetadata
-	59, // [59:59] is the sub-list for method output_type
-	59, // [59:59] is the sub-list for method input_type
-	59, // [59:59] is the sub-list for extension type_name
-	59, // [59:59] is the sub-list for extension extendee
-	0,  // [0:59] is the sub-list for field type_name
+	15, // 0: agent.v1.ExecClientControlMessage.stream_close:type_name -> agent.v1.ExecClientStreamClose
+	14, // 1: agent.v1.ExecClientControlMessage.throw:type_name -> agent.v1.ExecClientThrow
+	13, // 2: agent.v1.ExecClientControlMessage.heartbeat:type_name -> agent.v1.ExecClientHeartbeat
+	43, // 3: agent.v1.ExecClientMessage.read_result:type_name -> agent.v1.ReadResult
+	36, // 4: agent.v1.ExecClientMessage.ls_result:type_name -> agent.v1.LsResult
+	23, // 5: agent.v1.ExecClientMessage.shell_stream:type_name -> agent.v1.ShellStream
+	17, // 6: agent.v1.ExecClientMessage.background_shell_spawn_result:type_name -> agent.v1.BackgroundShellSpawnResult
+	22, // 7: agent.v1.BackgroundShellSpawnResult.success:type_name -> agent.v1.BackgroundShellSpawnSuccess
+	21, // 8: agent.v1.BackgroundShellSpawnResult.error:type_name -> agent.v1.BackgroundShellSpawnError
+	20, // 9: agent.v1.BackgroundShellSpawnResult.rejected:type_name -> agent.v1.ShellRejected
+	19, // 10: agent.v1.BackgroundShellSpawnResult.permission_denied:type_name -> agent.v1.ShellPermissionDenied
+	18, // 11: agent.v1.BackgroundShellSpawnResult.sandbox_unsupported:type_name -> agent.v1.ShellSandboxUnsupported
+	3,  // 12: agent.v1.ShellRejected.decline:type_name -> agent.v1.ApprovalDecline
+	35, // 13: agent.v1.ShellStream.stdout:type_name -> agent.v1.ShellStreamStdout
+	34, // 14: agent.v1.ShellStream.stderr:type_name -> agent.v1.ShellStreamStderr
+	31, // 15: agent.v1.ShellStream.exit:type_name -> agent.v1.ShellStreamExit
+	27, // 16: agent.v1.ShellStream.start:type_name -> agent.v1.ShellStreamStart
+	20, // 17: agent.v1.ShellStream.rejected:type_name -> agent.v1.ShellRejected
+	19, // 18: agent.v1.ShellStream.permission_denied:type_name -> agent.v1.ShellPermissionDenied
+	26, // 19: agent.v1.ShellStream.backgrounded:type_name -> agent.v1.ShellStreamBackgrounded
+	24, // 20: agent.v1.ShellStream.hook_context:type_name -> agent.v1.ShellStreamHookContext
+	18, // 21: agent.v1.ShellStream.sandbox_unsupported:type_name -> agent.v1.ShellSandboxUnsupported
+	25, // 22: agent.v1.ShellStreamHookContext.hook_additional_contexts:type_name -> agent.v1.HookAdditionalContext
+	0,  // 23: agent.v1.ShellStreamBackgrounded.reason:type_name -> agent.v1.ShellBackgroundReason
+	28, // 24: agent.v1.ShellStreamStart.sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	8,  // 25: agent.v1.SandboxPolicy.type:type_name -> agent.v1.SandboxPolicy.Type
+	29, // 26: agent.v1.SandboxPolicy.network_policy:type_name -> agent.v1.NetworkPolicy
+	7,  // 27: agent.v1.SandboxPolicy.read_boundary:type_name -> agent.v1.SandboxPolicy.ReadBoundaryMode
+	9,  // 28: agent.v1.NetworkPolicy.default_action:type_name -> agent.v1.NetworkPolicy.DefaultAction
+	30, // 29: agent.v1.NetworkPolicy.logging:type_name -> agent.v1.NetworkPolicyLoggingConfig
+	33, // 30: agent.v1.ShellStreamExit.output_location:type_name -> agent.v1.OutputLocation
+	1,  // 31: agent.v1.ShellStreamExit.abort_reason:type_name -> agent.v1.ShellAbortReason
+	32, // 32: agent.v1.ShellStreamExit.oom_kill:type_name -> agent.v1.ShellOomKill
+	10, // 33: agent.v1.ShellOomKill.kind:type_name -> agent.v1.ShellOomKill.Kind
+	42, // 34: agent.v1.LsResult.success:type_name -> agent.v1.LsSuccess
+	41, // 35: agent.v1.LsResult.error:type_name -> agent.v1.LsError
+	40, // 36: agent.v1.LsResult.rejected:type_name -> agent.v1.LsRejected
+	37, // 37: agent.v1.LsResult.timeout:type_name -> agent.v1.LsTimeout
+	38, // 38: agent.v1.LsTimeout.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
+	38, // 39: agent.v1.LsDirectoryTreeNode.children_dirs:type_name -> agent.v1.LsDirectoryTreeNode
+	58, // 40: agent.v1.LsDirectoryTreeNode.children_files:type_name -> agent.v1.LsDirectoryTreeNode.File
+	59, // 41: agent.v1.LsDirectoryTreeNode.full_subtree_extension_counts:type_name -> agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
+	60, // 42: agent.v1.TerminalMetadata.last_commands:type_name -> agent.v1.TerminalMetadata.Command
+	60, // 43: agent.v1.TerminalMetadata.current_command:type_name -> agent.v1.TerminalMetadata.Command
+	38, // 44: agent.v1.LsSuccess.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
+	49, // 45: agent.v1.ReadResult.success:type_name -> agent.v1.ReadSuccess
+	48, // 46: agent.v1.ReadResult.error:type_name -> agent.v1.ReadError
+	47, // 47: agent.v1.ReadResult.rejected:type_name -> agent.v1.ReadRejected
+	46, // 48: agent.v1.ReadResult.file_not_found:type_name -> agent.v1.ReadFileNotFound
+	45, // 49: agent.v1.ReadResult.permission_denied:type_name -> agent.v1.ReadPermissionDenied
+	44, // 50: agent.v1.ReadResult.invalid_file:type_name -> agent.v1.ReadInvalidFile
+	5,  // 51: agent.v1.ReadPermissionDenied.denied_by:type_name -> agent.v1.PermissionDeniedBy
+	55, // 52: agent.v1.ReadPermissionDenied.policy_denial:type_name -> agent.v1.ReadPolicyDenial
+	4,  // 53: agent.v1.ReadPermissionDenied.os_error:type_name -> agent.v1.OsErrorCode
+	3,  // 54: agent.v1.ReadRejected.decline:type_name -> agent.v1.ApprovalDecline
+	56, // 55: agent.v1.ReadSuccess.read_with:type_name -> agent.v1.ReadRunRange
+	54, // 56: agent.v1.ExecServerMessage.read_args:type_name -> agent.v1.ReadArgs
+	53, // 57: agent.v1.ExecServerMessage.ls_args:type_name -> agent.v1.LsArgs
+	52, // 58: agent.v1.ExecServerMessage.shell_stream_args:type_name -> agent.v1.ShellArgs
+	51, // 59: agent.v1.ExecServerMessage.background_shell_spawn_args:type_name -> agent.v1.BackgroundShellSpawnArgs
+	28, // 60: agent.v1.BackgroundShellSpawnArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	28, // 61: agent.v1.ShellArgs.requested_sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	2,  // 62: agent.v1.ShellArgs.timeout_behavior:type_name -> agent.v1.TimeoutBehavior
+	28, // 63: agent.v1.LsArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	57, // 64: agent.v1.ReadArgs.hook_approval_requirement:type_name -> agent.v1.ShellHookApprovalRequirement
+	6,  // 65: agent.v1.ReadArgs.caller_slicing:type_name -> agent.v1.ReadCallerSlicing
+	11, // 66: agent.v1.ShellHookApprovalRequirement.kind:type_name -> agent.v1.ShellHookApprovalRequirement.Kind
+	39, // 67: agent.v1.LsDirectoryTreeNode.File.terminal_metadata:type_name -> agent.v1.TerminalMetadata
+	68, // [68:68] is the sub-list for method output_type
+	68, // [68:68] is the sub-list for method input_type
+	68, // [68:68] is the sub-list for extension type_name
+	68, // [68:68] is the sub-list for extension extendee
+	0,  // [0:68] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_exec_proto_init() }
@@ -4486,6 +5138,7 @@ func file_agent_v1_exec_proto_init() {
 		(*ReadResult_PermissionDenied)(nil),
 		(*ReadResult_InvalidFile)(nil),
 	}
+	file_agent_v1_exec_proto_msgTypes[33].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[37].OneofWrappers = []any{
 		(*ReadSuccess_Content)(nil),
 		(*ReadSuccess_Data)(nil),
@@ -4500,15 +5153,17 @@ func file_agent_v1_exec_proto_init() {
 	file_agent_v1_exec_proto_msgTypes[40].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[41].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[42].OneofWrappers = []any{}
-	file_agent_v1_exec_proto_msgTypes[43].OneofWrappers = []any{}
+	file_agent_v1_exec_proto_msgTypes[44].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[45].OneofWrappers = []any{}
+	file_agent_v1_exec_proto_msgTypes[46].OneofWrappers = []any{}
+	file_agent_v1_exec_proto_msgTypes[48].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_exec_proto_rawDesc), len(file_agent_v1_exec_proto_rawDesc)),
-			NumEnums:      7,
-			NumMessages:   46,
+			NumEnums:      12,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

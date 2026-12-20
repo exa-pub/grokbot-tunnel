@@ -73,8 +73,9 @@ func parse(f *aiserverv1.GrokBotUserComputerRequestFrame) (request, error) {
 // server selects server-authoritative permission checks.
 func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputerRequestFrame, server bool, sink frames.Sink) error {
 	switch f.Frame.(type) {
-	case *aiserverv1.GrokBotUserComputerRequestFrame_Cancel, *aiserverv1.GrokBotUserComputerRequestFrame_RetireApproval:
-		return nil // handled by the scheduler
+	case *aiserverv1.GrokBotUserComputerRequestFrame_Cancel, *aiserverv1.GrokBotUserComputerRequestFrame_RetireApproval,
+		*aiserverv1.GrokBotUserComputerRequestFrame_StopComputerUse:
+		return nil // handled by the scheduler; there is no computer use to stop
 	}
 	defer log.Printf("request %s finished", f.RequestId)
 	req, err := parse(f)

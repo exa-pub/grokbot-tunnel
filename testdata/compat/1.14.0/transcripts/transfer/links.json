@@ -1,0 +1,115 @@
+{
+  "scenario": "transfer/links",
+  "digest": "sha256:696e35361fa9f9329fa34500811a07d849e0d3e93b1d937e927f339b0fe6c12d",
+  "subject": "desktop-1.14.0",
+  "env": {
+    "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "bash": "5.2.21(1)-release",
+    "git": "git version 2.43.0",
+    "rg": "ripgrep 14.1.0",
+    "runtime": "node v24.22.1",
+    "zsh": "5.9"
+  },
+  "requests": {
+    "r1": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: dir/a.txt. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r10": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: gone/x. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r11": [
+      {
+        "file": {
+          "last": true,
+          "seq": 0,
+          "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+          "size": 3,
+          "text": "old"
+        }
+      }
+    ],
+    "r12": [
+      {
+        "fileError": {
+          "error": "Path is outside the allowed local-exec root and was refused: $ROOT"
+        }
+      }
+    ],
+    "r2": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: dir/sub/b.txt. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r3": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: abs/a.txt. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r4": [
+      {
+        "fileError": {
+          "error": "ELOOP: too many symbolic links encountered, realpath '$ROOT/loop'"
+        }
+      }
+    ],
+    "r5": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: gone/x. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r6": [
+      {
+        "fileError": {
+          "error": "Path resolves through a symlink to outside the allowed local-exec root and was refused: out/x"
+        }
+      }
+    ],
+    "r7": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: dir/a.txt. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r8": [
+      {
+        "fileError": {
+          "error": "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: $ROOT/abs/a.txt. Ask for the file at the link's real location instead."
+        }
+      }
+    ],
+    "r9": [
+      {
+        "fileError": {
+          "error": "ELOOP: too many symbolic links encountered, realpath '$ROOT/loop'"
+        }
+      }
+    ]
+  },
+  "files": {
+    "real": {
+      "dir": true,
+      "mode": "0755"
+    },
+    "real/a.txt": {
+      "mode": "0644",
+      "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+      "size": 3,
+      "text": "old"
+    }
+  }
+}

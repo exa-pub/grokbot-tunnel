@@ -87,6 +87,9 @@ func TestAcceptVerdicts(t *testing.T) {
 	retire := &admission.Request{RequestId: "r", Frame: &aiserverv1.GrokBotUserComputerRequestFrame_RetireApproval{
 		RetireApproval: &aiserverv1.GrokBotUserComputerRetireApproval{},
 	}}
+	stop := &admission.Request{RequestId: "s", Frame: &aiserverv1.GrokBotUserComputerRequestFrame_StopComputerUse{
+		StopComputerUse: &aiserverv1.GrokBotUserComputerStopComputerUse{ConversationIds: []string{"c"}},
+	}}
 	for _, tc := range []struct {
 		f    *admission.Request
 		want admission.Verdict
@@ -95,6 +98,7 @@ func TestAcceptVerdicts(t *testing.T) {
 		{exec("a"), admission.Ignore},
 		{cancel("a"), admission.Cancel},
 		{retire, admission.Ignore},
+		{stop, admission.Ignore},
 	} {
 		v, err := s.Accept(tc.f, false)
 		require.NoError(t, err)
@@ -104,7 +108,7 @@ func TestAcceptVerdicts(t *testing.T) {
 
 // Invariant 5: a cancel removes the request from the backlog. Like the
 // desktop's poll loop, a delivery in the same poll is answered as canceled,
-// and one in a later poll is a new request, whose results are not dropped.
+// and since 1.14 one in a later poll is ignored.
 func TestCancelWaitingRequest(t *testing.T) {
 	s := full(t)
 	t0 := s.Cancel(fmt.Sprint(admission.MaxActive)) // the first waiting one
@@ -120,15 +124,15 @@ func TestCancelWaitingRequest(t *testing.T) {
 	s.Polled(nil)
 	v, err = s.Accept(t0.Frame, false)
 	require.NoError(t, err)
-	assert.Equal(t, admission.Queued, v)
-	assert.False(t, s.Canceled(t0.ID))
-	assert.Contains(t, s.Tasks(), t0.ID)
+	assert.Equal(t, admission.Ignore, v)
+	assert.True(t, s.Canceled(t0.ID))
+	assert.NotContains(t, s.Tasks(), t0.ID)
 }
 
 // Like the desktop's poll loop, a work frame that follows the cancel of its
 // request in the same poll is answered as canceled before it started, also
 // when the request was seen before the cancel, and an unrecognized one as
-// unknown; in a later poll it is a new request.
+// unknown; in a later poll it is ignored.
 func TestCancelBeforeWorkFrame(t *testing.T) {
 	poll := func(s *admission.Scheduler, fs ...*admission.Request) []admission.Verdict {
 		queued := make([]*aiserverv1.GrokBotUserComputerQueuedRequest, 0, len(fs))
@@ -161,7 +165,7 @@ func TestCancelBeforeWorkFrame(t *testing.T) {
 		tasks int
 	}{
 		{"same poll", [][]*admission.Request{{cancel("a"), exec("a"), exec("a")}}, [][]admission.Verdict{{C, R, R}}, 0},
-		{"later poll", [][]*admission.Request{{cancel("a")}, {exec("a"), exec("a")}}, [][]admission.Verdict{{C}, {Q, I}}, 1},
+		{"later poll", [][]*admission.Request{{cancel("a")}, {exec("a"), exec("a")}}, [][]admission.Verdict{{C}, {I, I}}, 0},
 		{"seen before", [][]*admission.Request{{exec("a"), cancel("a"), exec("a")}}, [][]admission.Verdict{{Q, C, R}}, 0},
 		{"unrecognized", [][]*admission.Request{{cancel("u"), putURL("u")}}, [][]admission.Verdict{{C, R}}, 0},
 	} {
@@ -175,8 +179,8 @@ func TestCancelBeforeWorkFrame(t *testing.T) {
 	}
 }
 
-// Like the desktop, a request ID that arrives again after its request has
-// ended is a new request; while the request waits or runs it is ignored.
+// Like the desktop since 1.14, a request ID that arrives again is ignored
+// while its request waits or runs and after it has ended.
 func TestAcceptRepeatedID(t *testing.T) {
 	s := admission.New()
 	accept := func() admission.Verdict {
@@ -190,8 +194,31 @@ func TestAcceptRepeatedID(t *testing.T) {
 	require.Len(t, run, 1)
 	assert.Equal(t, admission.Ignore, accept(), "runs")
 	s.Finish("a")
-	assert.Equal(t, admission.Queued, accept(), "ended")
-	assert.Equal(t, 1, s.Backlog())
+	assert.Equal(t, admission.Ignore, accept(), "ended")
+	assert.Zero(t, s.Backlog())
+}
+
+// The last 1024 completed requests are remembered; completing one again
+// makes it the latest. A request that never ran is served when it arrives
+// again.
+func TestCompletedWindow(t *testing.T) {
+	s := admission.New()
+	for i := range 1024 {
+		s.Cancel(fmt.Sprint(i))
+	}
+	s.Cancel("0")
+	s.Cancel("new")
+	s.Polled(nil)
+	for id, want := range map[string]admission.Verdict{"0": admission.Ignore, "1": admission.Queued, "2": admission.Ignore, "new": admission.Ignore} {
+		v, err := s.Accept(exec(id), false)
+		require.NoError(t, err)
+		assert.Equal(t, want, v, id)
+	}
+	_, stopped := s.Ready(false, false)
+	require.Len(t, stopped, 1)
+	v, err := s.Accept(exec("1"), false)
+	require.NoError(t, err)
+	assert.Equal(t, admission.Queued, v, "stopped before it started")
 }
 
 // A started task stays until Finish; the caller stops it.

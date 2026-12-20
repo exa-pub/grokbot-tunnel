@@ -333,6 +333,16 @@ var shell = []Scenario{
 		Watch: []string{"terminals"},
 	},
 	{
+		ID: "shell/hard-timeout-background", About: "a hard timeout before the one that moves a command to the background",
+		Steps: []Step{
+			Do(ShellArgs("r1", &agentv1.ShellArgs{
+				Command: "echo start; sleep 30; echo late", Timeout: 20000, HardTimeout: proto.Int32(1000),
+				TimeoutBehavior: agentv1.TimeoutBehavior_TIMEOUT_BEHAVIOR_BACKGROUND,
+			})),
+			Do(Shell("r2", "echo next")),
+		},
+	},
+	{
 		ID: "shell/hard-timeout", About: "a hard timeout ends the command",
 		Steps: []Step{
 			Do(ShellArgs("r1", &agentv1.ShellArgs{Command: "echo start; sleep 30; echo late", HardTimeout: proto.Int32(1000)})),

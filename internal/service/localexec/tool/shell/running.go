@@ -168,21 +168,13 @@ func (sh *runningShell) wait(ctx context.Context) error {
 		if sh.canBackground() && !sh.exited() {
 			// Like the desktop, the stream ends at once with an exit of its
 			// own; the command is killed meanwhile.
-			sh.abandon()
-			if err := sh.out.sendErr(); err != nil {
-				return err
-			}
-			return sh.out.send(shellMessage(&agentv1.ShellStream{Event: &agentv1.ShellStream_Exit{Exit: &agentv1.ShellStreamExit{
-				Code: math.MaxUint32, Cwd: sh.ex.session.CurrentCwd(), Aborted: true,
-				AbortReason: agentv1.ShellAbortReason_SHELL_ABORT_REASON_USER_ABORT.Enum(),
-			}}}))
+			return sh.abandonWith(agentv1.ShellAbortReason_SHELL_ABORT_REASON_USER_ABORT)
 		}
 		reason = agentv1.ShellAbortReason_SHELL_ABORT_REASON_USER_ABORT
 	case <-hard:
 		if sh.canBackground() && !sh.exited() {
-			// Like the desktop, the stream ends at once without an exit.
-			sh.abandon()
-			return sh.out.sendErr()
+			// The same since 1.14; before, the stream ended without an exit.
+			return sh.abandonWith(agentv1.ShellAbortReason_SHELL_ABORT_REASON_TIMEOUT)
 		}
 		reason = agentv1.ShellAbortReason_SHELL_ABORT_REASON_TIMEOUT
 	case <-soft.C:
@@ -198,6 +190,17 @@ func (sh *runningShell) wait(ctx context.Context) error {
 		reason = agentv1.ShellAbortReason_SHELL_ABORT_REASON_UNSPECIFIED
 	}
 	return sh.finish(reason)
+}
+
+// abandonWith abandons the command and ends the stream with an aborted exit.
+func (sh *runningShell) abandonWith(reason agentv1.ShellAbortReason) error {
+	sh.abandon()
+	if err := sh.out.sendErr(); err != nil {
+		return err
+	}
+	return sh.out.send(shellMessage(&agentv1.ShellStream{Event: &agentv1.ShellStream_Exit{Exit: &agentv1.ShellStreamExit{
+		Code: math.MaxUint32, Cwd: sh.ex.session.CurrentCwd(), Aborted: true, AbortReason: reason.Enum(),
+	}}}))
 }
 
 // abandon stops the output from reaching the agent and kills the command

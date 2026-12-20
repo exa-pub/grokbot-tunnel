@@ -67,7 +67,7 @@ func readContent(t *testing.T, e *Executor, path string) string {
 }
 
 // L3-1: like the desktop's _5, a symlink inside the root whose target is
-// inside it is followed by read, ls, download and upload, also when it is
+// inside it is followed by read and ls, also when it is
 // absolute (~/.vimrc -> $HOME/dotfiles/vimrc, the usual dotfiles link) or
 // leaves the root on the way (rel -> ../real/...), which os.Root does not
 // follow itself. Results name the path as requested. A symlink out of the
@@ -113,28 +113,20 @@ func TestSymlinksInsideRoot(t *testing.T) {
 				assert.Equal(t, "vimrc", tree.GetChildrenFiles()[0].GetName(), p)
 			}
 
-			for _, p := range []string{".vimrc", "rel", "dots/vimrc"} {
-				data, fileError := download(t, e, p)
-				assert.Empty(t, fileError, p)
-				assert.Equal(t, "set nu", data, p)
-			}
-
-			for p, target := range map[string]string{
-				"dots/new":          "dotfiles/new",
-				"reldir/sub/new":    "dotfiles/sub/new",
-				".vimrc":            "dotfiles/vimrc",
-				root + "/dots/new2": "dotfiles/new2",
-			} {
+			// Uploads and downloads do not follow it, since 1.14.
+			for _, p := range []string{".vimrc", "rel", "dots/vimrc", "reldir/sub/new", root + "/dots/new"} {
+				want := "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: " +
+					p + ". Ask for the file at the link's real location instead."
+				_, fileError := download(t, e, p)
+				assert.Equal(t, want, fileError, p)
 				frames := pinnedFrames(context.Background(), t, e, uploadFrame(p, []byte(p)))
 				require.Len(t, frames, 1)
-				require.Nil(t, frames[0].file, p)
-				b, err := os.ReadFile(filepath.Join(dir, target))
-				require.NoError(t, err, p)
-				assert.Equal(t, p, string(b), p)
+				require.NotNil(t, frames[0].file, p)
+				assert.Equal(t, want, frames[0].file.GetError(), p)
 			}
-			fi, err := os.Lstat(filepath.Join(dir, ".vimrc"))
+			b, err := os.ReadFile(filepath.Join(dir, "dotfiles", "vimrc"))
 			require.NoError(t, err)
-			assert.NotZero(t, fi.Mode()&os.ModeSymlink, "upload kept the symlink")
+			assert.Equal(t, "set nu", string(b))
 
 			const symlink = "Path resolves through a symlink to outside the allowed local-exec root and was refused: "
 			text, _ := requireThrow(t, pinnedExec(t, e, `{"readArgs":{"path":"escape/x"}}`))

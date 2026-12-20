@@ -7,12 +7,10 @@ import util from 'node:util';
 import Module, {createRequire} from 'node:module';
 import {Bundle} from './bundle.mjs';
 
-// The read stream of node:fs, from memory: a "file" is its text, read in
-// chunks of the size the reader asks for.
-const chunked = (text, size) => ({
-  async *[Symbol.asyncIterator]() {
-    const bytes = Buffer.from(text);
-    for (let i = 0; i < bytes.length; i += size) yield bytes.subarray(i, i + size);
+// An open file, from memory, as far as the reader uses it.
+const handle = bytes => ({
+  async read(buffer, offset, length, position) {
+    return {bytesRead: bytes.copy(buffer, offset, position, position + length)};
   },
 });
 
@@ -20,29 +18,32 @@ const chunked = (text, size) => ({
 const re = name => name.replaceAll('$', '\\$');
 
 // open loads the daemon's bundle of an unpacked desktop client; dist is its
-// app/dist directory.
+// app/dist directory. Since 1.14 the daemon is two files: the channel and
+// what it does itself, and the runtime of the exec requests.
 export function open(dist) {
-  const daemon = new Bundle(path.join(dist, 'local-exec-daemon', 'main.cjs'));
+  const main = new Bundle(path.join(dist, 'local-exec-daemon', 'main.cjs'));
+  const daemon = new Bundle(path.join(dist, 'local-exec-daemon', 'local-exec-machine-runtime.cjs'));
   const version = JSON.parse(fs.readFileSync(path.join(dist, '..', 'package.json'), 'utf8')).version;
 
   // applyRange(text, lineCount, args): a read with a line range.
   const ranges = daemon.find('ranges', String.raw`function (ID)\(\w,\w,\w\)\{let \w=ID\(\w,\w==="",\w\);return \w\.applied\?`);
-  // readTextStreaming(ctx, {file, stats}, args, encoding, ?): the reader the
-  // Linux read executor uses.
+  // readTextStreaming(ctx, {file, handle, stats}, args, encoding, ?): the
+  // reader the Linux read executor uses. Since 1.14 it reads from a file that
+  // is already open.
   const reader = daemon.find('streamReader',
-    String.raw`async function (ID)\(\w,\{file:\w,stats:\w\},\w,\w,\w\)\{let \w=\w\.size,\w=\w\.offset!==void 0\|\|\w\.limit!==void 0,`);
+    String.raw`async function (ID)\(\w,\{file:\w,handle:\w,stats:\w\},\w,\w,\w\)\{let \w=\w\.size,\w=\w\.offset!==void 0\|\|\w\.limit!==void 0,`);
   // What the executor does to the reader's content when max_chars cut it.
   const trim = daemon.find('trimToMaxChars',
     String.raw`function (ID)\(\w,\w,\w\)\{if\(!\w\|\|\w\.maxChars===void 0\|\|\w\.length-1<=\w\.maxChars\)return \w;`);
   const mostlyUtf8 = daemon.find('mostlyUtf8',
     String.raw`function (ID)\(\w\)\{let \w=0,\w=0,\w=0,\w=0;for\(let \w=0;\w<\w\.length;\w\+\+\)\{let \w=\w\.charCodeAt\(\w\);\w<128\?`);
-  const missing = daemon.find('discoveryMissing', String.raw`function (ID)\(\w\)\{return\{source:\w,found:!1,sessionCount:0,items:\[\]\}\}`);
+  const missing = main.find('discoveryMissing', String.raw`function (ID)\(\w\)\{return\{source:\w,found:!1,sessionCount:0,items:\[\]\}\}`);
   // discoveryTitle(text, limit): a text as a discovery title, with keys,
   // links, emails and paths replaced, cut to limit; and the title of a
   // command, its parts joined.
-  const title = daemon.find('discoveryTitle',
+  const title = main.find('discoveryTitle',
     String.raw`function (ID)\(\w,\w=ID\)\{let \w=\w\.replace\(/\\s\+/g," "\)\.trim\(\);for\(let \w of ID\)\w=\w\.replace\(\w,"\[redacted\]"\);`);
-  const commandTitle = daemon.find('commandTitle',
+  const commandTitle = main.find('commandTitle',
     String.raw`function (ID)\(\w\)\{return ID\(\w\.map\(\w=>${re(title)}\(\w,Number\.POSITIVE_INFINITY\)\)\.join\(":"\),ID\)\}`);
   // parseCommand(command): what a shell command consists of, by the
   // desktop's bash grammar; and denylist({command, parsingResult,
@@ -75,24 +76,21 @@ export function open(dist) {
   const detect = daemon.find('detectFormat', String.raw`function ID\(\w\)\{return ${re(classify)}\(\w\)\?\?(ID)\(\w\)\}`);
   const classifyAll = daemon.find('classifyAll', String.raw`function (ID)\(\w\)\{return ${re(classify)}\(\w\)\?\?${re(detect)}\(\w\)\}`);
   const format = daemon.find('format', String.raw`function (ID)\(\w\)\{return ${re(classifyAll)}\(\w\.length===ID\?ID\(\w\):\w\)\}`);
+  // Since 1.14 with a limit of 3000 for the long side of a thin image.
   const fit = daemon.find('imageFit',
-    String.raw`function (ID)\(\w,\w,\w=ID\)\{if\(\w<1\|\|\w<1\)return\{width:\w,height:\w,needsResize:!1\};`);
+    String.raw`function (ID)\(\w,\w,\w=ID\)\{let \w=ID\(\w,\w,\w\),\w=ID\(\w\.width,\w\.height\);return \w===void 0\?`);
 
   // Since 1.9: the computer's name the daemon greets and the app registers
   // with, from the platform, host name and /etc/machine-info it is given.
-  const computerName = daemon.find('computerName',
+  const computerName = main.find('computerName',
     String.raw`async function (ID)\(\w=\{\}\)\{let \w=\w\.platform\?\?process\.platform,\w=\w\.hostname\?\?ID\.hostname,`);
 
   // Since 1.11: the other names the denylist tries a simple command by (its
   // executable unquoted, by base name, without ".exe"), with its arguments.
   const nameForms = daemon.find('nameForms',
-    String.raw`function (ID)\(\w,\w\)\{let \w=ID\(\w\),\w=\w===void 0\?ID\(\w\):\w\.slice\(Math\.max\(\w\.lastIndexOf\("/"\),\w\.lastIndexOf\("\\\\"\)\)\+1\);`);
+    String.raw`function (ID)\(\w,\w\)\{let \w=ID\(\w\),\w=ID\(\w\);if\(\w===void 0\)return\[\];let \w=\w===\w\?\[\]:`);
 
   // What the functions reach outside themselves.
-  // The reader's chunks: the file is read from memory instead.
-  daemon.stub(daemon.find('fs', String.raw`\(0,(ID)\.createReadStream\)\(\w,\{highWaterMark:ID,signal:\w\.signal,`), {
-    createReadStream: (text, options) => chunked(text, options.highWaterMark),
-  });
   const classifySource = daemon.functionSource(classify);
   // jschardet is not run: inputs that would reach it are left out.
   daemon.stub(daemon.find('jschardet', String.raw`(ID)\.default\.detect\(`, daemon.functionSource(detect)), {
@@ -109,23 +107,25 @@ export function open(dist) {
 
   return {
     version,
-    symbols: daemon.symbols,
+    symbols: {...main.symbols, ...daemon.symbols},
     ranges: (text, args) => daemon.call(ranges, text, text.split('\n').length, args),
     // A read of text as the Linux read executor runs it.
     async stream(text, args) {
       const encoding = {kind: 'strictUtf8', cacheEncoding: 'utf8'};
-      const file = {file: text, stats: {size: Buffer.byteLength(text)}};
-      const result = await daemon.callAsync(reader, {signal: undefined}, file, args, encoding, false);
+      const bytes = Buffer.from(text);
+      const file = {file: 'memory', handle: handle(bytes), stats: {size: bytes.length}};
+      const context = {signal: {throwIfAborted() {}}, get: () => undefined};
+      const result = await daemon.callAsync(reader, context, file, args, encoding, false);
       return {...result, content: daemon.call(trim, result.content, result.truncated, args)};
     },
     mostlyUtf8: lossy => daemon.call(mostlyUtf8, lossy),
-    discoveryMissing: source => daemon.call(missing, source),
+    discoveryMissing: source => main.call(missing, source),
     terminalHeader: info => daemon.call(header, info),
     // limit is the longest title, the desktop's 160 if left out; null is no
     // limit.
-    discoveryTitle: (text, limit) => (limit === undefined ? daemon.call(title, text)
-      : daemon.call(title, text, limit ?? Number.POSITIVE_INFINITY)),
-    commandTitle: parts => daemon.call(commandTitle, parts),
+    discoveryTitle: (text, limit) => (limit === undefined ? main.call(title, text)
+      : main.call(title, text, limit ?? Number.POSITIVE_INFINITY)),
+    commandTitle: parts => main.call(commandTitle, parts),
     // Whether an administrator's denylist refuses command: the reason, or
     // null, with the commands the desktop found in it.
     async denylist(command, rules) {
@@ -156,7 +156,7 @@ export function open(dist) {
     nameForms: (name, args) => daemon.call(nameForms, name, args.map(value => ({type: 'word', value}))),
     // machineInfo is the text of /etc/machine-info, or null if it cannot be
     // read.
-    computerName: (machineInfo, hostname, fallback) => daemon.callAsync(computerName, {
+    computerName: (machineInfo, hostname, fallback) => main.callAsync(computerName, {
       platform: 'linux', hostname: () => hostname, readTextFile: async () => machineInfo ?? undefined,
       ...(fallback === null ? {} : {fallback}),
     }),

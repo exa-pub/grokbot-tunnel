@@ -148,6 +148,9 @@ func (s *stream) send(result *agentv1.ExecClientMessage) error {
 	// ID and the time, not the server's execId.
 	result.Id = s.id
 	result.LocalExecutionTimeMs = elapsedMs(s.start)
+	// Since 1.14 the desktop says whether a tool itself asked the user; here
+	// as there, only the check before the request does, which does not count.
+	result.LocalApprovalRequested = proto.Bool(false)
 	b, err := Marshal(result)
 	if err != nil {
 		return err

@@ -143,6 +143,13 @@ const denylistCases = [
   // operands, and as operators read with an error.
   ['ls && [ --force $(x) ]', ['rm']], ['[ a --b c ]', ['a']], ['ls && [ -f -1 ] && echo $(x)', ['rm']], ['[ -n --y ]', ['rm']],
   ['ls && [ -f x -a --y z ] && echo $(x)', ['rm']],
+  // Here-documents the grammar is not trusted with, since 1.14.
+  ['cat <<EOF\na\nEOF', ['rm']], ['cat <<EOF\na\nEOF\nrm x', ['rm']], ['cat <<"E F"\na\nE F\n', ['rm']], ['cat <<EOF\na \\\nb\nEOF', ['rm']],
+  ["cat <<'EOF'\na \\\nb\nEOF", ['rm']], ['cat <<EOF\na \\\\\nb\nEOF', ['rm']], ['cat <<A <<B\na\nA\nb\nB', ['rm']], ['cat <<EOF\na', ['rm']],
+  ['cat <<$X\na\n$X', ['rm']], ['cat <<${X}\na\n${X}', ['rm']], ['cat <<-EOF\n\ta\n\tEOF\necho b', ['rm']], ['cat <<E\\OF\na\nEOF', ['rm']],
+  ['cat <<EOF\nEOF', ['rm']], ['cat <<EOF && rm x\na\nEOF', ['rm']], ['cat <<EOF\n\n\na\nEOF', ['rm']],
+  // Base names behind quotes and substitutions, since 1.14.
+  ['"$HOME"/bin/r\\m -rf x', ['rm -rf']], ['"$HOME"/\'rm\' x', ['rm']], ['"$(x)/bin"/rm x', ['rm']],
 ];
 const denylist = [];
 for (const [command, rules] of denylistCases) denylist.push({command, rules, ...await desktop.denylist(command, rules)});
@@ -173,13 +180,17 @@ const nameFormCases = [
   ['/bin/', ['x']], ['.exe', []], ['a.exe', []], ['/bin/rm\\ x', []], ['"${D}"\\rm', []], ['"$D"\\"rm"', []],
   ['${D:-/bin}/rm', ['x']], ['"${D:-/bin}"/rm', ['x']], ['"${D}"/"r m"', ['x']], ['/usr/bin/env', ['FOO=1', 'rm']],
   ['"$x"/a\\"b', []], ['a/b"', []], ['"a/b', []], ['$"/bin/rm"', ['x']], ['/bin/rm.Exe', []], ['x\n.exe', []], ['/a\u2028b', []],
+  // Since 1.14 the base name is also read behind quotes and escapes.
+  ['"$HOME"/bin/r\\m', ['-rf']], ['"$HOME"/\'rm\'', []], ['"$HOME"/$\'r\\x6d\'', []], ['"$HOME"/$\'r\\n\'', []], ['"$D"rm', []],
+  ['"$D"/"$E"/\'r\'m', []], ['"$(x)"/r\\m', []], ['"${D:-/b}"/\'rm\'', []], ['"$D"/$E/r\\m', []], ['"$D"\\/rm', []], ['$"x"/"$D"/r\\m', []],
+  ['"$D"/a#b', []], ['"$D"/r\\m\\', []], ['/opt/"$V"\'/bin/rm\'', ['x']], ['"`x`"/r\\m', []], ['"$D"/\'a b\'', []],
 ];
 const nameForms = nameFormCases.map(([name, args]) => ({name, args, forms: desktop.nameForms(name, args)}));
 
 const output = {
   provenance: {
     version: desktop.version, platform: 'linux', method: 'isolated pure functions from source; not desktop traffic',
-    source: 'local-exec-daemon/main.cjs',
+    source: 'local-exec-daemon/main.cjs and local-exec-machine-runtime.cjs',
   },
   ranges: cases.map(c => ({...c, result: desktop.ranges(c.text, c.args)})),
   streaming, fallback,

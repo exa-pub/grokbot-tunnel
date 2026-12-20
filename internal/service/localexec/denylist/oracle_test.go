@@ -336,6 +336,53 @@ func TestOracleDenylistLines(t *testing.T) {
 	t.Logf("%d answered alike, %d refused only here", both, stricter)
 }
 
+// Here-documents, which the desktop does not always trust its grammar with
+// since 1.14: what it refuses is refused.
+func TestOracleDenylistHeredocs(t *testing.T) {
+	var (
+		markers = []string{"EOF", "'EOF'", `"EOF"`, `E\OF`, `\EOF`, "E'O'F", "$X", "${X}", `"$X"`, "$(x)", "`x`", "E-F", "'E F'", "'a\nb'", `"a\b"`, "1", "''"}
+		lines   = []string{
+			"a", "", "  ", "EOF", "\tEOF", "EOF ", " EOF", "EOFx", "E\\OF", "a \\", "a \\\\", "\\", "$(rm y)", "`rm y`", "$X", "${X}", "  $(rm y)", "\t$X", "  a", "\\b", " \\b", "E F", "it's", "\"", "<<EOF", "#",
+		}
+		after = []string{"", " > out", " && rm x", " | xargs rm", "; rm x", " x", " <<EOF", " <<B", " # c", " \\\nrm x", " &", " <<< s", " )"}
+	)
+	oracle := compattest.NewOracle(t)
+	r := rand.New(rand.NewPCG(19, 20))
+	both, stricter, refused := 0, 0, 0
+	for range *compattest.OracleRuns {
+		marker := pick(r, markers)
+		var b strings.Builder
+		b.WriteString(pick(r, []string{"cat ", "", "x=1 cat ", "rm x; cat ", "time cat ", "( cat "}) + pick(r, []string{"<<", "<<-", "<< "}) + marker + pick(r, after) + "\n")
+		for range r.IntN(4) {
+			b.WriteString(pick(r, lines) + "\n")
+		}
+		if r.IntN(8) > 0 {
+			b.WriteString(pick(r, []string{"", "", "", "\t"}) + pick(r, []string{"EOF", "EOF", strings.Trim(marker, `'"`)}))
+		}
+		b.WriteString(pick(r, []string{"", "\n", "\nrm x", "\n)", "\nb\nB\n"}))
+		command := b.String()
+		list := []string{pick(r, rules), "rm"}
+		var want verdict
+		oracle.Call(&want, "denylist", command, list)
+		got, desktop := Refusal(command, list), deref(want.Reason)
+		switch {
+		case got == "" && desktop != "":
+			t.Errorf("%q with rules %q runs; the desktop refuses it: %q\n desktop  %q", command, list, desktop, want.Commands)
+		case got != "" && desktop == "":
+			stricter++
+			if stricter <= 30 {
+				t.Logf("only refused here: %q\n desktop  %q", command, want.Commands)
+			}
+		default:
+			both++
+			if got != "" {
+				refused++
+			}
+		}
+	}
+	t.Logf("%d answered alike (%d refused), %d refused only here", both, refused, stricter)
+}
+
 func sorted(list []string) []string {
 	out := slices.Clone(list)
 	slices.Sort(out)
@@ -345,7 +392,7 @@ func sorted(list []string) []string {
 // What a name is made of, for the name forms: paths, quotes, substitutions,
 // escapes, ".exe" and blanks.
 var nameParts = []string{
-	"/", "\\", "rm", "git", "bin", ".exe", ".EXE", "\"", "'", "$", "$HOME", "${D}", "`x`", "$(x)", "$'", "\\x2f", " ", "\n", "}", ")", "a.b",
+	"/", "\\", "/rm", "/'rm'", "\"$D\"", "\"$(x)\"", "\"a\"", "$\"$D\"", "$'\\x72m'", "$'\\n'", "#", "rm", "git", "bin", ".exe", ".EXE", "\"", "'", "$", "$HOME", "${D}", "`x`", "$(x)", "$'", "\\x2f", " ", "\n", "}", ")", "a.b",
 }
 
 // The other spellings of a simple command are the desktop's for random
@@ -355,7 +402,7 @@ func TestOracleNameForms(t *testing.T) {
 	r := rand.New(rand.NewPCG(17, 18))
 	for range *compattest.OracleRuns {
 		var b strings.Builder
-		for range 1 + r.IntN(5) {
+		for range 1 + r.IntN(6) {
 			b.WriteString(pick(r, nameParts))
 		}
 		name := b.String()

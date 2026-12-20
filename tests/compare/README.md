@@ -105,7 +105,9 @@ credential.
 The released daemon cannot list directories: its ripgrep path is never set
 (`ls/as-released`). Scenarios that compare listings set `Patches` to
 `ripgrep`, and `js/preload.cjs` puts the path of the image's `rg` in place of
-the error. A patch finds its place by a text that must occur exactly once.
+the error. A patch finds its place by a text that must occur exactly once in
+the daemon's files: since 1.14 `main.cjs` loads `local-exec-machine-runtime.cjs`,
+which runs the exec requests, when the first of them arrives.
 
 Logging in, refreshing the token and issuing the credential are done by the
 desktop's main process, which these tests do not run; they are covered by the

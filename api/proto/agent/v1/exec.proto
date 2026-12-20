@@ -32,6 +32,8 @@ message ExecClientMessage {
     .agent.v1.ShellStream shell_stream = 14;
     .agent.v1.BackgroundShellSpawnResult background_shell_spawn_result = 16;
   }
+  optional int32 local_approval_wait_ms = 58;
+  optional bool local_approval_requested = 59;
 }
 message BackgroundShellSpawnResult {
   oneof result {
@@ -60,6 +62,7 @@ message ShellRejected {
   string working_directory = 2;
   string reason = 3;
   bool is_readonly = 4;
+  .agent.v1.ApprovalDecline decline = 5;
 }
 message BackgroundShellSpawnError {
   string command = 1;
@@ -108,6 +111,7 @@ enum ShellBackgroundReason {
 message ShellStreamStart {
   optional .agent.v1.SandboxPolicy sandbox_policy = 1;
   optional string command = 2;
+  optional string working_directory = 3;
 }
 message SandboxPolicy {
   enum ReadBoundaryMode {
@@ -162,6 +166,10 @@ message ShellStreamExit {
   optional .agent.v1.ShellAbortReason abort_reason = 5;
   optional int32 local_execution_time_ms = 6;
   optional .agent.v1.ShellOomKill oom_kill = 7;
+  optional string signal = 8;
+  optional bool output_truncated = 9;
+  optional uint64 output_total_bytes = 10;
+  optional string working_directory = 11;
 }
 message ShellOomKill {
   enum Kind {
@@ -244,13 +252,18 @@ message ReadResult {
     .agent.v1.ReadPermissionDenied permission_denied = 5;
     .agent.v1.ReadInvalidFile invalid_file = 6;
   }
+  optional string replacement = 7;
 }
 message ReadInvalidFile {
   string path = 1;
   string reason = 2;
+  bool binary = 3;
 }
 message ReadPermissionDenied {
   string path = 1;
+  .agent.v1.PermissionDeniedBy denied_by = 2;
+  .agent.v1.ReadPolicyDenial policy_denial = 3;
+  optional .agent.v1.OsErrorCode os_error = 4;
 }
 message ReadFileNotFound {
   string path = 1;
@@ -258,6 +271,7 @@ message ReadFileNotFound {
 message ReadRejected {
   string path = 1;
   string reason = 2;
+  .agent.v1.ApprovalDecline decline = 3;
 }
 message ReadError {
   string path = 1;
@@ -277,6 +291,9 @@ message ReadSuccess {
   optional string sha256 = 9;
   optional int64 size_bytes = 10;
   optional bool redacted = 11;
+  optional int64 modified_time_ms = 12;
+  optional int64 memory_topic_modified_time_ms = 13;
+  optional .agent.v1.ReadRunRange read_with = 14;
 }
 message ExecServerMessage {
   uint32 id = 1;
@@ -333,4 +350,45 @@ message ReadArgs {
   optional bool digest_only = 7;
   optional uint32 max_chars = 8;
   optional uint32 max_video_bytes = 9;
+  optional .agent.v1.ShellHookApprovalRequirement hook_approval_requirement = 10;
+  .agent.v1.ReadCallerSlicing caller_slicing = 11;
+}
+enum ApprovalDecline {
+  APPROVAL_DECLINE_UNSPECIFIED = 0;
+  APPROVAL_DECLINE_REJECTED = 1;
+  APPROVAL_DECLINE_DISMISSED = 2;
+  APPROVAL_DECLINE_POLICY = 3;
+  APPROVAL_DECLINE_UNANSWERED = 4;
+  APPROVAL_DECLINE_FOLLOWUP = 5;
+}
+enum OsErrorCode {
+  OS_ERROR_CODE_UNSPECIFIED = 0;
+  OS_ERROR_CODE_EACCES = 1;
+  OS_ERROR_CODE_EPERM = 2;
+}
+enum PermissionDeniedBy {
+  PERMISSION_DENIED_BY_UNSPECIFIED = 0;
+  PERMISSION_DENIED_BY_RULE = 1;
+  PERMISSION_DENIED_BY_FILE_SYSTEM = 2;
+}
+enum ReadCallerSlicing {
+  READ_CALLER_SLICING_UNSPECIFIED = 0;
+  READ_CALLER_SLICING_BY_READ_WITH = 1;
+}
+message ReadPolicyDenial {
+  string reason = 1;
+  bool refuses_edit = 2;
+}
+message ReadRunRange {
+  optional int32 offset = 1;
+  optional uint32 limit = 2;
+}
+message ShellHookApprovalRequirement {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_FORCE_PROMPT = 1;
+  }
+  .agent.v1.ShellHookApprovalRequirement.Kind kind = 1;
+  optional string reason = 2;
+  optional string hook_name = 3;
 }

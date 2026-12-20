@@ -55,6 +55,7 @@ var builtin = []Rule{
 	{Path: "requests/*/*/client/shellStream/backgrounded/pid", Replace: "<PID>"},
 	{Path: "requests/*/*/client/backgroundShellSpawnResult/success/pid", Replace: "<PID>"},
 	{Path: "requests/**/terminalMetadata/lastModifiedMs", Replace: "<TS>"},
+	{Path: "requests/*/*/client/readResult/success/modifiedTimeMs", Replace: "<TS>"},
 	{Path: "requests/**/terminalMetadata/*/timestampMs", Replace: "<TS>"},
 	{Path: "requests/**/terminalMetadata/*/durationMs", Replace: "<MS>"},
 	{Path: "requests/**/terminalMetadata/lastCommands/*/timestampMs", Replace: "<TS>"},
@@ -65,6 +66,8 @@ var builtin = []Rule{
 	// The desktop writes a file under a temporary name with a random suffix
 	// and renames it; its errors name that file.
 	{Path: "requests/*/*/fileError/error", Pattern: regexp.MustCompile(`\.\d{6,10}'`), Replace: ".<TMP>'"},
+	// Since 1.14 it does so through the open directory.
+	{Path: "requests/*/*/fileError/error", Pattern: regexp.MustCompile(`/proc/self/fd/\d+/`), Replace: "/proc/self/fd/<FD>/"},
 }
 
 // Normalize rewrites t in place so that two runs of the same behavior give

@@ -30,25 +30,27 @@ type Transfer struct {
 // New returns a Transfer for files below root.
 func New(root *pathroot.Root) *Transfer { return &Transfer{root: root} }
 
-// Upload writes data to path, following symlinks inside the root, as the
-// desktop's atomic write (cp) does: uploads to one file run one at a time;
-// an existing file keeps its mode, a new one gets 0666 and new directories
-// 0777, less the umask. Readers never see partial data, except in a file
-// with other hard links, which is written in place to keep them (bug B7).
-// Errors are worded as Node's and name the target, not the temporary file.
+// Upload writes data to path as the desktop does since 1.14 ($n with
+// noFollow): a path with a symbolic link below the root is refused, also if
+// the link appears while the file is written. Uploads to one file run one at
+// a time; an existing file keeps its mode, a new one gets 0666 and new
+// directories 0777, less the umask. Readers never see partial data, except in
+// a file with other hard links, which is written in place to keep them (bug
+// B7; the desktop cuts them). Errors are worded as Node's and name the
+// target, not the temporary file.
 func (t *Transfer) Upload(path string, data []byte) error {
 	if len(data) > pathroot.MaxFile {
 		return pathroot.FileTooLarge(int64(len(data)))
 	}
-	p, err := t.root.Check(path)
+	p, err := t.root.CheckNoFollow(path)
 	var unavailable *pathroot.RootError
 	if errors.As(err, &unavailable) && errors.Is(err, os.ErrNotExist) {
-		// Like the desktop's recursive mkdir, the upload creates a root
-		// directory that was removed.
+		// Like the desktop, the upload creates a root directory that was
+		// removed.
 		if err = os.MkdirAll(t.root.Dir(), 0o777); err != nil { //nolint:gosec // like the desktop, 0777 less the umask
 			return nodeerr.Wrap(err, t.root.Dir())
 		}
-		p, err = t.root.Check(path)
+		p, err = t.root.CheckNoFollow(path)
 	}
 	if errors.As(err, &unavailable) {
 		return nodeerr.Wrap(unavailable.Err, unavailable.Path)
@@ -57,41 +59,23 @@ func (t *Transfer) Upload(path string, data []byte) error {
 		return err
 	}
 	defer p.Close()
-	fs := p.FS()
-	// Like the desktop, the directory is created before the file's own
-	// symlink resolves.
-	if err = fs.MkdirAll(filepath.Dir(p.Real), 0o777); err != nil {
-		return t.wrap(err, filepath.Dir(p.Rel))
-	}
-	rel, err := p.UploadTarget()
-	if errors.Is(err, pathroot.ErrOutside) {
-		return &pathroot.OutsideError{Path: path, Symlink: true}
+	defer t.locks.lock(p.Rel)()
+	dir, err := p.OpenParent(path)
+	var failed *os.PathError
+	if errors.As(err, &failed) {
+		return t.wrap(err, failed.Path)
 	} else if err != nil {
-		return t.wrap(err, p.Rel)
+		return err
 	}
-	defer t.locks.lock(rel)()
-	target, err := t.target(fs, rel)
-	if err != nil {
-		return t.wrap(err, rel)
-	}
-	if target.links > 1 {
-		opened, err := t.overwrite(fs, rel, data, target.mode)
-		if opened || !errors.Is(err, os.ErrPermission) {
-			return t.wrap(err, rel)
-		}
-		// A file we may not write into can still be replaced, as on the
-		// desktop, at the cost of its other links.
-	}
-	return t.wrap(atomicfile.WriteIn(fs, rel, data, atomicfile.Options{
-		Mode: target.mode, ExactMode: target.existed, Umask: !target.existed, Owner: target.owner, Prefix: ".grok-upload-",
-	}), rel)
+	defer dir.Close()
+	return t.replace(dir, p.Rel, path, data)
 }
 
 // Download streams the file in chunks. Like the desktop, a file whose size
 // is known is read up to that size; a file that reports size 0, such as one
 // in procfs, is read to its end, up to the transfer limit.
 func (t *Transfer) Download(ctx context.Context, requestID, path string, sink frames.Sink) error {
-	p, err := t.root.Check(path)
+	p, err := t.root.CheckNoFollow(path)
 	var unavailable *pathroot.RootError
 	if errors.As(err, &unavailable) {
 		return nodeerr.Wrap(unavailable.Err, unavailable.Path)
@@ -101,7 +85,7 @@ func (t *Transfer) Download(ctx context.Context, requestID, path string, sink fr
 	}
 	defer p.Close()
 	rel := p.Rel
-	f, size, err := t.openDownload(p)
+	f, size, err := t.openDownload(p, path)
 	if err != nil {
 		return err
 	}
@@ -134,6 +118,33 @@ func (t *Transfer) Download(ctx context.Context, requestID, path string, sink fr
 	}
 }
 
+// replace writes data to the file rel, which is in dir and was requested as
+// path.
+func (t *Transfer) replace(dir *os.Root, rel, path string, data []byte) error {
+	name := filepath.Base(rel)
+	target, err := t.target(dir, name, path)
+	if err != nil {
+		return t.wrap(err, rel)
+	}
+	if target.links > 1 {
+		opened, err := t.overwrite(dir, name, path, data, target)
+		if opened || !errors.Is(err, os.ErrPermission) {
+			return t.wrap(err, rel)
+		}
+		// A file we may not write into can still be replaced, as on the
+		// desktop, at the cost of its other links.
+	}
+	return t.wrap(atomicfile.WriteIn(dir, name, data, atomicfile.Options{
+		Mode: target.mode, ExactMode: target.existed, Umask: !target.existed, Owner: target.owner, Prefix: ".grok-upload-",
+		Check: func(string) error {
+			if st, err := dir.Lstat(name); err == nil && st.Mode()&os.ModeSymlink != 0 {
+				return &pathroot.LinkError{Path: path}
+			}
+			return nil
+		},
+	}), rel)
+}
+
 // wrap words err as Node would for the file rel, relative to the root's
 // path or to its realpath, which name the same directory.
 func (t *Transfer) wrap(err error, rel string) error {
@@ -149,28 +160,32 @@ type uploadTarget struct {
 	links   uint64
 	existed bool
 	owner   *atomicfile.Owner
+	info    os.FileInfo
 }
 
-// target returns the mode of an existing target, with its setuid, setgid
-// and sticky bits (bug B7), its number of hard links and, for a root
-// process, its owner; or 0666 for a new file, which also replaces a dangling
-// symlink. Like the desktop, an upload replaces a FIFO or socket but not a
-// directory.
-func (t *Transfer) target(fs *os.Root, rel string) (uploadTarget, error) {
-	st, err := fs.Lstat(rel)
+// target returns the mode of an existing file name in dir, with its setuid,
+// setgid and sticky bits (bug B7), its number of hard links and, for a root
+// process, its owner; or 0666 for a new file. Like the desktop, an upload
+// replaces a FIFO or socket, as a new file, but not a directory.
+func (t *Transfer) target(dir *os.Root, name, path string) (uploadTarget, error) {
+	st, err := dir.Lstat(name)
 	switch {
-	case errors.Is(err, os.ErrNotExist), err == nil && st.Mode()&os.ModeSymlink != 0:
+	case errors.Is(err, os.ErrNotExist):
 		return uploadTarget{mode: 0o666}, nil
 	case err != nil:
 		return uploadTarget{}, err
+	case st.Mode()&os.ModeSymlink != 0:
+		return uploadTarget{}, &pathroot.LinkError{Path: path}
 	case st.IsDir():
-		return uploadTarget{}, &os.LinkError{Op: "rename", Old: rel, New: rel, Err: syscall.EISDIR}
+		return uploadTarget{}, &os.LinkError{Op: "rename", Old: name, New: name, Err: syscall.EISDIR}
+	case !st.Mode().IsRegular():
+		return uploadTarget{mode: 0o666}, nil
 	}
-	target := uploadTarget{mode: st.Mode() & (os.ModePerm | os.ModeSetuid | os.ModeSetgid | os.ModeSticky), existed: true}
+	target := uploadTarget{
+		mode: st.Mode() & (os.ModePerm | os.ModeSetuid | os.ModeSetgid | os.ModeSticky), existed: true, info: st,
+	}
 	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
-		if st.Mode().IsRegular() {
-			target.links = uint64(sys.Nlink) //nolint:unconvert // uint32 on arm64, uint64 on amd64
-		}
+		target.links = uint64(sys.Nlink) //nolint:unconvert // uint32 on arm64, uint64 on amd64
 		if os.Geteuid() == 0 {
 			target.owner = &atomicfile.Owner{UID: int(sys.Uid), GID: int(sys.Gid)}
 		}
@@ -178,17 +193,25 @@ func (t *Transfer) target(fs *os.Root, rel string) (uploadTarget, error) {
 	return target, nil
 }
 
-// overwrite writes data into the existing file rel in place, keeping its
+// overwrite writes data into the existing file name in place, keeping its
 // inode, owner and hard links, and restores its mode, which the write may
 // have cleared setuid and setgid of; readers may see partial data. It
-// reports whether the file could be opened.
-func (t *Transfer) overwrite(fs *os.Root, rel string, data []byte, mode os.FileMode) (bool, error) {
-	f, err := fs.OpenFile(rel, os.O_WRONLY|os.O_TRUNC, 0)
+// reports whether the file could be opened; one that is no longer the file
+// target describes is left alone.
+func (t *Transfer) overwrite(dir *os.Root, name, path string, data []byte, target uploadTarget) (bool, error) {
+	f, err := dir.OpenFile(name, os.O_WRONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return false, err
 	}
-	if _, err = f.Write(data); err == nil {
-		err = keepChmodRefusal(f.Chmod(mode))
+	if st, statErr := f.Stat(); statErr != nil || !os.SameFile(st, target.info) {
+		f.Close()
+		return true, &pathroot.LinkError{Path: path}
+	}
+	if err = f.Truncate(0); err == nil {
+		_, err = f.Write(data)
+	}
+	if err == nil {
+		err = keepChmodRefusal(f.Chmod(target.mode))
 	}
 	if err == nil {
 		err = f.Sync()
@@ -211,19 +234,23 @@ func keepChmodRefusal(err error) error {
 	return err
 }
 
-// openDownload opens a regular file for a download and returns its size. A
-// directory fails as Node's read of it does; a FIFO or device is refused
-// without blocking.
-func (t *Transfer) openDownload(p *pathroot.Path) (*os.File, int64, error) {
+// openDownload opens a regular file for a download and returns its size.
+// Like the desktop (Yz), it refuses a file that its path, looked at again
+// without following links, does not name. A directory fails as Node's read
+// of it does; a FIFO or device is refused without blocking.
+func (t *Transfer) openDownload(p *pathroot.Path, path string) (*os.File, int64, error) {
 	rel := p.Rel
-	f, err := p.FS().OpenFile(p.Real, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	f, err := p.FS().OpenFile(rel, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, 0, t.wrap(err, rel)
 	}
 	st, err := f.Stat()
+	named, lstatErr := p.FS().Lstat(rel)
 	switch {
 	case err != nil:
 		err = t.wrap(err, rel)
+	case lstatErr != nil || !os.SameFile(st, named) || p.Linked():
+		err = &pathroot.LinkError{Path: path}
 	case st.IsDir():
 		err = t.wrap(&os.PathError{Op: "read", Path: rel, Err: syscall.EISDIR}, rel)
 	case !st.Mode().IsRegular():

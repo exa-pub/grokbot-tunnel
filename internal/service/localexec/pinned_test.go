@@ -97,6 +97,8 @@ func TestPinnedRootEscape(t *testing.T) {
 	const (
 		outside = "Path is outside the allowed local-exec root and was refused: "
 		symlink = "Path resolves through a symlink to outside the allowed local-exec root and was refused: "
+		linked  = "Path goes through a symbolic link and was refused, because an approval covers only the file at the path it names: "
+		instead = ". Ask for the file at the link's real location instead."
 	)
 	for _, tc := range []struct{ msg, want string }{
 		{`{"readArgs":{"path":"../x"}}`, outside + "../x"},
@@ -130,8 +132,8 @@ func TestPinnedRootEscape(t *testing.T) {
 	for f, want := range map[*aiserverv1.GrokBotUserComputerRequestFrame]string{
 		upload:           outside + "../x",
 		download:         symlink + "escape/x",
-		downloadDangling: symlink + "dangling",
-		uploadDangling:   symlink + "dangling/x",
+		downloadDangling: linked + "dangling" + instead,
+		uploadDangling:   linked + "dangling/x" + instead,
 	} {
 		frames := pinnedFrames(context.Background(), t, e, f)
 		require.Len(t, frames, 1)
@@ -291,11 +293,21 @@ func TestPinnedShellTimeouts(t *testing.T) {
 		assert.Contains(t, string(data), "---\nearly\n", "output before the move missing")
 		assert.NotContains(t, string(data), "running_for_ms: 0 ")
 	})
-	t.Run("BACKGROUND hard timeout before the move ends without exit", func(t *testing.T) {
-		frames := run(t, setup(t), `"command":"sleep 5","timeout":5000,"hardTimeout":100,"timeoutBehavior":"TIMEOUT_BEHAVIOR_BACKGROUND"`)
+	t.Run("BACKGROUND hard timeout before the move", func(t *testing.T) {
+		// Like the desktop since 1.14, which ended the stream without an
+		// exit before.
+		e := setup(t)
+		frames := run(t, e, `"command":"sleep 5","timeout":5000,"hardTimeout":100,"timeoutBehavior":"TIMEOUT_BEHAVIOR_BACKGROUND"`)
 		events := shellEvents(frames)
-		require.Len(t, events, 1)
+		require.Len(t, events, 2)
 		assert.NotNil(t, events[0].GetStart())
+		exit := events[1].GetExit()
+		require.NotNil(t, exit)
+		assert.True(t, exit.GetAborted())
+		assert.Equal(t, agentv1.ShellAbortReason_SHELL_ABORT_REASON_TIMEOUT, exit.GetAbortReason())
+		assert.Equal(t, killed, exit.GetCode())
+		assert.Equal(t, e.Root, exit.GetCwd())
+		assert.Nil(t, exit.LocalExecutionTimeMs)
 		assert.NotNil(t, frames[len(frames)-1].control.GetStreamClose())
 	})
 	t.Run("BACKGROUND canceled before the move", func(t *testing.T) {

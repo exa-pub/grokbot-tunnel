@@ -68,6 +68,7 @@ message SandMachine {
   optional int64 last_heartbeat_at_ms = 7;
   int64 last_registered_at_ms = 8;
   optional string app = 10;
+  map<string, string> desktop_mcp_permissions = 11;
 }
 message SubmitGrokBotUserComputerResponsesResponse {
   uint32 accepted_count = 1;
@@ -173,13 +174,22 @@ message GrokBotUserComputerRequestFrame {
     .aiserver.v1.GrokBotUserComputerPutFileToUrl put_file_to_url = 13;
     .aiserver.v1.GrokBotUserComputerGetFileFromUrl get_file_from_url = 14;
     .aiserver.v1.GrokBotUserComputerDesktopMcpOp desktop_mcp_op = 15;
+    .aiserver.v1.GrokBotUserComputerStopComputerUse stop_computer_use = 18;
   }
+  optional string traceparent = 16;
+  optional string server_request_id = 17;
+}
+message GrokBotUserComputerStopComputerUse {
+  repeated string conversation_ids = 1;
 }
 message GrokBotUserComputerDesktopMcpOp {
   string op_json = 1;
   optional string approval_id = 2;
   bool authorized_by_standing = 3;
   bool authorized_by_approval = 4;
+  bool require_local_approval = 5;
+  bool is_remote_trigger = 6;
+  bool require_unlocked_screen = 7;
 }
 message GrokBotUserComputerGetFileFromUrl {
   string path = 1;
@@ -210,6 +220,8 @@ message GrokBotUserComputerLocalToolCall {
   optional string approval_id = 3;
   string conversation_id = 4;
   repeated .aiserver.v1.GrokBotUserComputerImageUpload image_uploads = 5;
+  bool authorized_by_standing = 6;
+  bool authorized_by_approval = 7;
 }
 message GrokBotUserComputerImageUpload {
   string url = 1;
@@ -251,6 +263,7 @@ message PollGrokBotUserComputerRequestsRequest {
   string credential = 2;
   repeated string ack_ids = 3;
   uint32 limit = 4;
+  string backgrounded_stream_id = 5;
 }
 message WatchGrokBotUserComputerRequestsEvent {
   oneof event {
@@ -266,6 +279,7 @@ message WatchGrokBotUserComputerNotify {
 }
 message WatchGrokBotUserComputerConnected {
   uint32 pending_request_count = 1;
+  string stream_id = 2;
 }
 message WatchGrokBotUserComputerRequestsRequest {
   string machine_id = 1;
@@ -283,6 +297,8 @@ message GrokBotUserComputerHello {
   bool server_authoritative = 7;
   .aiserver.v1.GrokBotUserComputerCapabilities capabilities = 8;
   string kind = 9;
+  optional bool screen_locked = 10;
+  string availability = 11;
 }
 message GrokBotUserComputerCapabilities {
   optional bool messages_op = 1;
@@ -297,6 +313,10 @@ message GrokBotUserComputerCapabilities {
   optional bool url_file_transfer = 11;
   optional bool local_tool_image_uploads = 12;
   optional bool desktop_mcp = 13;
+  optional bool desktop_mcp_config_fingerprint = 14;
+  optional bool local_tool_server_allow = 15;
+  optional bool desktop_mcp_sandbox = 16;
+  optional bool desktop_mcp_screen_lock_guard = 17;
 }
 message GrokBotUserComputerLocalTool {
   string tool_id = 1;
@@ -304,6 +324,12 @@ message GrokBotUserComputerLocalTool {
   repeated string data_types = 3;
   repeated string features = 4;
   repeated string asked_data_types = 5;
+  optional bool runs_in_background = 6;
+  optional .aiserver.v1.GrokBotUserComputerLocalToolSetup setup = 7;
+}
+message GrokBotUserComputerLocalToolSetup {
+  string step = 1;
+  bool done = 2;
 }
 message WithdrawGrokBotUserComputerPresenceResponse {
   bool withdrawn = 1;
@@ -350,6 +376,7 @@ message GetUserPrivacyModeResponse {
   bool partner_data_share = 5;
   bool has_acknowledged_grace_period_disclaimer = 6;
   optional .aiserver.v1.PrivacyMode account_privacy_mode = 7;
+  optional bool unify_privacy_mode_switch_offered = 8;
 }
 
 enum PrivacyMode {

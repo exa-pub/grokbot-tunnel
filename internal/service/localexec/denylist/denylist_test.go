@@ -52,8 +52,9 @@ func TestReferenceDenylist(t *testing.T) {
 }
 
 // stricter are reference commands the desktop's grammar reads with an error
-// and takes apart, which grokbot-tunnel refuses instead (see commands).
-var stricter = map[string]bool{"[ a b ]": true, "[ a --b c ]": true}
+// and takes apart, which grokbot-tunnel refuses instead (see commands), and
+// one its bash parser does not accept: a variable as an end marker.
+var stricter = map[string]bool{"[ a b ]": true, "[ a --b c ]": true, "cat <<$X\na\n$X": true}
 
 // Lines that start with a backslash are fine in text and where they continue
 // the line before, and so are the usual assignments.

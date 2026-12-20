@@ -1,11 +1,13 @@
 // Loaded into the desktop's daemon with --require when a scenario asks for a
 // patch of the bundle. A patch replaces one piece of the daemon's source as it
 // is compiled; the piece is found by a text that survives minification and
-// must occur exactly once, so a release that changes it fails loudly instead
-// of running unpatched.
+// must occur exactly once in the daemon's files, so a release that changes it
+// fails loudly instead of running unpatched. Since 1.14 the daemon is several
+// files, of which main.cjs loads the others when it needs them.
 //
 //   GROKBOT_COMPARE_PATCHES=ripgrep,...
 'use strict';
+const fs = require('node:fs');
 const Module = require('node:module');
 const path = require('node:path');
 
@@ -27,13 +29,17 @@ for (const name of wanted) {
 
 const compile = Module.prototype._compile;
 Module.prototype._compile = function (source, filename) {
-  if (path.basename(filename) === 'main.cjs' && path.basename(path.dirname(filename)) === 'local-exec-daemon') {
-    for (const name of wanted) {
-      const {find, replace} = patches[name];
-      const parts = source.split(find);
-      if (parts.length !== 2) throw new Error(`preload.cjs: patch ${name} matches ${parts.length - 1} places, want 1`);
-      source = parts.join(replace);
+  const dir = path.dirname(filename);
+  if (path.basename(dir) === 'local-exec-daemon') {
+    // main.cjs comes first: every patch is checked before the daemon runs.
+    if (path.basename(filename) === 'main.cjs') {
+      const files = fs.readdirSync(dir).filter(name => name.endsWith('.cjs')).map(name => fs.readFileSync(path.join(dir, name), 'utf8'));
+      for (const name of wanted) {
+        const places = files.reduce((n, text) => n + text.split(patches[name].find).length - 1, 0);
+        if (places !== 1) throw new Error(`preload.cjs: patch ${name} matches ${places} places, want 1`);
+      }
     }
+    for (const name of wanted) source = source.split(patches[name].find).join(patches[name].replace);
   }
   return compile.call(this, source, filename);
 };

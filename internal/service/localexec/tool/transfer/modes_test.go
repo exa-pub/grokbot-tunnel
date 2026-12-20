@@ -102,7 +102,7 @@ func TestTransferNodeErrors(t *testing.T) {
 	abs := func(name string) string { return filepath.Join(root.Dir(), name) }
 	require.NoError(t, os.WriteFile(abs("file"), []byte("x"), 0o600))
 	require.NoError(t, os.Mkdir(abs("dir"), 0o700))
-	require.EqualError(t, tr.Upload("file/sub", []byte("x")), "EEXIST: file already exists, mkdir '"+abs("file")+"'")
+	require.EqualError(t, tr.Upload("file/sub", []byte("x")), "ENOTDIR: not a directory, open '"+abs("file")+"'")
 	require.EqualError(t, tr.Upload("dir", []byte("x")), "EISDIR: illegal operation on a directory, rename '"+abs("dir")+"'")
 	if os.Geteuid() != 0 {
 		require.NoError(t, os.Mkdir(abs("ro"), 0o500))
