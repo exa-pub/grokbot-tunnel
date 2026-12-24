@@ -257,6 +257,7 @@ message GrokBotUserComputerExec {
   optional string approval_id = 2;
   bool authorized_by_standing = 3;
   bool authorized_by_approval = 4;
+  string conversation_id = 5;
 }
 message PollGrokBotUserComputerRequestsRequest {
   string machine_id = 1;
@@ -280,6 +281,7 @@ message WatchGrokBotUserComputerNotify {
 message WatchGrokBotUserComputerConnected {
   uint32 pending_request_count = 1;
   string stream_id = 2;
+  optional int64 server_time_ms = 3;
 }
 message WatchGrokBotUserComputerRequestsRequest {
   string machine_id = 1;

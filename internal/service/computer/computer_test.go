@@ -49,7 +49,7 @@ func (s *fakeCloud) WatchGrokBotUserComputerRequests(ctx context.Context, r *con
 	if r.Header().Get("Authorization") != "" {
 		s.t.Error("credential channel used bearer")
 	}
-	if !r.Msg.Hello.Capabilities.GetAiToolSetup() || r.Msg.Hello.Capabilities.GetMessagesOp() || r.Msg.Hello.Capabilities.GetMessagesOpGeneration() != 4 || r.Msg.Hello.Capabilities.Shell != nil {
+	if !r.Msg.Hello.Capabilities.GetAiToolSetup() || r.Msg.Hello.Capabilities.GetMessagesOp() || r.Msg.Hello.Capabilities.GetMessagesOpGeneration() != 5 || r.Msg.Hello.Capabilities.Shell != nil {
 		s.t.Error("unsupported capability advertised")
 	}
 	s.mu.Lock()

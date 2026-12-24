@@ -2,10 +2,12 @@ package scenarios
 
 import (
 	"fmt"
+	"time"
 
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 
+	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	. "github.com/exa-pub/grokbot-tunnel/tests/compare/scenario" //nolint:revive,staticcheck // scenarios read as a list of steps
 )
@@ -129,6 +131,13 @@ var dispatch = []Scenario{
 			Do(frame("r3", &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_MessagesOp{
 				MessagesOp: &aiserverv1.GrokBotUserComputerMessagesOp{OpJson: `{"kind":"find-chats"}`, DraftCard: proto.Bool(true)},
 			}})),
+			// Since 1.15 the server may say so of any approved send.
+			Do(frame("r4", &aiserverv1.GrokBotUserComputerRequestFrame{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_MessagesOp{
+				MessagesOp: &aiserverv1.GrokBotUserComputerMessagesOp{
+					OpJson:     `{"kind":"send","text":"hi","to":"+10000000000"}`,
+					ApprovalId: proto.String("approval-1"), AuthorizedByApproval: true,
+				},
+			}})),
 		},
 	},
 	{
@@ -146,5 +155,36 @@ var dispatch = []Scenario{
 	{
 		ID: "dispatch/duplicate-id", About: "two requests with one request ID",
 		Steps: []Step{Do(Shell("r1", "echo first")), Do(Shell("r1", "echo second"))},
+	},
+	{
+		// Since 1.15 the frame also ends shell commands: only those that run
+		// for one of its conversations.
+		ID: "dispatch/stop-computer-use", Rules: anyExecID, About: "the use of the computer is stopped for a conversation",
+		Steps: []Step{
+			Send(
+				In("c1", Shell("r1", "echo start; sleep 47; echo late")),
+				In("c2", Shell("r2", "sleep 4; echo other")),
+				Shell("r3", "sleep 4; echo none"),
+			),
+			Sleep(2 * time.Second),
+			Send(StopComputerUse("s1", "c1", "")),
+			Await("r1", "r2", "r3"),
+			Do(In("c1", Shell("r4", "pgrep -f 'sleep 4[7]' >/dev/null; echo rc=$?"))),
+		},
+	},
+	{
+		// A request in the background has been answered: its command runs on.
+		ID: "dispatch/stop-computer-use-background", About: "background commands of a conversation the use of the computer is stopped for",
+		Steps: []Step{
+			Do(In("c1", Background("r1", &agentv1.BackgroundShellSpawnArgs{Command: "sleep 3; echo alive > spawned.txt"}))),
+			Do(In("c1", ShellArgs("r2", &agentv1.ShellArgs{
+				Command: "sleep 3; echo alive > moved.txt", Timeout: 1000,
+				TimeoutBehavior: agentv1.TimeoutBehavior_TIMEOUT_BEHAVIOR_BACKGROUND,
+			}))),
+			Send(StopComputerUse("s1", "c1")),
+			Sleep(4 * time.Second),
+			Do(In("c1", Shell("r3", "echo ok"))),
+		},
+		Watch: []string{"spawned.txt", "moved.txt"},
 	},
 }

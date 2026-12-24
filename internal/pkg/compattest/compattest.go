@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the desktop release the reference data comes from.
-const Version = "1.14.0"
+const Version = "1.15.1"
 
 // PureFunctions is pure-functions.json.
 type PureFunctions struct {

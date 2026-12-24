@@ -1,0 +1,196 @@
+{
+  "scenario": "dispatch/stop-computer-use",
+  "digest": "sha256:5a652ea0f593178860da574dfea657193054e94b7f470a674cbcf206e205a0c0",
+  "subject": "desktop-1.15.1",
+  "env": {
+    "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "bash": "5.2.21(1)-release",
+    "git": "git version 2.43.0",
+    "rg": "ripgrep 14.1.0",
+    "runtime": "node v24.22.1",
+    "zsh": "5.9"
+  },
+  "requests": {
+    "r1": [
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "start": {
+              "sandboxPolicy": {
+                "type": "TYPE_INSECURE_NONE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "stdout": {
+              "data": "start\n"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "throw": {
+            "error": "Computer use was stopped by the user.",
+            "errorCode": "user_aborted"
+          }
+        }
+      }
+    ],
+    "r2": [
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "start": {
+              "sandboxPolicy": {
+                "type": "TYPE_INSECURE_NONE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "stdout": {
+              "data": "other\n"
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "exit": {
+              "cwd": "$ROOT",
+              "localExecutionTimeMs": "<MS>"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": "<ID>"
+          }
+        }
+      }
+    ],
+    "r3": [
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "start": {
+              "sandboxPolicy": {
+                "type": "TYPE_INSECURE_NONE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "stdout": {
+              "data": "none\n"
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "exit": {
+              "cwd": "$ROOT",
+              "localExecutionTimeMs": "<MS>"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": "<ID>"
+          }
+        }
+      }
+    ],
+    "r4": [
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "start": {
+              "sandboxPolicy": {
+                "type": "TYPE_INSECURE_NONE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "stdout": {
+              "data": "rc=1\n"
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": "<ID>",
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "exit": {
+              "cwd": "$ROOT",
+              "localExecutionTimeMs": "<MS>"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": "<ID>"
+          }
+        }
+      }
+    ],
+    "s1": []
+  }
+}

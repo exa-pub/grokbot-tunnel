@@ -84,6 +84,20 @@ func Cancel(id string) Frame {
 	}}
 }
 
+// In returns a copy of the exec request f that belongs to a conversation.
+func In(conversation string, f Frame) Frame {
+	f = proto.CloneOf(f)
+	f.GetExec().ConversationId = conversation
+	return f
+}
+
+// StopComputerUse ends the use of the computer for the conversations.
+func StopComputerUse(id string, conversations ...string) Frame {
+	return &aiserverv1.GrokBotUserComputerRequestFrame{RequestId: id, Frame: &aiserverv1.GrokBotUserComputerRequestFrame_StopComputerUse{
+		StopComputerUse: &aiserverv1.GrokBotUserComputerStopComputerUse{ConversationIds: conversations},
+	}}
+}
+
 // Authorization is how the backend says a request is allowed.
 type Authorization struct {
 	ApprovalID string

@@ -42,8 +42,9 @@ type Task struct {
 	// Server is the credential's server-authoritative mode when the request
 	// arrived; the request's approval flags are only meaningful under it.
 	Server bool
-	// Cancel stops a started task; the caller sets it when it starts the task.
-	Cancel  context.CancelFunc
+	// Cancel stops a started task; the caller sets it when it starts the
+	// task. The cause tells the task why (frames.ErrComputerUseStopped).
+	Cancel  context.CancelCauseFunc
 	started bool
 }
 
@@ -56,6 +57,7 @@ const (
 	Queued                // a task was added; call Ready
 	Cancel                // the frame cancels its request; call Cancel
 	Reject                // answer the frame with the returned reason
+	Stop                  // the frame ends computer use; stop the tasks of StopComputerUse
 )
 
 // Scheduler holds the accepted requests.
@@ -112,8 +114,10 @@ func (s *Scheduler) Accept(f *Request, server bool) (Verdict, error) {
 	switch {
 	case f.GetCancel() != nil:
 		return Cancel, nil
-	case f.GetRetireApproval() != nil, f.GetStopComputerUse() != nil:
+	case f.GetRetireApproval() != nil:
 		return Ignore, nil
+	case f.GetStopComputerUse() != nil:
+		return Stop, nil
 	case frames.Unrecognized(f):
 		if f.RequestId == "" {
 			return Ignore, nil
@@ -149,6 +153,22 @@ func (s *Scheduler) Cancel(id string) *Task {
 		delete(s.tasks, id)
 	}
 	return t
+}
+
+// StopComputerUse returns the tasks to stop when the server stops the use of
+// the computer for conversations: since 1.15, like the desktop's
+// stopComputerUseExecs, the shell commands of these conversations that
+// started. Those that wait for a free slot are left alone, there as here.
+// The tasks are not canceled: each still answers its request.
+func (s *Scheduler) StopComputerUse(conversations []string) []*Task {
+	var stop []*Task
+	for _, t := range s.tasks {
+		id := t.Frame.GetExec().GetConversationId()
+		if t.started && id != "" && slices.Contains(conversations, id) && frames.ShellExec(t.Frame) {
+			stop = append(stop, t)
+		}
+	}
+	return stop
 }
 
 // Canceled reports whether the server canceled request id.

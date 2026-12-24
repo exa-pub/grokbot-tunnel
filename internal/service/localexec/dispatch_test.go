@@ -17,6 +17,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/localexec/execstream"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/permission"
 )
@@ -318,6 +319,74 @@ func TestGateCanceledClosesRequest(t *testing.T) {
 	}))
 	require.Len(t, out, 1)
 	assert.Equal(t, permission.ErrDisabled.Error(), controlMessage(t, out[0]).GetThrow().GetError())
+}
+
+// Since 1.15: a shell command stopped with the use of the computer sends
+// nothing more, its exit included, but the desktop's throw; so does one
+// stopped during the permission check. One that ended before is left alone.
+func TestComputerUseStopped(t *testing.T) {
+	e := setup(t)
+	var mu sync.Mutex
+	var out []*aiserverv1.GrokBotUserComputerResponseFrame
+	started := make(chan struct{})
+	var once sync.Once
+	sink := func(f *aiserverv1.GrokBotUserComputerResponseFrame) error {
+		mu.Lock()
+		defer mu.Unlock()
+		out = append(out, f)
+		if strings.Contains(f.GetClient().GetMessageJson(), "going") {
+			once.Do(func() { close(started) })
+		}
+		return nil
+	}
+	assertStopped := func(f *aiserverv1.GrokBotUserComputerResponseFrame) {
+		t.Helper()
+		throw := controlMessage(t, f).GetThrow()
+		require.NotNil(t, throw)
+		assert.Zero(t, throw.GetId())
+		assert.Equal(t, "Computer use was stopped by the user.", throw.GetError())
+		assert.Equal(t, "user_aborted", throw.GetErrorCode())
+		assert.Nil(t, throw.StackTrace)
+		assert.Nil(t, f.GetControl().CwdState)
+	}
+
+	ctx, cancel := context.WithCancelCause(context.Background())
+	go func() {
+		<-started
+		cancel(frames.ErrComputerUseStopped)
+	}()
+	require.NoError(t, e.Handle(ctx, execFrame(`{"shellStreamArgs":{"command":"echo going; sleep 60"}}`), false, sink))
+	require.NotEmpty(t, out)
+	assertStopped(out[len(out)-1])
+	for _, f := range out[:len(out)-1] {
+		assert.False(t, frames.Closes(f), f)
+		assert.False(t, frames.ShellExit(f), f)
+	}
+
+	out = nil
+	ctx, cancel = context.WithCancelCause(context.Background())
+	allow := e.gate
+	e.gate = func(ctx context.Context, _ string, _, _ bool) error {
+		cancel(frames.ErrComputerUseStopped)
+		return ctx.Err()
+	}
+	require.NoError(t, e.Handle(ctx, execFrame(`{"shellStreamArgs":{"command":"echo x"}}`), false, sink))
+	require.Len(t, out, 1)
+	assertStopped(out[0])
+
+	e.gate = allow
+	out = nil
+	ctx, cancel = context.WithCancelCause(context.Background())
+	require.NoError(t, e.Handle(ctx, execFrame(`{"shellStreamArgs":{"command":"echo x"}}`), false,
+		func(f *aiserverv1.GrokBotUserComputerResponseFrame) error {
+			err := sink(f)
+			if frames.Closes(f) {
+				cancel(frames.ErrComputerUseStopped)
+			}
+			return err
+		}))
+	require.NotEmpty(t, out)
+	assert.NotNil(t, controlMessage(t, out[len(out)-1]).GetStreamClose())
 }
 
 // L5: the case of an unsupported request is the first key of the server

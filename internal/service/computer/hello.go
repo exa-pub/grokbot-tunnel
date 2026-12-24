@@ -27,7 +27,7 @@ func (pv *Provider) hello(c entity.Credential, standing string) *aiserverv1.Grok
 		standing = ""
 	}
 	setup := true
-	generation := int32(4)
+	generation := int32(5)
 	return &aiserverv1.GrokBotUserComputerHello{
 		Label:               pv.label(),
 		LocalRoot:           pv.LocalRoot,

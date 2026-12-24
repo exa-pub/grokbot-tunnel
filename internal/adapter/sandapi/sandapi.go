@@ -22,7 +22,7 @@ import (
 )
 
 // Version is the Sand desktop version whose protocol this client speaks.
-const Version = "1.14.0"
+const Version = "1.15.1"
 
 // The header the desktop names itself in since 1.7: on its RPCs and on the
 // login requests, but not on token refreshes.

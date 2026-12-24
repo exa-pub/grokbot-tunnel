@@ -1,0 +1,142 @@
+{
+  "scenario": "dispatch/stop-computer-use-background",
+  "digest": "sha256:01fd29e843e3994ab7d8d007f65284cd63a6b556839a5d60b8c9186f233d9845",
+  "subject": "desktop-1.15.1",
+  "env": {
+    "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "bash": "5.2.21(1)-release",
+    "git": "git version 2.43.0",
+    "rg": "ripgrep 14.1.0",
+    "runtime": "node v24.22.1",
+    "zsh": "5.9"
+  },
+  "requests": {
+    "r1": [
+      {
+        "client": {
+          "backgroundShellSpawnResult": {
+            "success": {
+              "command": "sleep 3; echo alive > spawned.txt",
+              "pid": "<PID>",
+              "shellId": "<SHELL#1>",
+              "workingDirectory": "$ROOT"
+            }
+          },
+          "id": 1,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>"
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 1
+          }
+        }
+      }
+    ],
+    "r2": [
+      {
+        "client": {
+          "id": 2,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "start": {
+              "sandboxPolicy": {
+                "type": "TYPE_INSECURE_NONE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": 2,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "backgrounded": {
+              "command": "sleep 3; echo alive > moved.txt",
+              "msToWait": 1000,
+              "pid": "<PID>",
+              "reason": "SHELL_BACKGROUND_REASON_TIMEOUT",
+              "shellId": "<SHELL#2>",
+              "workingDirectory": "$ROOT"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 2
+          }
+        }
+      }
+    ],
+    "r3": [
+      {
+        "client": {
+          "id": 3,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "start": {
+              "sandboxPolicy": {
+                "type": "TYPE_INSECURE_NONE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": 3,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "stdout": {
+              "data": "ok\n"
+            }
+          }
+        }
+      },
+      {
+        "client": {
+          "id": 3,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "shellStream": {
+            "exit": {
+              "cwd": "$ROOT",
+              "localExecutionTimeMs": "<MS>"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 3
+          }
+        }
+      }
+    ],
+    "s1": []
+  },
+  "files": {
+    "moved.txt": {
+      "mode": "0644",
+      "sha256": "f22225688f860f7f66e651cd1d27d8859f979195bc514b13dee4c22f70526234",
+      "size": 6,
+      "text": "alive\n"
+    },
+    "spawned.txt": {
+      "mode": "0644",
+      "sha256": "f22225688f860f7f66e651cd1d27d8859f979195bc514b13dee4c22f70526234",
+      "size": 6,
+      "text": "alive\n"
+    }
+  }
+}

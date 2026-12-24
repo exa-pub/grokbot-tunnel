@@ -3055,6 +3055,7 @@ type GrokBotUserComputerExec struct {
 	ApprovalId           *string                `protobuf:"bytes,2,opt,name=approval_id,json=approvalId,proto3,oneof" json:"approval_id,omitempty"`
 	AuthorizedByStanding bool                   `protobuf:"varint,3,opt,name=authorized_by_standing,json=authorizedByStanding,proto3" json:"authorized_by_standing,omitempty"`
 	AuthorizedByApproval bool                   `protobuf:"varint,4,opt,name=authorized_by_approval,json=authorizedByApproval,proto3" json:"authorized_by_approval,omitempty"`
+	ConversationId       string                 `protobuf:"bytes,5,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -3115,6 +3116,13 @@ func (x *GrokBotUserComputerExec) GetAuthorizedByApproval() bool {
 		return x.AuthorizedByApproval
 	}
 	return false
+}
+
+func (x *GrokBotUserComputerExec) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
 }
 
 type PollGrokBotUserComputerRequestsRequest struct {
@@ -3378,6 +3386,7 @@ type WatchGrokBotUserComputerConnected struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	PendingRequestCount uint32                 `protobuf:"varint,1,opt,name=pending_request_count,json=pendingRequestCount,proto3" json:"pending_request_count,omitempty"`
 	StreamId            string                 `protobuf:"bytes,2,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
+	ServerTimeMs        *int64                 `protobuf:"varint,3,opt,name=server_time_ms,json=serverTimeMs,proto3,oneof" json:"server_time_ms,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -3424,6 +3433,13 @@ func (x *WatchGrokBotUserComputerConnected) GetStreamId() string {
 		return x.StreamId
 	}
 	return ""
+}
+
+func (x *WatchGrokBotUserComputerConnected) GetServerTimeMs() int64 {
+	if x != nil && x.ServerTimeMs != nil {
+		return *x.ServerTimeMs
+	}
+	return 0
 }
 
 type WatchGrokBotUserComputerRequestsRequest struct {
@@ -4613,13 +4629,14 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\x04data\x18\x03 \x01(\fR\x04data\x124\n" +
 	"\x16authorized_by_standing\x18\x04 \x01(\bR\x14authorizedByStanding\x124\n" +
 	"\x16authorized_by_approval\x18\x05 \x01(\bR\x14authorizedByApprovalB\x0e\n" +
-	"\f_approval_id\"\xeb\x01\n" +
+	"\f_approval_id\"\x94\x02\n" +
 	"\x17GrokBotUserComputerExec\x12.\n" +
 	"\x13server_message_json\x18\x01 \x01(\tR\x11serverMessageJson\x12$\n" +
 	"\vapproval_id\x18\x02 \x01(\tH\x00R\n" +
 	"approvalId\x88\x01\x01\x124\n" +
 	"\x16authorized_by_standing\x18\x03 \x01(\bR\x14authorizedByStanding\x124\n" +
-	"\x16authorized_by_approval\x18\x04 \x01(\bR\x14authorizedByApprovalB\x0e\n" +
+	"\x16authorized_by_approval\x18\x04 \x01(\bR\x14authorizedByApproval\x12'\n" +
+	"\x0fconversation_id\x18\x05 \x01(\tR\x0econversationIdB\x0e\n" +
 	"\f_approval_id\"\xcc\x01\n" +
 	"&PollGrokBotUserComputerRequestsRequest\x12\x1d\n" +
 	"\n" +
@@ -4637,10 +4654,12 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\x05event\"W\n" +
 	"!WatchGrokBotUserComputerHeartbeat\x122\n" +
 	"\x15pending_request_count\x18\x01 \x01(\rR\x13pendingRequestCount\" \n" +
-	"\x1eWatchGrokBotUserComputerNotify\"t\n" +
+	"\x1eWatchGrokBotUserComputerNotify\"\xb2\x01\n" +
 	"!WatchGrokBotUserComputerConnected\x122\n" +
 	"\x15pending_request_count\x18\x01 \x01(\rR\x13pendingRequestCount\x12\x1b\n" +
-	"\tstream_id\x18\x02 \x01(\tR\bstreamId\"\xcc\x01\n" +
+	"\tstream_id\x18\x02 \x01(\tR\bstreamId\x12)\n" +
+	"\x0eserver_time_ms\x18\x03 \x01(\x03H\x00R\fserverTimeMs\x88\x01\x01B\x11\n" +
+	"\x0f_server_time_ms\"\xcc\x01\n" +
 	"'WatchGrokBotUserComputerRequestsRequest\x12\x1d\n" +
 	"\n" +
 	"machine_id\x18\x01 \x01(\tR\tmachineId\x12\x1e\n" +
@@ -4979,6 +4998,7 @@ func file_aiserver_v1_grokbot_proto_init() {
 		(*WatchGrokBotUserComputerRequestsEvent_Notify)(nil),
 		(*WatchGrokBotUserComputerRequestsEvent_Heartbeat)(nil),
 	}
+	file_aiserver_v1_grokbot_proto_msgTypes[43].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[45].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[46].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[47].OneofWrappers = []any{}
