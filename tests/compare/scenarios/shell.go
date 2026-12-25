@@ -374,10 +374,13 @@ var shell = []Scenario{
 		},
 	},
 	{
+		// The timeout is 0, so the command must not say anything that races
+		// with it: no output at the start, and no child, whose end bash may
+		// still report ("Terminated") if the signal comes right after the fork.
 		ID: "shell/is-background", About: "a command asked to run in the background",
 		Steps: []Step{
-			Do(ShellArgs("r1", &agentv1.ShellArgs{Command: "echo bg; sleep 1; echo end", IsBackground: true})),
-			Sleep(2 * time.Second),
+			Do(ShellArgs("r1", &agentv1.ShellArgs{Command: "while (( SECONDS < 2 )); do :; done; echo end", IsBackground: true})),
+			Sleep(3 * time.Second),
 		},
 		Watch: []string{"terminals"},
 	},

@@ -1,6 +1,6 @@
 {
   "scenario": "shell/is-background",
-  "digest": "sha256:ff303cc31dd599224bef976b9468612e2c139f4f9e0f5c6f72e0a52ec359cedd",
+  "digest": "sha256:64ef3e10e23ba5068d167d6d554c425ee009113aca9fbe88f166a3a18d4a578b",
   "subject": "desktop-1.15.1",
   "env": {
     "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
