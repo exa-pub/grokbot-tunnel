@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -17,6 +18,8 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/instancelock"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
+	"github.com/exa-pub/grokbot-tunnel/tests/e2e/fakesand"
 )
 
 func TestConnectRefusesSecondInstance(t *testing.T) {
@@ -65,11 +68,25 @@ func testStore(t *testing.T) *staterepo.Store {
 	return store
 }
 
-// O3-1: Connect does not return while a token refresh it started is in
+// O3-1: a command does not return while a token refresh it started is in
 // flight, even when stopped meanwhile: exiting would drop the server's
 // answer after it rotated the refresh token, and the next start would be
 // logged out.
-func TestConnectWaitsForRefresh(t *testing.T) {
+func TestWaitsForRefresh(t *testing.T) {
+	for name, run := range map[string]func(context.Context) error{
+		"connect": func(ctx context.Context) error {
+			return Connect(ctx, cli.ConnectOptions{Root: t.TempDir(), Permission: "always"})
+		},
+		"mcp add": func(ctx context.Context) error {
+			return AddMcp(ctx, fixtureServer(t, "a"), io.Discard)
+		},
+	} {
+		t.Run(name, func(t *testing.T) { waitsForRefresh(t, run) })
+	}
+}
+
+func waitsForRefresh(t *testing.T, run func(context.Context) error) {
+	t.Helper()
 	store := testStore(t)
 	t.Setenv("NOTIFY_SOCKET", "")
 	started, release := make(chan struct{}), make(chan struct{})
@@ -92,18 +109,18 @@ func TestConnectWaitsForRefresh(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)
-	go func() { done <- Connect(ctx, cli.ConnectOptions{Root: t.TempDir(), Permission: "always"}) }()
+	go func() { done <- run(ctx) }()
 	select {
-	case <-started: // Register is waiting for its token
+	case <-started: // the first call is waiting for its token
 	case err := <-done:
-		t.Fatal("Connect returned before refreshing:", err)
+		t.Fatal("returned before refreshing:", err)
 	case <-time.After(5 * time.Second):
 		t.Fatal("no refresh")
 	}
 	cancel()
 	select {
 	case err := <-done:
-		t.Fatal("Connect returned during the refresh:", err)
+		t.Fatal("returned during the refresh:", err)
 	case <-time.After(200 * time.Millisecond):
 	}
 	releaseOnce.Do(func() { close(release) })
@@ -113,10 +130,40 @@ func TestConnectWaitsForRefresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	case <-time.After(5 * time.Second):
-		t.Fatal("Connect did not return after the refresh")
+		t.Fatal("did not return after the refresh")
 	}
 	var saved entity.Identity
 	if err := store.Load("auth", &saved); err != nil || saved.RefreshToken != "r2" {
 		t.Fatal(saved, err)
+	}
+}
+
+// A login replaces the account as a whole: the computer credential of the
+// previous one must not be used with the new one. A selected team wins over
+// that of the browser.
+func TestLoginReplacesAccount(t *testing.T) {
+	store := testStore(t)
+	fakesand.New(t).Setenv(t)
+	if err := store.Save("auth", entity.Identity{RefreshToken: "old", AuthID: "old-account"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save("computer", entity.Credential{Credential: "old", AccountScope: "old-account"}); err != nil {
+		t.Fatal(err)
+	}
+	opts := cli.LoginOptions{Options: login.Options{NoBrowser: true, TeamID: "7"}}
+	if err := Login(context.Background(), opts, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	identity, err := store.Identity()
+	if err != nil || identity.Email != fakesand.Email || identity.TeamID != "7" || strings.Contains(identity.RefreshToken, "old") {
+		t.Fatal(identity.Email, identity.TeamID, err)
+	}
+	var cached entity.Credential
+	if err := store.Load("computer", &cached); err != nil || cached.Credential != "" {
+		t.Fatal("credential of the previous account kept", err)
+	}
+	opts.TeamID = "none"
+	if err := Login(context.Background(), opts, io.Discard); err == nil {
+		t.Fatal("invalid team accepted")
 	}
 }

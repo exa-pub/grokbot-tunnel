@@ -21,10 +21,11 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	rpc "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1/aiserverv1connect"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/channel"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/install"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
 )
 
 const (
@@ -50,7 +51,7 @@ func Run(ctx context.Context, args []string) error {
 // from the account exits like a revoked login, so that systemd does not
 // restart the service, which would register the computer again.
 func ExitCode(err error) int {
-	if errors.Is(err, computer.ErrRemoved) {
+	if errors.Is(err, channel.ErrRemoved) {
 		return install.ExitLogin
 	}
 	return cli.ExitCode(err)
@@ -59,6 +60,11 @@ func ExitCode(err error) int {
 // Login signs the user in; see Login.
 func (App) Login(ctx context.Context, opts cli.LoginOptions, out io.Writer) error {
 	return Login(ctx, opts, out)
+}
+
+// Logout signs the user out; see Logout.
+func (App) Logout(ctx context.Context, clientVersion string, out io.Writer) error {
+	return Logout(ctx, clientVersion, out)
 }
 
 // Connect serves requests; see Connect.
@@ -81,7 +87,28 @@ func (App) Update(ctx context.Context, opts selfupdate.Options, out io.Writer) e
 	return selfupdate.Run(ctx, opts, out)
 }
 
-// env holds what both workflows need.
+// AddMcp configures a local MCP server; see AddMcp.
+func (App) AddMcp(ctx context.Context, opts cli.McpAddOptions, out io.Writer) error {
+	return AddMcp(ctx, opts, out)
+}
+
+// RemoveMcp removes a local MCP server; see RemoveMcp.
+func (App) RemoveMcp(ctx context.Context, opts cli.McpOptions, out io.Writer) error {
+	return RemoveMcp(ctx, opts, out)
+}
+
+// ListMcp lists the local MCP servers; see ListMcp.
+func (App) ListMcp(_ context.Context, out io.Writer) error { return ListMcp(out) }
+
+// GetMcp shows one local MCP server; see GetMcp.
+func (App) GetMcp(_ context.Context, opts cli.McpOptions, out io.Writer) error {
+	return GetMcp(opts.Name, out)
+}
+
+// Status shows what the tunnel is doing; see Status.
+func (App) Status(ctx context.Context, out io.Writer) error { return Status(ctx, out) }
+
+// env holds what the workflows need.
 type env struct {
 	store    *staterepo.Store
 	machine  entity.Machine
@@ -90,7 +117,7 @@ type env struct {
 	computer *http.Client // Connect RPC authenticated by the computer credential
 	rpc      *http.Client // Connect RPC authenticated as the user
 	lookup   *http.Client // privacy-mode lookups, as the user but always private
-	privacy  *sandapi.Privacy
+	privacy  *privacy.Mode
 }
 
 func newEnv(clientVersion string) (*env, error) {
@@ -108,13 +135,13 @@ func newEnv(clientVersion string) (*env, error) {
 	}
 	// Like the desktop's clients, all of them speak HTTP/1.1 only.
 	http1 := sandapi.HTTP1(defaultTransport)
-	privacy := &sandapi.Privacy{}
+	mode := &privacy.Mode{}
 	userRPC := sandapi.Transport{
 		Base:    http1,
 		Machine: machine.MachineID,
 		Version: clientVersion,
 		Profile: sandapi.UserRPC,
-		Privacy: privacy,
+		Privacy: mode,
 	}
 	return &env{
 		store:   store,
@@ -132,8 +159,8 @@ func newEnv(clientVersion string) (*env, error) {
 			Profile: sandapi.ComputerRPC,
 		}},
 		rpc:     &http.Client{Transport: userRPC},
-		lookup:  sandapi.PrivacyHTTP(userRPC),
-		privacy: privacy,
+		lookup:  privacy.HTTP(userRPC),
+		privacy: mode,
 	}, nil
 }
 
@@ -142,6 +169,7 @@ type user struct {
 	tokens    *tokens.TokenSource
 	dashboard rpc.DashboardServiceClient
 	grokbot   rpc.GrokBotServiceClient
+	mcpTools  rpc.McpToolServiceClient
 }
 
 func (e *env) user(identity entity.Identity) *user {
@@ -152,6 +180,7 @@ func (e *env) user(identity entity.Identity) *user {
 		tokens:    tokens,
 		dashboard: rpc.NewDashboardServiceClient(e.rpc, e.base, userOptions(tokens)...),
 		grokbot:   rpc.NewGrokBotServiceClient(e.rpc, e.base, userOptions(tokens)...),
+		mcpTools:  rpc.NewMcpToolServiceClient(e.rpc, e.base, userOptions(tokens)...),
 	}
 	// Ghost mode depends on the account, so look it up as this user.
 	e.privacy.Client = rpc.NewDashboardServiceClient(e.lookup, e.base, userOptions(tokens)...)

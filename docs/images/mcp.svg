@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>Local MCP servers</title>
+<desc>How a local MCP server reaches Grok Bot</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="1100" height="540" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">Local MCP servers</text>
+<text x="40" y="74" font-size="14" class="m">The command and its secrets stay on the computer; Grok Bot learns names, tools and answers.</text>
+<rect x="40" y="100" width="1020" height="66" rx="8" class="x" stroke-width="1.5"/>
+<text x="56" y="128" font-size="15" font-weight="700">Grok Bot cloud</text>
+<text x="56" y="150" font-size="13" class="m">your account lists a connector with the server&#x27;s name; its URL is a placeholder</text>
+<rect x="40" y="270" width="260" height="80" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="306.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp add / remove</text>
+<text x="54" y="325.5" font-size="13" class="m">the command you run</text>
+<rect x="420" y="270" width="260" height="80" rx="8" class="a" stroke-width="1.5"/>
+<text x="434" y="306.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp.json</text>
+<text x="434" y="325.5" font-size="13" class="m">mcp-secrets.json</text>
+<rect x="800" y="270" width="260" height="80" rx="8" class="c" stroke-width="1.5"/>
+<text x="814" y="306.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">connect</text>
+<text x="814" y="325.5" font-size="13" class="m">the running tunnel</text>
+<rect x="800" y="430" width="260" height="76" rx="8" class="e" stroke-width="1.5"/>
+<text x="814" y="464.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">MCP server</text>
+<text x="814" y="483.5" font-size="13" class="m">a process, or a localhost URL</text>
+<path d="M170 270 L170 166" class="l" marker-end="url(#h)"/>
+<text x="182" y="214" font-size="13" font-weight="500">adds or removes</text>
+<text x="182" y="231" font-size="13" font-weight="500">the connector</text>
+<path d="M300 310 L420 310" class="l" marker-end="url(#h)"/>
+<text x="360" y="301" font-size="13" font-weight="500" text-anchor="middle">saves</text>
+<path d="M800 310 L680 310" class="l" marker-end="url(#h)"/>
+<text x="740" y="301" font-size="13" font-weight="500" text-anchor="middle">watches</text>
+<path d="M930 270 L930 166" class="l" marker-end="url(#h)"/>
+<text x="918" y="214" font-size="13" font-weight="500" text-anchor="end">fetches tool calls,</text>
+<text x="918" y="231" font-size="13" font-weight="500" text-anchor="end">returns answers</text>
+<path d="M930 350 L930 430" class="l" marker-end="url(#h)"/>
+<text x="918" y="388" font-size="13" font-weight="500" text-anchor="end">starts or connects,</text>
+<text x="918" y="405" font-size="13" font-weight="500" text-anchor="end">calls tools</text>
+</svg>

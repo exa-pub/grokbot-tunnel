@@ -16,35 +16,37 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/instancelock"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/channel"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/install"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/permission"
 )
 
-// Validate checks the options without touching the system.
-func validateConnect(o cli.ConnectOptions) error {
+// validateConnect checks the options and fills in the default root, without
+// touching the system.
+func validateConnect(o *cli.ConnectOptions) error {
 	if _, err := entity.ParseMode(o.Permission); err != nil {
 		return fmt.Errorf("invalid permission %q", o.Permission)
 	}
-	return nil
+	if o.Root != "" {
+		return nil
+	}
+	home, err := os.UserHomeDir()
+	o.Root = home
+	return err
 }
 
 // Connect registers this computer and executes the agent's requests until ctx
 // is canceled. Only one Connect runs per store, since they would share the
 // computer's identity.
 func Connect(ctx context.Context, opts cli.ConnectOptions) error {
-	if err := validateConnect(opts); err != nil {
+	if err := validateConnect(&opts); err != nil {
 		return err
 	}
 	notifier := systemd.NewNotifier()
-	if opts.Root == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return err
-		}
-		opts.Root = home
-	}
 	e, identity, release, err := openConnect(opts)
 	if err != nil {
 		return err
@@ -61,7 +63,7 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	// On every way out, e.g. Register timing out while its refresh is still
 	// waiting for the server's answer, or a stop in the middle of a refresh.
 	defer awaitRefresh(ctx, u.tokens)
-	registered, err := computer.Register(ctx, u.dashboard, e.machine.Label, entity.Mode(opts.Permission), identity.TeamID)
+	registered, err := register(ctx, u, e.machine.Label, entity.Mode(opts.Permission), identity.TeamID)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil // stopped while starting, e.g. by systemctl stop
@@ -71,17 +73,24 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	if !registered {
 		log.Print("the account's privacy mode does not allow storage: this computer is not registered with Grok Bot, which may refuse it")
 	}
-	var serverPermission entity.Mode
-	if opts.PermissionSet {
-		serverPermission = setServerPermission(ctx, u, e.machine.MachineID, entity.Mode(opts.Permission))
-	}
+	chosen, serverPermission := startPermission(ctx, e, u, policy, opts.PermissionSet)
+	opts.Permission = string(policy.Standing())
 	log.Printf("root=%s permission=%s", ex.Root, opts.Permission)
+	servers, stopServers := startMcp(ctx, e, u, ex, opts)
+	defer stopServers()
+	onWatch := servers.watch
+	if !opts.PermissionSet {
+		defer chosen.follow(ctx, servers)()
+		onWatch = chosen.watch
+	}
 	stopNotify := context.AfterFunc(ctx, func() { notify(notifier, "STOPPING=1") })
 	defer stopNotify()
-	pv := computer.Provider{
-		User:             u.grokbot,
+	pv := channel.Provider{
+		Credentials: &issuer.Issuer{
+			User: u.grokbot, Store: e.store, MachineID: e.machine.MachineID,
+			Backend: e.base, AccountScope: u.tokens.Snapshot().AccountScope(),
+		},
 		Channel:          e.computerChannel(),
-		Store:            e.store,
 		Machine:          e.machine,
 		Handler:          ex,
 		LocalRoot:        ex.Root,
@@ -89,11 +98,11 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 		TerminalsFolder:  ex.TerminalsFolder(),
 		Standing:         policy.Standing,
 		Debug:            opts.Debug,
-		Backend:          e.base,
-		AccountScope:     u.tokens.Snapshot().AccountScope(),
 		// The service is up once the server accepts the computer, so that
 		// install does not report a connection that fails afterwards.
 		OnConnected: func() { notify(notifier, "READY=1") },
+		OnWatch:     onWatch,
+		DesktopMcp:  true,
 		CloseIdle:   closeIdle(e.computer),
 	}
 	return pv.Run(ctx)
@@ -198,12 +207,39 @@ func notify(n *systemd.Notifier, state string) {
 	}
 }
 
+// register registers this computer with Grok Bot and reports whether it did:
+// like the desktop ("Machine privacy check"), only if the privacy mode of the
+// selected team, team, lets Grok Bot keep data. A computer that is not
+// registered is left to the server to accept or refuse.
+func register(ctx context.Context, u *user, label string, mode entity.Mode, team string) (bool, error) {
+	allowed, err := privacy.StorageAllowed(ctx, u.dashboard, team)
+	if err != nil || !allowed {
+		return false, err
+	}
+	err = registration.Register(ctx, u.dashboard, label, mode)
+	return err == nil, err
+}
+
+// startPermission makes policy and Grok Bot agree: Grok Bot gets the mode of
+// policy if it was given with --permission, else policy gets the one chosen
+// there. serverPermission is as in channel.Provider.
+func startPermission(
+	ctx context.Context, e *env, u *user, policy *permission.Policy, given bool,
+) (chosen *choice, serverPermission entity.Mode) {
+	chosen = newChoice(e, u, policy)
+	if given {
+		return chosen, setServerPermission(ctx, u, e.machine.MachineID, policy.Mode)
+	}
+	chosen.start(ctx)
+	return chosen, ""
+}
+
 // setServerPermission sets mode, given with --permission, as the permission
 // of this computer in Grok Bot, which decides by it where it manages
 // permissions itself, and returns the mode Grok Bot keeps; "" if that failed,
 // which does not stop the tunnel: the mode then stays what Grok Bot had.
 func setServerPermission(ctx context.Context, u *user, machineID string, mode entity.Mode) entity.Mode {
-	kept, err := computer.SetPermission(ctx, u.dashboard, machineID, mode)
+	kept, err := registration.SetPermission(ctx, u.dashboard, machineID, mode)
 	switch {
 	case err != nil:
 		if ctx.Err() == nil {

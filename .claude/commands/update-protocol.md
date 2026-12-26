@@ -12,23 +12,23 @@ Update grokbot-tunnel to the latest Grok Bot Linux client release, or to `$ARGUM
 
    | Desktop component (stable anchor) | Module |
    |---|---|
-   | user-computer provider `[user-computer-provider]`: watch, poll, submit, keep-alive, Hello | `internal/service/computer` (`session`, `hello.go`) and its `credential`, `watch`, `admission`, `replies` |
-   | credential issue and retry | `internal/service/computer/credential` |
+   | user-computer provider `[user-computer-provider]`: watch, poll, submit, keep-alive, Hello | `internal/service/channel` (`session`, `hello.go`) and its `credential`, `watch`, `admission`, `replies` |
+   | credential issue and retry | `internal/service/channel/credential` |
    | frame codec, closing frames, unrecognized frames | `internal/pkg/frames` |
-   | local-exec dispatcher, "No handler found for server message of type" | `internal/service/localexec` (`dispatch.go`, `describe.go`) |
-   | exec manager: exec IDs, heartbeats, throw/streamClose | `internal/service/localexec/execstream` |
-   | local-exec root check, "Path is outside the allowed local-exec root" | `internal/service/localexec/pathroot` |
-   | ShellCoreExecutor, BashState/ZshState, `__CURSOR_BASH_STATE_START__` | `internal/service/localexec/shellsession` |
-   | terminal files `<root>/terminals/<n>.txt` | `internal/service/localexec/terminalfile`, `tool/background` |
-   | LocalShellStreamExecutor, timeouts, backgrounding | `internal/service/localexec/tool/shell` |
-   | LocalBackgroundShellExecutor, BackgroundShellManager | `internal/service/localexec/tool/background` |
-   | LocalReadExecutor, streaming reader, ranges, `max_chars` | `internal/service/localexec/tool/read`, `internal/pkg/textcodec` |
-   | ls executor, ripgrep | `internal/service/localexec/tool/ls` |
-   | upload, download | `internal/service/localexec/tool/transfer` |
-   | AI tool discovery | `internal/service/localexec/tool/discovery` |
-   | local-use permission check, describes | `internal/service/permission`, `localexec/describe.go` |
+   | local-exec dispatcher, "No handler found for server message of type" | `internal/service/execution/localexec` (`dispatch.go`, `describe.go`) |
+   | exec manager: exec IDs, heartbeats, throw/streamClose | `internal/service/execution/localexec/execstream` |
+   | local-exec root check, "Path is outside the allowed local-exec root" | `internal/service/execution/localexec/pathroot` |
+   | ShellCoreExecutor, BashState/ZshState, `__CURSOR_BASH_STATE_START__` | `internal/service/execution/localexec/shellsession` |
+   | terminal files `<root>/terminals/<n>.txt` | `internal/service/execution/localexec/terminalfile`, `tool/background` |
+   | LocalShellStreamExecutor, timeouts, backgrounding | `internal/service/execution/localexec/tool/shell` |
+   | LocalBackgroundShellExecutor, BackgroundShellManager | `internal/service/execution/localexec/tool/background` |
+   | LocalReadExecutor, streaming reader, ranges, `max_chars` | `internal/service/execution/localexec/tool/read`, `internal/pkg/textcodec` |
+   | ls executor, ripgrep | `internal/service/execution/localexec/tool/ls` |
+   | upload, download | `internal/service/execution/localexec/tool/transfer` |
+   | AI tool discovery | `internal/service/execution/localexec/tool/discovery` |
+   | local-use permission check, describes | `internal/service/execution/permission`, `localexec/describe.go` |
    | transport profiles, headers, checksum, compression, privacy | `internal/adapter/sandapi` |
-   | PKCE login, token refresh | `internal/adapter/oauth`, `internal/service/tokens`, `internal/service/login` |
+   | PKCE login, token refresh | `internal/adapter/oauth`, `internal/service/account/tokens`, `internal/service/account/login` |
 4. **Plan.** Write `ai.tmp/update-protocol/<version>/PLAN.md`: which changes affect our CLI (protocol, auth, exec/read/ls/upload/download, headers, version), what to do about each and how to verify it. List UI and desktop-only changes separately as not applicable.
 5. **Implement.** Carry out the plan: bump `Version` (and `Version` in `internal/pkg/compattest`), update `api/proto` and run `make proto`, refresh `testdata/compat/<version>/` (fix the anchors in `tests/compare/js/pure/desktop.mjs` that no longer match, carry `known-diffs.json` over, then `make compare-record DESKTOP_VERSION=<version> DESKTOP_DIR=ai.tmp/grok-bot/<version>`), tests and code. `make lint test compare-golden` and `make proto-check` must pass.
 6. **Review.** Re-check the implementation against the canon in the new binary: read the bundle code, not the plan, and go through the report of `make compare`: every known difference still needs its reason. Write `ai.tmp/update-protocol/<version>/REVIEW.md` with every discrepancy: its location in the bundle, its location in our code, severity (high/medium/low) and resolution.

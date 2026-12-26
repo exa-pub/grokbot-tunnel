@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -45,6 +46,7 @@ const Credential = "fixture-credential"
 type Server struct {
 	rpc.UnimplementedDashboardServiceHandler
 	rpc.UnimplementedGrokBotServiceHandler
+	rpc.UnimplementedMcpToolServiceHandler
 
 	// URL is the base URL for SAND_BACKEND_URL.
 	URL string
@@ -54,6 +56,9 @@ type Server struct {
 	// ServerAuthoritative, if set before the CLI starts, is what issued
 	// credentials say about who decides on permissions.
 	ServerAuthoritative bool
+	// NoStorage, if set before the CLI starts, is a privacy mode that keeps
+	// Grok Bot from storing anything, such as a registered computer.
+	NoStorage bool
 
 	t       testing.TB
 	mu      sync.Mutex
@@ -64,6 +69,8 @@ type Server struct {
 	hello   *aiserverv1.GrokBotUserComputerHello
 	// permissions are the modes set with UpdateSandMachineLocalToolPermission.
 	permissions []string
+	// chosen is the permission Grok Bot keeps for the computer.
+	chosen string
 	// unknown are the paths of requests no handler serves.
 	unknown []string
 	// intents are the DPoP key thumbprints of login intents, by login.
@@ -75,21 +82,46 @@ type Server struct {
 	drop     chan struct{} // closed and replaced to end the watch streams
 	watches  int
 	notify   []chan struct{} // one per open watch stream
+	// connectors are the account's MCP servers by name, lastID the last
+	// server ID given.
+	connectors map[string]connector
+	lastID     int64
+	// revoked is set while the login is not valid, ended are the access
+	// tokens whose sessions were ended by a logout.
+	revoked bool
+	ended   []string
 }
 
 // New starts a fake backend that stops when the test ends.
 func New(t testing.TB) *Server {
 	t.Helper()
+	return Listen(t, "127.0.0.1:0")
+}
+
+// Listen is New at addr, for a CLI that already knows its backend.
+func Listen(t testing.TB, addr string) *Server {
+	t.Helper()
+	l, err := new(net.ListenConfig).Listen(context.Background(), "tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
 	s := &Server{t: t, changed: make(chan struct{}), drop: make(chan struct{})}
 	mux := http.NewServeMux()
 	path, handler := rpc.NewDashboardServiceHandler(s)
 	mux.Handle(path, handler)
 	path, handler = rpc.NewGrokBotServiceHandler(s)
 	mux.Handle(path, handler)
+	path, handler = rpc.NewMcpToolServiceHandler(s)
+	mux.Handle(path, handler)
 	mux.HandleFunc("/auth/login_intent", s.loginIntent)
 	mux.HandleFunc("/auth/poll", s.authPoll)
+	mux.HandleFunc("/auth/logout", s.logout)
+	mux.HandleFunc("/oauth/token", s.refresh)
 	mux.HandleFunc("/", s.notFound)
-	srv := httptest.NewServer(mux)
+	srv := httptest.NewUnstartedServer(mux)
+	srv.Listener.Close()
+	srv.Listener = l
+	srv.Start()
 	t.Cleanup(srv.Close)
 	s.URL = srv.URL
 	return s
@@ -253,6 +285,9 @@ func (s *Server) GetMe(
 	if !strings.HasPrefix(r.Header().Get("Authorization"), "Bearer ") {
 		s.t.Error("fakesand: profile bearer missing")
 	}
+	if err := s.userFailure(Profile); err != nil {
+		return nil, err
+	}
 	email := Email
 	return connect.NewResponse(&aiserverv1.GetMeResponse{AuthId: AccountID, Email: &email}), nil
 }
@@ -260,7 +295,14 @@ func (s *Server) GetMe(
 func (s *Server) GetUserPrivacyMode(
 	context.Context, *connect.Request[aiserverv1.GetUserPrivacyModeRequest],
 ) (*connect.Response[aiserverv1.GetUserPrivacyModeResponse], error) {
-	return connect.NewResponse(&aiserverv1.GetUserPrivacyModeResponse{PrivacyMode: aiserverv1.PrivacyMode_PRIVACY_MODE_NO_TRAINING}), nil
+	if err := s.userFailure(Privacy); err != nil {
+		return nil, err
+	}
+	mode := aiserverv1.PrivacyMode_PRIVACY_MODE_NO_TRAINING
+	if s.NoStorage {
+		mode = aiserverv1.PrivacyMode_PRIVACY_MODE_NO_STORAGE
+	}
+	return connect.NewResponse(&aiserverv1.GetUserPrivacyModeResponse{PrivacyMode: mode}), nil
 }
 
 func (s *Server) RegisterSandMachine(
@@ -269,7 +311,45 @@ func (s *Server) RegisterSandMachine(
 	if r.Header().Get("X-Cursor-Checksum") == "" {
 		s.t.Error("fakesand: registration checksum missing")
 	}
+	if s.NoStorage {
+		s.t.Error("fakesand: computer registered against the privacy mode")
+	}
+	s.mu.Lock()
+	if s.chosen == "" { // later registrations do not change it
+		s.chosen = r.Msg.GetLocalToolPermission()
+	}
+	s.mu.Unlock()
 	return connect.NewResponse(&aiserverv1.RegisterSandMachineResponse{}), nil
+}
+
+// ChoosePermission sets the computer's permission as the user does in Grok
+// Bot's settings.
+func (s *Server) ChoosePermission(mode string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.chosen = mode
+}
+
+// ListSandMachines lists the calling computer, by the ID in its checksum,
+// and another one.
+func (s *Server) ListSandMachines(
+	_ context.Context, r *connect.Request[aiserverv1.ListSandMachinesRequest],
+) (*connect.Response[aiserverv1.ListSandMachinesResponse], error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.failure(ListMachines); err != nil {
+		return nil, err
+	}
+	const stamp = 8 // characters of the time before the ID
+	checksum := r.Header().Get("X-Cursor-Checksum")
+	if len(checksum) <= stamp {
+		return nil, connect.NewError(connect.CodeInvalidArgument, nil)
+	}
+	other, chosen := "always", s.chosen
+	return connect.NewResponse(&aiserverv1.ListSandMachinesResponse{Machines: []*aiserverv1.SandMachine{
+		{MachineId: "another-computer", LocalToolPermission: &other},
+		{MachineId: checksum[stamp:], LocalToolPermission: &chosen},
+	}}), nil
 }
 
 func (s *Server) UpdateSandMachineLocalToolPermission(
@@ -280,6 +360,7 @@ func (s *Server) UpdateSandMachineLocalToolPermission(
 	}
 	s.mu.Lock()
 	s.permissions = append(s.permissions, r.Msg.GetLocalToolPermission())
+	s.chosen = r.Msg.GetLocalToolPermission()
 	s.mu.Unlock()
 	mode := r.Msg.GetLocalToolPermission()
 	return connect.NewResponse(&aiserverv1.UpdateSandMachineLocalToolPermissionResponse{
@@ -297,6 +378,9 @@ func (s *Server) Permissions() []string {
 func (s *Server) IssueGrokBotUserComputerCredential(
 	context.Context, *connect.Request[aiserverv1.IssueGrokBotUserComputerCredentialRequest],
 ) (*connect.Response[aiserverv1.IssueGrokBotUserComputerCredentialResponse], error) {
+	if err := s.userFailure(Issue); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(&aiserverv1.IssueGrokBotUserComputerCredentialResponse{
 		Credential: Credential, ExpiresAtMs: time.Now().Add(time.Hour).UnixMilli(),
 		ServerAuthoritative: s.ServerAuthoritative,
@@ -474,6 +558,9 @@ func (s *Server) authPoll(w http.ResponseWriter, r *http.Request) {
 		}
 		refresh = "session_rt_fixture"
 	}
+	s.mu.Lock()
+	s.revoked = false
+	s.mu.Unlock()
 	claims := fmt.Sprintf(`{"exp":%d,"sub":%q}`, time.Now().Add(time.Hour).Unix(), AccountID)
 	token := "fixture." + base64.RawURLEncoding.EncodeToString([]byte(claims)) + ".signature"
 	if err := json.NewEncoder(w).Encode(map[string]string{

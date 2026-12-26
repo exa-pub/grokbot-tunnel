@@ -12,7 +12,7 @@ import (
 
 	"github.com/exa-pub/grokbot-tunnel/internal/api/cli"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/login"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
 	"github.com/exa-pub/grokbot-tunnel/tests/e2e/fakesand"
 )
 

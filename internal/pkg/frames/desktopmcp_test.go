@@ -46,3 +46,29 @@ func TestRejectDesktopMcpOp(t *testing.T) {
 	assert.True(t, frames.Final(got[0]))
 	assert.True(t, frames.Closes(got[0]))
 }
+
+// ParseDesktopMcpOp accepts what the desktop parses and keeps the names and
+// arguments, but not the configuration Grok Bot sent along.
+func TestParseDesktopMcpOp(t *testing.T) {
+	for _, op := range scenarios.McpOpsUnparsed {
+		_, ok := frames.ParseDesktopMcpOp(op)
+		assert.False(t, ok, "%.200s", op)
+	}
+	op, ok := frames.ParseDesktopMcpOp(`{"kind":"load_and_list","servers":{"user-a":{"command":"x"}},"serverIdentifiers":["user-a"],"cachedOnly":true}`)
+	require.True(t, ok)
+	assert.Equal(t, frames.DesktopMcpOp{Kind: frames.McpLoadAndList, Servers: []string{"user-a"}, CachedOnly: true}, op)
+	op, ok = frames.ParseDesktopMcpOp(
+		`{"kind":"call_tool","serverIdentifier":"user-a","server":{"command":"x"},"toolName":"t","args":{"n":12345678901234567890}}`)
+	require.True(t, ok)
+	assert.Equal(t, "user-a", op.Server)
+	assert.Equal(t, "t", op.Tool)
+	assert.Equal(t, `{"n":12345678901234567890}`, string(op.Args), "a large number must not lose digits") //nolint:testifylint // exact text
+}
+
+// A result is encoded like JSON.stringify does.
+func TestDesktopMcpResult(t *testing.T) {
+	f := frames.DesktopMcpResult("d", map[string]string{"text": "<a&b>\u2028"})
+	assert.Equal(t, "d", f.GetRequestId())
+	assert.Equal(t, "{\"text\":\"<a&b>\u2028\"}", f.GetDesktopMcpResult().GetResultJson()) //nolint:testifylint // exact text
+	assert.True(t, frames.Final(f))
+}

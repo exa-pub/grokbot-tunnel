@@ -430,3 +430,21 @@ func refreshRequest(ctx context.Context, h *http.Client, base string, body []byt
 	}
 	return send(h, req)
 }
+
+// Logout ends the session of accessToken on the backend, as the desktop does
+// after it removed its credentials (Got): any 2xx confirms it.
+func Logout(ctx context.Context, h *http.Client, base, accessToken string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/auth/logout", http.NoBody)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	r, err := send(h, req)
+	if err != nil {
+		return err
+	}
+	if r.status < 200 || r.status > 299 {
+		return errHTTP(r.status)
+	}
+	return nil
+}

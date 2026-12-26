@@ -93,13 +93,22 @@ func Checksum(machine string, now time.Time) string {
 	return base64.RawURLEncoding.EncodeToString(b) + machine
 }
 
+// GhostOn is the X-Ghost-Mode header value of a private call.
+const GhostOn = "true"
+
+// Privacy returns the X-Ghost-Mode header value of the user's calls;
+// account/privacy implements it.
+type Privacy interface {
+	Ghost(ctx context.Context) string
+}
+
 // Transport adds the desktop client headers for its Profile to every request.
 type Transport struct {
 	Base    http.RoundTripper
 	Machine string
 	Version string
 	Profile Profile
-	Privacy *Privacy // sets X-Ghost-Mode for UserRPC; nil means always private
+	Privacy Privacy // sets X-Ghost-Mode for UserRPC; nil means always private
 }
 
 // computerStripped are user-scoped headers that must never reach the
@@ -134,9 +143,9 @@ func (t Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func (t Transport) ghostMode(r *http.Request) string {
-	// The privacy lookup itself goes through PrivacyHTTP, which has no Privacy.
+	// The privacy lookup itself goes through a Transport without one.
 	if t.Privacy == nil {
-		return ghostOn
+		return GhostOn
 	}
 	return t.Privacy.Ghost(r.Context())
 }
