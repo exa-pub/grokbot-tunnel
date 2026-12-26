@@ -1,23 +1,23 @@
-# grokbot-tunnel
+# grokbot-tunnel: Grok Bot on a headless Linux server
 
 [![CI](https://github.com/exa-pub/grokbot-tunnel/actions/workflows/ci.yml/badge.svg)](https://github.com/exa-pub/grokbot-tunnel/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/exa-pub/grokbot-tunnel)](https://github.com/exa-pub/grokbot-tunnel/releases/latest)
 
-Lets the Grok Bot agent work on your Linux server: run commands, read and write
-files, and use MCP servers that run there.
+Connects a Linux server to Grok Bot as a local computer, without the desktop app.
+The agent can then run commands, read and write files, and use MCP servers there.
 
-![You ask in Grok Bot, grokbot-tunnel runs the command on your server and returns its output](docs/images/overview.svg)
+![You ask in Grok Bot, grokbot-tunnel runs the command on your headless server and returns its output](docs/images/overview.svg)
 
 Grok Bot normally reaches a computer through its desktop app. A VPS, home server
 or Raspberry Pi often has no desktop, so grokbot-tunnel takes the app's place: a
-single program that runs in the background and makes the machine appear in
-Grok Bot as a computer.
+single program that you set up over SSH and that runs in the background. The bot
+itself stays in the cloud; the server only does what it asks for.
 
-## Quick start
+## Connect your server
 
-You need Linux on x86_64 or arm64 with bash and systemd
-([no systemd?](docs/commands.md#install-or-connect)). Run this on the server, as
-the user the agent should work as:
+You need Linux on x86_64 or arm64 with bash and systemd. Without systemd, for
+example in Docker, use [`connect`](docs/commands.md#install-or-connect) in step 3.
+Run this on the server, as the user the agent should work as:
 
 ```sh
 # 1. Install to ~/.local/bin; if that is not in your PATH, the installer says so
@@ -35,8 +35,8 @@ Check that it is connected:
 ![Output of grokbot-tunnel status: service active, tunnel connected, permission ask](docs/images/status.svg)
 
 The server is now one of your computers in Grok Bot. Ask the agent to do
-something on it. At first you approve each action in Grok Bot; to change that,
-use the settings of this computer there.
+something on it. At first you approve each action in Grok Bot; to change that, go
+to Settings → Bot → Execution on Local Computer there.
 
 ## What the agent can reach
 
