@@ -1,8 +1,9 @@
 //go:build systemd
 
-// Package systemd runs install, update and uninstall of the service against a
-// real systemd, as root in the system scope and as an unprivileged user in the
-// user scope. It runs inside the container of run.sh; elsewhere it skips.
+// Package systemd runs the service against a real systemd, as root in the
+// system scope and as an unprivileged user in the user scope: install, update
+// and uninstall, a crash, a revoked login, a logout and a boot. It runs inside
+// the container of run.sh, which restarts it for the boot; elsewhere it skips.
 package systemd
 
 import (
@@ -171,7 +172,11 @@ func TestMain(m *testing.M) {
 
 func TestSystemScope(t *testing.T) { testLifecycle(t, newScope(t, ""), "always") }
 
-func TestUserScope(t *testing.T) {
+func TestUserScope(t *testing.T) { testLifecycle(t, userScope(t), "") }
+
+// userScope returns the scope of testUser with its user manager running.
+func userScope(t *testing.T) *scope {
+	t.Helper()
 	// The user manager runs without a session only with lingering, which
 	// install would enable through polkit; enable it as root instead.
 	out, err := exec.CommandContext(context.Background(), "loginctl", "enable-linger", testUser).CombinedOutput()
@@ -181,7 +186,7 @@ func TestUserScope(t *testing.T) {
 		_, err := os.Stat("/run/user/" + s.user.Uid + "/systemd/private")
 		return err == nil
 	}, 30*time.Second, 100*time.Millisecond, "user manager did not start")
-	testLifecycle(t, s, "")
+	return s
 }
 
 // testLifecycle logs in, installs the service, checks that it serves,
