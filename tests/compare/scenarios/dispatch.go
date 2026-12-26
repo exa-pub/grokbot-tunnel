@@ -109,7 +109,7 @@ var dispatch = []Scenario{
 	},
 	{
 		// Operations the desktop parses and runs on its desktop MCP host;
-		// grokbot-tunnel has none (known-diffs.json). The servers cannot start.
+		// grokbot-tunnel ignores the servers sent along (known-diffs.json). The servers cannot start.
 		ID: "dispatch/desktop-mcp-parsed", About: "desktop MCP operations that parse",
 		Steps: desktopMcpOps("p", McpOpsParsed),
 	},

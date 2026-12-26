@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/execstream"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/pathroot"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/shellsession"
@@ -32,9 +33,18 @@ import (
 // error the agent sees.
 type Gate func(ctx context.Context, action string, server, approved bool) error
 
+// McpHost runs the user's local MCP servers and answers the operations on
+// them with a value that is encoded as the result's JSON; mcphost.Host
+// implements it.
+type McpHost interface {
+	Do(ctx context.Context, op frames.DesktopMcpOp) any
+}
+
 // Executor runs user-computer requests below Root.
 type Executor struct {
 	Root string
+	// Mcp, if set before the first request, runs desktop MCP operations.
+	Mcp  McpHost
 	root *pathroot.Root
 	gate Gate
 

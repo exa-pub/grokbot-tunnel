@@ -24,29 +24,28 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/service/install"
 )
 
-// Validate checks the options without touching the system.
-func validateConnect(o cli.ConnectOptions) error {
+// validateConnect checks the options and fills in the default root, without
+// touching the system.
+func validateConnect(o *cli.ConnectOptions) error {
 	if _, err := entity.ParseMode(o.Permission); err != nil {
 		return fmt.Errorf("invalid permission %q", o.Permission)
 	}
-	return nil
+	if o.Root != "" {
+		return nil
+	}
+	home, err := os.UserHomeDir()
+	o.Root = home
+	return err
 }
 
 // Connect registers this computer and executes the agent's requests until ctx
 // is canceled. Only one Connect runs per store, since they would share the
 // computer's identity.
 func Connect(ctx context.Context, opts cli.ConnectOptions) error {
-	if err := validateConnect(opts); err != nil {
+	if err := validateConnect(&opts); err != nil {
 		return err
 	}
 	notifier := systemd.NewNotifier()
-	if opts.Root == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return err
-		}
-		opts.Root = home
-	}
 	e, identity, release, err := openConnect(opts)
 	if err != nil {
 		return err
@@ -78,6 +77,8 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 		serverPermission = setServerPermission(ctx, u, e.machine.MachineID, entity.Mode(opts.Permission))
 	}
 	log.Printf("root=%s permission=%s", ex.Root, opts.Permission)
+	servers, stopServers := startMcp(ctx, e, u, ex, opts)
+	defer stopServers()
 	stopNotify := context.AfterFunc(ctx, func() { notify(notifier, "STOPPING=1") })
 	defer stopNotify()
 	pv := channel.Provider{
@@ -96,6 +97,8 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 		// The service is up once the server accepts the computer, so that
 		// install does not report a connection that fails afterwards.
 		OnConnected: func() { notify(notifier, "READY=1") },
+		OnWatch:     servers.watch,
+		DesktopMcp:  true,
 		CloseIdle:   closeIdle(e.computer),
 	}
 	return pv.Run(ctx)

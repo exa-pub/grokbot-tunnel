@@ -24,12 +24,14 @@ import (
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/install"
 	"github.com/exa-pub/grokbot-tunnel/tests/e2e/fakesand"
+	"github.com/exa-pub/grokbot-tunnel/tests/e2e/mcpfixture"
 )
 
 // binary is the grokbot-tunnel built once for all tests.
 var binary string
 
 func TestMain(m *testing.M) {
+	mcpfixture.Main() // the MCP server of TestMcp
 	dir, err := os.MkdirTemp("", "grokbot-e2e-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

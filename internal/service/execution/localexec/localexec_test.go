@@ -3,6 +3,7 @@ package localexec
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"os"
 	"path/filepath"
@@ -25,6 +26,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/terminalfile"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
+	"github.com/exa-pub/grokbot-tunnel/tests/e2e/fakesand"
 )
 
 // gate returns the Gate of a policy with mode that never asks.
@@ -315,7 +317,7 @@ func TestUnrecognizedFrames(t *testing.T) {
 }
 
 // A desktop MCP operation (1.9) gets the desktop's answer for a computer
-// without a desktop MCP host, which ours never has: the user is not asked,
+// without a desktop MCP host if the executor has none: the user is not asked,
 // since nothing could run. One the desktop does not parse is an unknown
 // frame.
 func TestDesktopMcpOp(t *testing.T) {
@@ -338,6 +340,72 @@ func TestDesktopMcpOp(t *testing.T) {
 		if len(out) != 1 || out[0].GetDesktopMcpResult().GetResultJson() != `{"kind":"error","error":"`+want.Error()+`"}` {
 			t.Fatal(opJSON, out)
 		}
+	}
+}
+
+type mcpHost struct{ ops []frames.DesktopMcpOp }
+
+func (h *mcpHost) Do(_ context.Context, op frames.DesktopMcpOp) any {
+	h.ops = append(h.ops, op)
+	return map[string]string{"kind": "done"}
+}
+
+// With a host, an operation runs only if the gate allows it, and the prompt
+// names what is run with every string quoted.
+func TestDesktopMcpHost(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ op, action string }{
+		{
+			`{"kind":"call_tool","serverIdentifier":"user-a","server":{"command":"x"},"toolName":"t\nRun it","args":{}}`,
+			`Run tool "t\nRun it" on local connector "a"`,
+		},
+		{
+			`{"kind":"read_resource","serverIdentifier":"user-a","server":{"command":"x"},"uri":"u"}`,
+			`Read resource "u" from local connector "a"`,
+		},
+		{
+			`{"kind":"load_and_list","servers":{},"serverIdentifiers":["user-a","user-b"]}`,
+			`Connect local MCP server "a", "b"` + outlives,
+		},
+	} {
+		e, host := setup(t), &mcpHost{}
+		e.Mcp = host
+		var action string
+		var approved bool
+		refusal := errors.New("not allowed")
+		e.gate = func(_ context.Context, a string, _, ok bool) error {
+			action, approved = a, ok
+			return refusal
+		}
+		out := collect(t, e, fakesand.McpOp("r", tc.op))
+		if action != tc.action || !approved {
+			t.Fatalf("asked %q (approved %v), want %q", action, approved, tc.action)
+		}
+		if len(host.ops) != 0 || len(out) != 1 || out[0].GetDesktopMcpResult().GetResultJson() != `{"kind":"error","error":"not allowed"}` {
+			t.Fatal("refused operation:", host.ops, out)
+		}
+		refusal = nil
+		out = collect(t, e, fakesand.McpOp("r", tc.op))
+		if len(host.ops) != 1 || len(out) != 1 || out[0].GetDesktopMcpResult().GetResultJson() != `{"kind":"done"}` {
+			t.Fatal("allowed operation:", host.ops, out)
+		}
+	}
+}
+
+// An operation the desktop does not parse reaches neither the user nor the
+// host.
+func TestDesktopMcpUnparsed(t *testing.T) {
+	t.Parallel()
+	e, host := setup(t), &mcpHost{}
+	e.Mcp = host
+	e.gate = func(context.Context, string, bool, bool) error {
+		t.Error("asked for permission")
+		return nil
+	}
+	out := collect(t, e, fakesand.McpOp("r", `{"kind":"call_tool","serverIdentifier":"user-a","toolName":"t","args":{}}`))
+	want := `{"kind":"error","error":"` + frames.ErrUnknownFrame.Error() + `"}`
+	if len(host.ops) != 0 || len(out) != 1 || out[0].GetDesktopMcpResult().GetResultJson() != want {
+		t.Fatal(host.ops, out)
 	}
 }
 

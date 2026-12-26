@@ -129,6 +129,8 @@ linters:
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/mcpsync"
+              desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
               desc: a service does not import another service; declare an interface at the consumer
         service-channel:
@@ -141,6 +143,8 @@ linters:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/mcpsync"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
               desc: a service does not import another service; declare an interface at the consumer
@@ -155,6 +159,8 @@ linters:
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/mcpsync"
+              desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
               desc: a service does not import another service; declare an interface at the consumer
         service-install:
@@ -167,6 +173,23 @@ linters:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/mcpsync"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
+              desc: a service does not import another service; declare an interface at the consumer
+        service-mcpsync:
+          files:
+            - "**/internal/service/mcpsync/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
               desc: a service does not import another service; declare an interface at the consumer
@@ -182,6 +205,8 @@ linters:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
+              desc: a service does not import another service; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/mcpsync"
               desc: a service does not import another service; declare an interface at the consumer
         account-connectors:
           files:

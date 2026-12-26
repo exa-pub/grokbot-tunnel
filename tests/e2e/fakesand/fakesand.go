@@ -45,6 +45,7 @@ const Credential = "fixture-credential"
 type Server struct {
 	rpc.UnimplementedDashboardServiceHandler
 	rpc.UnimplementedGrokBotServiceHandler
+	rpc.UnimplementedMcpToolServiceHandler
 
 	// URL is the base URL for SAND_BACKEND_URL.
 	URL string
@@ -75,6 +76,10 @@ type Server struct {
 	drop     chan struct{} // closed and replaced to end the watch streams
 	watches  int
 	notify   []chan struct{} // one per open watch stream
+	// connectors are the account's MCP servers by name, lastID the last
+	// server ID given.
+	connectors map[string]connector
+	lastID     int64
 }
 
 // New starts a fake backend that stops when the test ends.
@@ -85,6 +90,8 @@ func New(t testing.TB) *Server {
 	path, handler := rpc.NewDashboardServiceHandler(s)
 	mux.Handle(path, handler)
 	path, handler = rpc.NewGrokBotServiceHandler(s)
+	mux.Handle(path, handler)
+	path, handler = rpc.NewMcpToolServiceHandler(s)
 	mux.Handle(path, handler)
 	mux.HandleFunc("/auth/login_intent", s.loginIntent)
 	mux.HandleFunc("/auth/poll", s.authPoll)

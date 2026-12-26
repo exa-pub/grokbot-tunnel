@@ -128,6 +128,113 @@ func (PrivacyMode) EnumDescriptor() ([]byte, []int) {
 	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{1}
 }
 
+type McpServerSurface int32
+
+const (
+	McpServerSurface_MCP_SERVER_SURFACE_UNSPECIFIED McpServerSurface = 0
+	McpServerSurface_MCP_SERVER_SURFACE_GROK_BOT    McpServerSurface = 5
+)
+
+// Enum value maps for McpServerSurface.
+var (
+	McpServerSurface_name = map[int32]string{
+		0: "MCP_SERVER_SURFACE_UNSPECIFIED",
+		5: "MCP_SERVER_SURFACE_GROK_BOT",
+	}
+	McpServerSurface_value = map[string]int32{
+		"MCP_SERVER_SURFACE_UNSPECIFIED": 0,
+		"MCP_SERVER_SURFACE_GROK_BOT":    5,
+	}
+)
+
+func (x McpServerSurface) Enum() *McpServerSurface {
+	p := new(McpServerSurface)
+	*p = x
+	return p
+}
+
+func (x McpServerSurface) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (McpServerSurface) Descriptor() protoreflect.EnumDescriptor {
+	return file_aiserver_v1_grokbot_proto_enumTypes[2].Descriptor()
+}
+
+func (McpServerSurface) Type() protoreflect.EnumType {
+	return &file_aiserver_v1_grokbot_proto_enumTypes[2]
+}
+
+func (x McpServerSurface) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use McpServerSurface.Descriptor instead.
+func (McpServerSurface) EnumDescriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{2}
+}
+
+type AddMcpServerRefusalReason int32
+
+const (
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_UNSPECIFIED           AddMcpServerRefusalReason = 0
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_NAME_TAKEN            AddMcpServerRefusalReason = 1
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_URL_TAKEN             AddMcpServerRefusalReason = 2
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_URL_PROVIDED          AddMcpServerRefusalReason = 3
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_TEAM_POLICY           AddMcpServerRefusalReason = 4
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_TEAM_CLIENT_PLACEMENT AddMcpServerRefusalReason = 5
+	AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_LIMIT_REACHED         AddMcpServerRefusalReason = 6
+)
+
+// Enum value maps for AddMcpServerRefusalReason.
+var (
+	AddMcpServerRefusalReason_name = map[int32]string{
+		0: "ADD_MCP_SERVER_REFUSAL_REASON_UNSPECIFIED",
+		1: "ADD_MCP_SERVER_REFUSAL_REASON_NAME_TAKEN",
+		2: "ADD_MCP_SERVER_REFUSAL_REASON_URL_TAKEN",
+		3: "ADD_MCP_SERVER_REFUSAL_REASON_URL_PROVIDED",
+		4: "ADD_MCP_SERVER_REFUSAL_REASON_TEAM_POLICY",
+		5: "ADD_MCP_SERVER_REFUSAL_REASON_TEAM_CLIENT_PLACEMENT",
+		6: "ADD_MCP_SERVER_REFUSAL_REASON_LIMIT_REACHED",
+	}
+	AddMcpServerRefusalReason_value = map[string]int32{
+		"ADD_MCP_SERVER_REFUSAL_REASON_UNSPECIFIED":           0,
+		"ADD_MCP_SERVER_REFUSAL_REASON_NAME_TAKEN":            1,
+		"ADD_MCP_SERVER_REFUSAL_REASON_URL_TAKEN":             2,
+		"ADD_MCP_SERVER_REFUSAL_REASON_URL_PROVIDED":          3,
+		"ADD_MCP_SERVER_REFUSAL_REASON_TEAM_POLICY":           4,
+		"ADD_MCP_SERVER_REFUSAL_REASON_TEAM_CLIENT_PLACEMENT": 5,
+		"ADD_MCP_SERVER_REFUSAL_REASON_LIMIT_REACHED":         6,
+	}
+)
+
+func (x AddMcpServerRefusalReason) Enum() *AddMcpServerRefusalReason {
+	p := new(AddMcpServerRefusalReason)
+	*p = x
+	return p
+}
+
+func (x AddMcpServerRefusalReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AddMcpServerRefusalReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_aiserver_v1_grokbot_proto_enumTypes[3].Descriptor()
+}
+
+func (AddMcpServerRefusalReason) Type() protoreflect.EnumType {
+	return &file_aiserver_v1_grokbot_proto_enumTypes[3]
+}
+
+func (x AddMcpServerRefusalReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AddMcpServerRefusalReason.Descriptor instead.
+func (AddMcpServerRefusalReason) EnumDescriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{3}
+}
+
 type GetMeResponse struct {
 	state                                    protoimpl.MessageState `protogen:"open.v1"`
 	AuthId                                   string                 `protobuf:"bytes,1,opt,name=auth_id,json=authId,proto3" json:"auth_id,omitempty"`
@@ -4310,6 +4417,536 @@ func (x *GetUserPrivacyModeResponse) GetUnifyPrivacyModeSwitchOffered() bool {
 	return false
 }
 
+type GetMcpConfigRequest struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	TeamScope             bool                   `protobuf:"varint,1,opt,name=team_scope,json=teamScope,proto3" json:"team_scope,omitempty"`
+	TeamId                int32                  `protobuf:"varint,2,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	RedactSecrets         bool                   `protobuf:"varint,3,opt,name=redact_secrets,json=redactSecrets,proto3" json:"redact_secrets,omitempty"`
+	ExpandPluginVariables bool                   `protobuf:"varint,4,opt,name=expand_plugin_variables,json=expandPluginVariables,proto3" json:"expand_plugin_variables,omitempty"`
+	LocalOverrideRowsOnly bool                   `protobuf:"varint,5,opt,name=local_override_rows_only,json=localOverrideRowsOnly,proto3" json:"local_override_rows_only,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *GetMcpConfigRequest) Reset() {
+	*x = GetMcpConfigRequest{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMcpConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMcpConfigRequest) ProtoMessage() {}
+
+func (x *GetMcpConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMcpConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetMcpConfigRequest) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *GetMcpConfigRequest) GetTeamScope() bool {
+	if x != nil {
+		return x.TeamScope
+	}
+	return false
+}
+
+func (x *GetMcpConfigRequest) GetTeamId() int32 {
+	if x != nil {
+		return x.TeamId
+	}
+	return 0
+}
+
+func (x *GetMcpConfigRequest) GetRedactSecrets() bool {
+	if x != nil {
+		return x.RedactSecrets
+	}
+	return false
+}
+
+func (x *GetMcpConfigRequest) GetExpandPluginVariables() bool {
+	if x != nil {
+		return x.ExpandPluginVariables
+	}
+	return false
+}
+
+func (x *GetMcpConfigRequest) GetLocalOverrideRowsOnly() bool {
+	if x != nil {
+		return x.LocalOverrideRowsOnly
+	}
+	return false
+}
+
+type McpServerMetadata struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PluginId      *int64                 `protobuf:"varint,1,opt,name=plugin_id,json=pluginId,proto3,oneof" json:"plugin_id,omitempty"`
+	ServerId      int64                  `protobuf:"varint,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *McpServerMetadata) Reset() {
+	*x = McpServerMetadata{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *McpServerMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*McpServerMetadata) ProtoMessage() {}
+
+func (x *McpServerMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use McpServerMetadata.ProtoReflect.Descriptor instead.
+func (*McpServerMetadata) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *McpServerMetadata) GetPluginId() int64 {
+	if x != nil && x.PluginId != nil {
+		return *x.PluginId
+	}
+	return 0
+}
+
+func (x *McpServerMetadata) GetServerId() int64 {
+	if x != nil {
+		return x.ServerId
+	}
+	return 0
+}
+
+type GetMcpConfigResponse struct {
+	state                protoimpl.MessageState        `protogen:"open.v1"`
+	ConfigJson           string                        `protobuf:"bytes,1,opt,name=config_json,json=configJson,proto3" json:"config_json,omitempty"`
+	ServerMetadataByName map[string]*McpServerMetadata `protobuf:"bytes,2,rep,name=server_metadata_by_name,json=serverMetadataByName,proto3" json:"server_metadata_by_name,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *GetMcpConfigResponse) Reset() {
+	*x = GetMcpConfigResponse{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMcpConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMcpConfigResponse) ProtoMessage() {}
+
+func (x *GetMcpConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMcpConfigResponse.ProtoReflect.Descriptor instead.
+func (*GetMcpConfigResponse) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *GetMcpConfigResponse) GetConfigJson() string {
+	if x != nil {
+		return x.ConfigJson
+	}
+	return ""
+}
+
+func (x *GetMcpConfigResponse) GetServerMetadataByName() map[string]*McpServerMetadata {
+	if x != nil {
+		return x.ServerMetadataByName
+	}
+	return nil
+}
+
+type AddMcpServerRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	ServerConfigJson string                 `protobuf:"bytes,2,opt,name=server_config_json,json=serverConfigJson,proto3" json:"server_config_json,omitempty"`
+	Surface          McpServerSurface       `protobuf:"varint,3,opt,name=surface,proto3,enum=aiserver.v1.McpServerSurface" json:"surface,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AddMcpServerRequest) Reset() {
+	*x = AddMcpServerRequest{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMcpServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMcpServerRequest) ProtoMessage() {}
+
+func (x *AddMcpServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMcpServerRequest.ProtoReflect.Descriptor instead.
+func (*AddMcpServerRequest) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *AddMcpServerRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AddMcpServerRequest) GetServerConfigJson() string {
+	if x != nil {
+		return x.ServerConfigJson
+	}
+	return ""
+}
+
+func (x *AddMcpServerRequest) GetSurface() McpServerSurface {
+	if x != nil {
+		return x.Surface
+	}
+	return McpServerSurface_MCP_SERVER_SURFACE_UNSPECIFIED
+}
+
+type AddMcpServerAdded struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServerId      int64                  `protobuf:"varint,1,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddMcpServerAdded) Reset() {
+	*x = AddMcpServerAdded{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMcpServerAdded) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMcpServerAdded) ProtoMessage() {}
+
+func (x *AddMcpServerAdded) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMcpServerAdded.ProtoReflect.Descriptor instead.
+func (*AddMcpServerAdded) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *AddMcpServerAdded) GetServerId() int64 {
+	if x != nil {
+		return x.ServerId
+	}
+	return 0
+}
+
+func (x *AddMcpServerAdded) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type AddMcpServerRefused struct {
+	state              protoimpl.MessageState    `protogen:"open.v1"`
+	Reason             AddMcpServerRefusalReason `protobuf:"varint,1,opt,name=reason,proto3,enum=aiserver.v1.AddMcpServerRefusalReason" json:"reason,omitempty"`
+	Message            string                    `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	ExistingServerName string                    `protobuf:"bytes,3,opt,name=existing_server_name,json=existingServerName,proto3" json:"existing_server_name,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *AddMcpServerRefused) Reset() {
+	*x = AddMcpServerRefused{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMcpServerRefused) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMcpServerRefused) ProtoMessage() {}
+
+func (x *AddMcpServerRefused) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMcpServerRefused.ProtoReflect.Descriptor instead.
+func (*AddMcpServerRefused) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *AddMcpServerRefused) GetReason() AddMcpServerRefusalReason {
+	if x != nil {
+		return x.Reason
+	}
+	return AddMcpServerRefusalReason_ADD_MCP_SERVER_REFUSAL_REASON_UNSPECIFIED
+}
+
+func (x *AddMcpServerRefused) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *AddMcpServerRefused) GetExistingServerName() string {
+	if x != nil {
+		return x.ExistingServerName
+	}
+	return ""
+}
+
+type AddMcpServerResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Result:
+	//
+	//	*AddMcpServerResponse_Added
+	//	*AddMcpServerResponse_Refused
+	Result        isAddMcpServerResponse_Result `protobuf_oneof:"result"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddMcpServerResponse) Reset() {
+	*x = AddMcpServerResponse{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMcpServerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMcpServerResponse) ProtoMessage() {}
+
+func (x *AddMcpServerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMcpServerResponse.ProtoReflect.Descriptor instead.
+func (*AddMcpServerResponse) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *AddMcpServerResponse) GetResult() isAddMcpServerResponse_Result {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+func (x *AddMcpServerResponse) GetAdded() *AddMcpServerAdded {
+	if x != nil {
+		if x, ok := x.Result.(*AddMcpServerResponse_Added); ok {
+			return x.Added
+		}
+	}
+	return nil
+}
+
+func (x *AddMcpServerResponse) GetRefused() *AddMcpServerRefused {
+	if x != nil {
+		if x, ok := x.Result.(*AddMcpServerResponse_Refused); ok {
+			return x.Refused
+		}
+	}
+	return nil
+}
+
+type isAddMcpServerResponse_Result interface {
+	isAddMcpServerResponse_Result()
+}
+
+type AddMcpServerResponse_Added struct {
+	Added *AddMcpServerAdded `protobuf:"bytes,1,opt,name=added,proto3,oneof"`
+}
+
+type AddMcpServerResponse_Refused struct {
+	Refused *AddMcpServerRefused `protobuf:"bytes,2,opt,name=refused,proto3,oneof"`
+}
+
+func (*AddMcpServerResponse_Added) isAddMcpServerResponse_Result() {}
+
+func (*AddMcpServerResponse_Refused) isAddMcpServerResponse_Result() {}
+
+type DeleteMcpServerRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServerId      int64                  `protobuf:"varint,1,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	Surface       McpServerSurface       `protobuf:"varint,2,opt,name=surface,proto3,enum=aiserver.v1.McpServerSurface" json:"surface,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMcpServerRequest) Reset() {
+	*x = DeleteMcpServerRequest{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMcpServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMcpServerRequest) ProtoMessage() {}
+
+func (x *DeleteMcpServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMcpServerRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMcpServerRequest) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *DeleteMcpServerRequest) GetServerId() int64 {
+	if x != nil {
+		return x.ServerId
+	}
+	return 0
+}
+
+func (x *DeleteMcpServerRequest) GetSurface() McpServerSurface {
+	if x != nil {
+		return x.Surface
+	}
+	return McpServerSurface_MCP_SERVER_SURFACE_UNSPECIFIED
+}
+
+type DeleteMcpServerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SignedOut     bool                   `protobuf:"varint,1,opt,name=signed_out,json=signedOut,proto3" json:"signed_out,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMcpServerResponse) Reset() {
+	*x = DeleteMcpServerResponse{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMcpServerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMcpServerResponse) ProtoMessage() {}
+
+func (x *DeleteMcpServerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMcpServerResponse.ProtoReflect.Descriptor instead.
+func (*DeleteMcpServerResponse) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *DeleteMcpServerResponse) GetSignedOut() bool {
+	if x != nil {
+		return x.SignedOut
+	}
+	return false
+}
+
 var File_aiserver_v1_grokbot_proto protoreflect.FileDescriptor
 
 const file_aiserver_v1_grokbot_proto_rawDesc = "" +
@@ -4772,7 +5409,47 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\x14account_privacy_mode\x18\a \x01(\x0e2\x18.aiserver.v1.PrivacyModeH\x00R\x12accountPrivacyMode\x88\x01\x01\x12M\n" +
 	"!unify_privacy_mode_switch_offered\x18\b \x01(\bH\x01R\x1dunifyPrivacyModeSwitchOffered\x88\x01\x01B\x17\n" +
 	"\x15_account_privacy_modeB$\n" +
-	"\"_unify_privacy_mode_switch_offered*\xa0\x02\n" +
+	"\"_unify_privacy_mode_switch_offered\"\xe5\x01\n" +
+	"\x13GetMcpConfigRequest\x12\x1d\n" +
+	"\n" +
+	"team_scope\x18\x01 \x01(\bR\tteamScope\x12\x17\n" +
+	"\ateam_id\x18\x02 \x01(\x05R\x06teamId\x12%\n" +
+	"\x0eredact_secrets\x18\x03 \x01(\bR\rredactSecrets\x126\n" +
+	"\x17expand_plugin_variables\x18\x04 \x01(\bR\x15expandPluginVariables\x127\n" +
+	"\x18local_override_rows_only\x18\x05 \x01(\bR\x15localOverrideRowsOnly\"`\n" +
+	"\x11McpServerMetadata\x12 \n" +
+	"\tplugin_id\x18\x01 \x01(\x03H\x00R\bpluginId\x88\x01\x01\x12\x1b\n" +
+	"\tserver_id\x18\x02 \x01(\x03R\bserverIdB\f\n" +
+	"\n" +
+	"_plugin_id\"\x94\x02\n" +
+	"\x14GetMcpConfigResponse\x12\x1f\n" +
+	"\vconfig_json\x18\x01 \x01(\tR\n" +
+	"configJson\x12r\n" +
+	"\x17server_metadata_by_name\x18\x02 \x03(\v2;.aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntryR\x14serverMetadataByName\x1ag\n" +
+	"\x19ServerMetadataByNameEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
+	"\x05value\x18\x02 \x01(\v2\x1e.aiserver.v1.McpServerMetadataR\x05value:\x028\x01\"\x90\x01\n" +
+	"\x13AddMcpServerRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
+	"\x12server_config_json\x18\x02 \x01(\tR\x10serverConfigJson\x127\n" +
+	"\asurface\x18\x03 \x01(\x0e2\x1d.aiserver.v1.McpServerSurfaceR\asurface\"D\n" +
+	"\x11AddMcpServerAdded\x12\x1b\n" +
+	"\tserver_id\x18\x01 \x01(\x03R\bserverId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xa1\x01\n" +
+	"\x13AddMcpServerRefused\x12>\n" +
+	"\x06reason\x18\x01 \x01(\x0e2&.aiserver.v1.AddMcpServerRefusalReasonR\x06reason\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x120\n" +
+	"\x14existing_server_name\x18\x03 \x01(\tR\x12existingServerName\"\x96\x01\n" +
+	"\x14AddMcpServerResponse\x126\n" +
+	"\x05added\x18\x01 \x01(\v2\x1e.aiserver.v1.AddMcpServerAddedH\x00R\x05added\x12<\n" +
+	"\arefused\x18\x02 \x01(\v2 .aiserver.v1.AddMcpServerRefusedH\x00R\arefusedB\b\n" +
+	"\x06result\"n\n" +
+	"\x16DeleteMcpServerRequest\x12\x1b\n" +
+	"\tserver_id\x18\x01 \x01(\x03R\bserverId\x127\n" +
+	"\asurface\x18\x02 \x01(\x0e2\x1d.aiserver.v1.McpServerSurfaceR\asurface\"8\n" +
+	"\x17DeleteMcpServerResponse\x12\x1d\n" +
+	"\n" +
+	"signed_out\x18\x01 \x01(\bR\tsignedOut*\xa0\x02\n" +
 	")GrokBotUserComputerMessagesConsentVerdict\x12?\n" +
 	";GROK_BOT_USER_COMPUTER_MESSAGES_CONSENT_VERDICT_UNSPECIFIED\x10\x00\x12<\n" +
 	"8GROK_BOT_USER_COMPUTER_MESSAGES_CONSENT_VERDICT_STANDING\x10\x01\x127\n" +
@@ -4783,14 +5460,29 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\x17PRIVACY_MODE_NO_STORAGE\x10\x01\x12\x1c\n" +
 	"\x18PRIVACY_MODE_NO_TRAINING\x10\x02\x12,\n" +
 	"(PRIVACY_MODE_USAGE_DATA_TRAINING_ALLOWED\x10\x03\x120\n" +
-	",PRIVACY_MODE_USAGE_CODEBASE_TRAINING_ALLOWED\x10\x042\xfb\x05\n" +
+	",PRIVACY_MODE_USAGE_CODEBASE_TRAINING_ALLOWED\x10\x04*W\n" +
+	"\x10McpServerSurface\x12\"\n" +
+	"\x1eMCP_SERVER_SURFACE_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bMCP_SERVER_SURFACE_GROK_BOT\x10\x05*\xee\x02\n" +
+	"\x19AddMcpServerRefusalReason\x12-\n" +
+	")ADD_MCP_SERVER_REFUSAL_REASON_UNSPECIFIED\x10\x00\x12,\n" +
+	"(ADD_MCP_SERVER_REFUSAL_REASON_NAME_TAKEN\x10\x01\x12+\n" +
+	"'ADD_MCP_SERVER_REFUSAL_REASON_URL_TAKEN\x10\x02\x12.\n" +
+	"*ADD_MCP_SERVER_REFUSAL_REASON_URL_PROVIDED\x10\x03\x12-\n" +
+	")ADD_MCP_SERVER_REFUSAL_REASON_TEAM_POLICY\x10\x04\x127\n" +
+	"3ADD_MCP_SERVER_REFUSAL_REASON_TEAM_CLIENT_PLACEMENT\x10\x05\x12/\n" +
+	"+ADD_MCP_SERVER_REFUSAL_REASON_LIMIT_REACHED\x10\x062\xfb\x05\n" +
 	"\x0eGrokBotService\x12\x95\x01\n" +
 	"\"IssueGrokBotUserComputerCredential\x126.aiserver.v1.IssueGrokBotUserComputerCredentialRequest\x1a7.aiserver.v1.IssueGrokBotUserComputerCredentialResponse\x12\x8e\x01\n" +
 	" WatchGrokBotUserComputerRequests\x124.aiserver.v1.WatchGrokBotUserComputerRequestsRequest\x1a2.aiserver.v1.WatchGrokBotUserComputerRequestsEvent0\x01\x12\x8c\x01\n" +
 	"\x1fPollGrokBotUserComputerRequests\x123.aiserver.v1.PollGrokBotUserComputerRequestsRequest\x1a4.aiserver.v1.PollGrokBotUserComputerRequestsResponse\x12\x95\x01\n" +
 	"\"SubmitGrokBotUserComputerResponses\x126.aiserver.v1.SubmitGrokBotUserComputerResponsesRequest\x1a7.aiserver.v1.SubmitGrokBotUserComputerResponsesResponse\x12\x98\x01\n" +
-	"#WithdrawGrokBotUserComputerPresence\x127.aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest\x1a8.aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse2\xc1\x03\n" +
-	"\x10DashboardService\x12e\n" +
+	"#WithdrawGrokBotUserComputerPresence\x127.aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest\x1a8.aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse2\xc3\x01\n" +
+	"\x0eMcpToolService\x12S\n" +
+	"\fAddMcpServer\x12 .aiserver.v1.AddMcpServerRequest\x1a!.aiserver.v1.AddMcpServerResponse\x12\\\n" +
+	"\x0fDeleteMcpServer\x12#.aiserver.v1.DeleteMcpServerRequest\x1a$.aiserver.v1.DeleteMcpServerResponse2\x96\x04\n" +
+	"\x10DashboardService\x12S\n" +
+	"\fGetMcpConfig\x12 .aiserver.v1.GetMcpConfigRequest\x1a!.aiserver.v1.GetMcpConfigResponse\x12e\n" +
 	"\x12GetUserPrivacyMode\x12&.aiserver.v1.GetUserPrivacyModeRequest\x1a'.aiserver.v1.GetUserPrivacyModeResponse\x12>\n" +
 	"\x05GetMe\x12\x19.aiserver.v1.GetMeRequest\x1a\x1a.aiserver.v1.GetMeResponse\x12h\n" +
 	"\x13RegisterSandMachine\x12'.aiserver.v1.RegisterSandMachineRequest\x1a(.aiserver.v1.RegisterSandMachineResponse\x12\x9b\x01\n" +
@@ -4808,138 +5500,163 @@ func file_aiserver_v1_grokbot_proto_rawDescGZIP() []byte {
 	return file_aiserver_v1_grokbot_proto_rawDescData
 }
 
-var file_aiserver_v1_grokbot_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_aiserver_v1_grokbot_proto_msgTypes = make([]protoimpl.MessageInfo, 58)
+var file_aiserver_v1_grokbot_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_aiserver_v1_grokbot_proto_msgTypes = make([]protoimpl.MessageInfo, 68)
 var file_aiserver_v1_grokbot_proto_goTypes = []any{
 	(GrokBotUserComputerMessagesConsentVerdict)(0), // 0: aiserver.v1.GrokBotUserComputerMessagesConsentVerdict
 	(PrivacyMode)(0),                                      // 1: aiserver.v1.PrivacyMode
-	(*GetMeResponse)(nil),                                 // 2: aiserver.v1.GetMeResponse
-	(*GetMeRequest)(nil),                                  // 3: aiserver.v1.GetMeRequest
-	(*RegisterSandMachineResponse)(nil),                   // 4: aiserver.v1.RegisterSandMachineResponse
-	(*RegisterSandMachineRequest)(nil),                    // 5: aiserver.v1.RegisterSandMachineRequest
-	(*UpdateSandMachineLocalToolPermissionRequest)(nil),   // 6: aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
-	(*UpdateSandMachineLocalToolPermissionResponse)(nil),  // 7: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
-	(*SandMachine)(nil),                                   // 8: aiserver.v1.SandMachine
-	(*SubmitGrokBotUserComputerResponsesResponse)(nil),    // 9: aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
-	(*SubmitGrokBotUserComputerResponsesRequest)(nil),     // 10: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
-	(*GrokBotUserComputerResponseFrame)(nil),              // 11: aiserver.v1.GrokBotUserComputerResponseFrame
-	(*GrokBotUserComputerDesktopMcpResult)(nil),           // 12: aiserver.v1.GrokBotUserComputerDesktopMcpResult
-	(*GrokBotUserComputerUrlTransfer)(nil),                // 13: aiserver.v1.GrokBotUserComputerUrlTransfer
-	(*GrokBotUserComputerLocalToolPermissionPending)(nil), // 14: aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
-	(*GrokBotUserComputerLocalToolResult)(nil),            // 15: aiserver.v1.GrokBotUserComputerLocalToolResult
-	(*GrokBotUserComputerLocalToolAccepted)(nil),          // 16: aiserver.v1.GrokBotUserComputerLocalToolAccepted
-	(*GrokBotUserComputerMessagesAccepted)(nil),           // 17: aiserver.v1.GrokBotUserComputerMessagesAccepted
-	(*GrokBotUserComputerMessagesConsentResult)(nil),      // 18: aiserver.v1.GrokBotUserComputerMessagesConsentResult
-	(*GrokBotUserComputerMessagesError)(nil),              // 19: aiserver.v1.GrokBotUserComputerMessagesError
-	(*GrokBotUserComputerMessagesResult)(nil),             // 20: aiserver.v1.GrokBotUserComputerMessagesResult
-	(*GrokBotUserComputerFileError)(nil),                  // 21: aiserver.v1.GrokBotUserComputerFileError
-	(*GrokBotUserComputerFile)(nil),                       // 22: aiserver.v1.GrokBotUserComputerFile
-	(*GrokBotUserComputerControlMessage)(nil),             // 23: aiserver.v1.GrokBotUserComputerControlMessage
-	(*GrokBotUserComputerClientMessage)(nil),              // 24: aiserver.v1.GrokBotUserComputerClientMessage
-	(*PollGrokBotUserComputerRequestsResponse)(nil),       // 25: aiserver.v1.PollGrokBotUserComputerRequestsResponse
-	(*GrokBotUserComputerQueuedRequest)(nil),              // 26: aiserver.v1.GrokBotUserComputerQueuedRequest
-	(*GrokBotUserComputerRequestFrame)(nil),               // 27: aiserver.v1.GrokBotUserComputerRequestFrame
-	(*GrokBotUserComputerStopComputerUse)(nil),            // 28: aiserver.v1.GrokBotUserComputerStopComputerUse
-	(*GrokBotUserComputerDesktopMcpOp)(nil),               // 29: aiserver.v1.GrokBotUserComputerDesktopMcpOp
-	(*GrokBotUserComputerGetFileFromUrl)(nil),             // 30: aiserver.v1.GrokBotUserComputerGetFileFromUrl
-	(*GrokBotUserComputerPutFileToUrl)(nil),               // 31: aiserver.v1.GrokBotUserComputerPutFileToUrl
-	(*GrokBotUserComputerDiscoverAiTool)(nil),             // 32: aiserver.v1.GrokBotUserComputerDiscoverAiTool
-	(*GrokBotUserComputerLocalToolCall)(nil),              // 33: aiserver.v1.GrokBotUserComputerLocalToolCall
-	(*GrokBotUserComputerImageUpload)(nil),                // 34: aiserver.v1.GrokBotUserComputerImageUpload
-	(*GrokBotUserComputerMessagesOp)(nil),                 // 35: aiserver.v1.GrokBotUserComputerMessagesOp
-	(*GrokBotUserComputerCancel)(nil),                     // 36: aiserver.v1.GrokBotUserComputerCancel
-	(*GrokBotUserComputerRetireApproval)(nil),             // 37: aiserver.v1.GrokBotUserComputerRetireApproval
-	(*GrokBotUserComputerDownload)(nil),                   // 38: aiserver.v1.GrokBotUserComputerDownload
-	(*GrokBotUserComputerUpload)(nil),                     // 39: aiserver.v1.GrokBotUserComputerUpload
-	(*GrokBotUserComputerExec)(nil),                       // 40: aiserver.v1.GrokBotUserComputerExec
-	(*PollGrokBotUserComputerRequestsRequest)(nil),        // 41: aiserver.v1.PollGrokBotUserComputerRequestsRequest
-	(*WatchGrokBotUserComputerRequestsEvent)(nil),         // 42: aiserver.v1.WatchGrokBotUserComputerRequestsEvent
-	(*WatchGrokBotUserComputerHeartbeat)(nil),             // 43: aiserver.v1.WatchGrokBotUserComputerHeartbeat
-	(*WatchGrokBotUserComputerNotify)(nil),                // 44: aiserver.v1.WatchGrokBotUserComputerNotify
-	(*WatchGrokBotUserComputerConnected)(nil),             // 45: aiserver.v1.WatchGrokBotUserComputerConnected
-	(*WatchGrokBotUserComputerRequestsRequest)(nil),       // 46: aiserver.v1.WatchGrokBotUserComputerRequestsRequest
-	(*GrokBotUserComputerHello)(nil),                      // 47: aiserver.v1.GrokBotUserComputerHello
-	(*GrokBotUserComputerCapabilities)(nil),               // 48: aiserver.v1.GrokBotUserComputerCapabilities
-	(*GrokBotUserComputerLocalTool)(nil),                  // 49: aiserver.v1.GrokBotUserComputerLocalTool
-	(*GrokBotUserComputerLocalToolSetup)(nil),             // 50: aiserver.v1.GrokBotUserComputerLocalToolSetup
-	(*WithdrawGrokBotUserComputerPresenceResponse)(nil),   // 51: aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
-	(*WithdrawGrokBotUserComputerPresenceRequest)(nil),    // 52: aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
-	(*IssueGrokBotUserComputerCredentialResponse)(nil),    // 53: aiserver.v1.IssueGrokBotUserComputerCredentialResponse
-	(*IssueGrokBotUserComputerCredentialRequest)(nil),     // 54: aiserver.v1.IssueGrokBotUserComputerCredentialRequest
-	(*GetUserPrivacyModeRequest)(nil),                     // 55: aiserver.v1.GetUserPrivacyModeRequest
-	(*GetUserPrivacyModeResponse)(nil),                    // 56: aiserver.v1.GetUserPrivacyModeResponse
-	nil,                                                   // 57: aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
-	nil,                                                   // 58: aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
-	nil,                                                   // 59: aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
+	(McpServerSurface)(0),                                 // 2: aiserver.v1.McpServerSurface
+	(AddMcpServerRefusalReason)(0),                        // 3: aiserver.v1.AddMcpServerRefusalReason
+	(*GetMeResponse)(nil),                                 // 4: aiserver.v1.GetMeResponse
+	(*GetMeRequest)(nil),                                  // 5: aiserver.v1.GetMeRequest
+	(*RegisterSandMachineResponse)(nil),                   // 6: aiserver.v1.RegisterSandMachineResponse
+	(*RegisterSandMachineRequest)(nil),                    // 7: aiserver.v1.RegisterSandMachineRequest
+	(*UpdateSandMachineLocalToolPermissionRequest)(nil),   // 8: aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
+	(*UpdateSandMachineLocalToolPermissionResponse)(nil),  // 9: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
+	(*SandMachine)(nil),                                   // 10: aiserver.v1.SandMachine
+	(*SubmitGrokBotUserComputerResponsesResponse)(nil),    // 11: aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
+	(*SubmitGrokBotUserComputerResponsesRequest)(nil),     // 12: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
+	(*GrokBotUserComputerResponseFrame)(nil),              // 13: aiserver.v1.GrokBotUserComputerResponseFrame
+	(*GrokBotUserComputerDesktopMcpResult)(nil),           // 14: aiserver.v1.GrokBotUserComputerDesktopMcpResult
+	(*GrokBotUserComputerUrlTransfer)(nil),                // 15: aiserver.v1.GrokBotUserComputerUrlTransfer
+	(*GrokBotUserComputerLocalToolPermissionPending)(nil), // 16: aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
+	(*GrokBotUserComputerLocalToolResult)(nil),            // 17: aiserver.v1.GrokBotUserComputerLocalToolResult
+	(*GrokBotUserComputerLocalToolAccepted)(nil),          // 18: aiserver.v1.GrokBotUserComputerLocalToolAccepted
+	(*GrokBotUserComputerMessagesAccepted)(nil),           // 19: aiserver.v1.GrokBotUserComputerMessagesAccepted
+	(*GrokBotUserComputerMessagesConsentResult)(nil),      // 20: aiserver.v1.GrokBotUserComputerMessagesConsentResult
+	(*GrokBotUserComputerMessagesError)(nil),              // 21: aiserver.v1.GrokBotUserComputerMessagesError
+	(*GrokBotUserComputerMessagesResult)(nil),             // 22: aiserver.v1.GrokBotUserComputerMessagesResult
+	(*GrokBotUserComputerFileError)(nil),                  // 23: aiserver.v1.GrokBotUserComputerFileError
+	(*GrokBotUserComputerFile)(nil),                       // 24: aiserver.v1.GrokBotUserComputerFile
+	(*GrokBotUserComputerControlMessage)(nil),             // 25: aiserver.v1.GrokBotUserComputerControlMessage
+	(*GrokBotUserComputerClientMessage)(nil),              // 26: aiserver.v1.GrokBotUserComputerClientMessage
+	(*PollGrokBotUserComputerRequestsResponse)(nil),       // 27: aiserver.v1.PollGrokBotUserComputerRequestsResponse
+	(*GrokBotUserComputerQueuedRequest)(nil),              // 28: aiserver.v1.GrokBotUserComputerQueuedRequest
+	(*GrokBotUserComputerRequestFrame)(nil),               // 29: aiserver.v1.GrokBotUserComputerRequestFrame
+	(*GrokBotUserComputerStopComputerUse)(nil),            // 30: aiserver.v1.GrokBotUserComputerStopComputerUse
+	(*GrokBotUserComputerDesktopMcpOp)(nil),               // 31: aiserver.v1.GrokBotUserComputerDesktopMcpOp
+	(*GrokBotUserComputerGetFileFromUrl)(nil),             // 32: aiserver.v1.GrokBotUserComputerGetFileFromUrl
+	(*GrokBotUserComputerPutFileToUrl)(nil),               // 33: aiserver.v1.GrokBotUserComputerPutFileToUrl
+	(*GrokBotUserComputerDiscoverAiTool)(nil),             // 34: aiserver.v1.GrokBotUserComputerDiscoverAiTool
+	(*GrokBotUserComputerLocalToolCall)(nil),              // 35: aiserver.v1.GrokBotUserComputerLocalToolCall
+	(*GrokBotUserComputerImageUpload)(nil),                // 36: aiserver.v1.GrokBotUserComputerImageUpload
+	(*GrokBotUserComputerMessagesOp)(nil),                 // 37: aiserver.v1.GrokBotUserComputerMessagesOp
+	(*GrokBotUserComputerCancel)(nil),                     // 38: aiserver.v1.GrokBotUserComputerCancel
+	(*GrokBotUserComputerRetireApproval)(nil),             // 39: aiserver.v1.GrokBotUserComputerRetireApproval
+	(*GrokBotUserComputerDownload)(nil),                   // 40: aiserver.v1.GrokBotUserComputerDownload
+	(*GrokBotUserComputerUpload)(nil),                     // 41: aiserver.v1.GrokBotUserComputerUpload
+	(*GrokBotUserComputerExec)(nil),                       // 42: aiserver.v1.GrokBotUserComputerExec
+	(*PollGrokBotUserComputerRequestsRequest)(nil),        // 43: aiserver.v1.PollGrokBotUserComputerRequestsRequest
+	(*WatchGrokBotUserComputerRequestsEvent)(nil),         // 44: aiserver.v1.WatchGrokBotUserComputerRequestsEvent
+	(*WatchGrokBotUserComputerHeartbeat)(nil),             // 45: aiserver.v1.WatchGrokBotUserComputerHeartbeat
+	(*WatchGrokBotUserComputerNotify)(nil),                // 46: aiserver.v1.WatchGrokBotUserComputerNotify
+	(*WatchGrokBotUserComputerConnected)(nil),             // 47: aiserver.v1.WatchGrokBotUserComputerConnected
+	(*WatchGrokBotUserComputerRequestsRequest)(nil),       // 48: aiserver.v1.WatchGrokBotUserComputerRequestsRequest
+	(*GrokBotUserComputerHello)(nil),                      // 49: aiserver.v1.GrokBotUserComputerHello
+	(*GrokBotUserComputerCapabilities)(nil),               // 50: aiserver.v1.GrokBotUserComputerCapabilities
+	(*GrokBotUserComputerLocalTool)(nil),                  // 51: aiserver.v1.GrokBotUserComputerLocalTool
+	(*GrokBotUserComputerLocalToolSetup)(nil),             // 52: aiserver.v1.GrokBotUserComputerLocalToolSetup
+	(*WithdrawGrokBotUserComputerPresenceResponse)(nil),   // 53: aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
+	(*WithdrawGrokBotUserComputerPresenceRequest)(nil),    // 54: aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
+	(*IssueGrokBotUserComputerCredentialResponse)(nil),    // 55: aiserver.v1.IssueGrokBotUserComputerCredentialResponse
+	(*IssueGrokBotUserComputerCredentialRequest)(nil),     // 56: aiserver.v1.IssueGrokBotUserComputerCredentialRequest
+	(*GetUserPrivacyModeRequest)(nil),                     // 57: aiserver.v1.GetUserPrivacyModeRequest
+	(*GetUserPrivacyModeResponse)(nil),                    // 58: aiserver.v1.GetUserPrivacyModeResponse
+	(*GetMcpConfigRequest)(nil),                           // 59: aiserver.v1.GetMcpConfigRequest
+	(*McpServerMetadata)(nil),                             // 60: aiserver.v1.McpServerMetadata
+	(*GetMcpConfigResponse)(nil),                          // 61: aiserver.v1.GetMcpConfigResponse
+	(*AddMcpServerRequest)(nil),                           // 62: aiserver.v1.AddMcpServerRequest
+	(*AddMcpServerAdded)(nil),                             // 63: aiserver.v1.AddMcpServerAdded
+	(*AddMcpServerRefused)(nil),                           // 64: aiserver.v1.AddMcpServerRefused
+	(*AddMcpServerResponse)(nil),                          // 65: aiserver.v1.AddMcpServerResponse
+	(*DeleteMcpServerRequest)(nil),                        // 66: aiserver.v1.DeleteMcpServerRequest
+	(*DeleteMcpServerResponse)(nil),                       // 67: aiserver.v1.DeleteMcpServerResponse
+	nil,                                                   // 68: aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
+	nil,                                                   // 69: aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
+	nil,                                                   // 70: aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
+	nil,                                                   // 71: aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry
 }
 var file_aiserver_v1_grokbot_proto_depIdxs = []int32{
-	8,  // 0: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse.machine:type_name -> aiserver.v1.SandMachine
-	57, // 1: aiserver.v1.SandMachine.desktop_mcp_permissions:type_name -> aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
-	11, // 2: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest.frames:type_name -> aiserver.v1.GrokBotUserComputerResponseFrame
-	24, // 3: aiserver.v1.GrokBotUserComputerResponseFrame.client:type_name -> aiserver.v1.GrokBotUserComputerClientMessage
-	23, // 4: aiserver.v1.GrokBotUserComputerResponseFrame.control:type_name -> aiserver.v1.GrokBotUserComputerControlMessage
-	22, // 5: aiserver.v1.GrokBotUserComputerResponseFrame.file:type_name -> aiserver.v1.GrokBotUserComputerFile
-	21, // 6: aiserver.v1.GrokBotUserComputerResponseFrame.file_error:type_name -> aiserver.v1.GrokBotUserComputerFileError
-	20, // 7: aiserver.v1.GrokBotUserComputerResponseFrame.messages_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesResult
-	19, // 8: aiserver.v1.GrokBotUserComputerResponseFrame.messages_error:type_name -> aiserver.v1.GrokBotUserComputerMessagesError
-	18, // 9: aiserver.v1.GrokBotUserComputerResponseFrame.messages_consent_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentResult
-	17, // 10: aiserver.v1.GrokBotUserComputerResponseFrame.messages_accepted:type_name -> aiserver.v1.GrokBotUserComputerMessagesAccepted
-	16, // 11: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_accepted:type_name -> aiserver.v1.GrokBotUserComputerLocalToolAccepted
-	15, // 12: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_result:type_name -> aiserver.v1.GrokBotUserComputerLocalToolResult
-	14, // 13: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_permission_pending:type_name -> aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
-	13, // 14: aiserver.v1.GrokBotUserComputerResponseFrame.url_transfer:type_name -> aiserver.v1.GrokBotUserComputerUrlTransfer
-	12, // 15: aiserver.v1.GrokBotUserComputerResponseFrame.desktop_mcp_result:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpResult
+	10, // 0: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse.machine:type_name -> aiserver.v1.SandMachine
+	68, // 1: aiserver.v1.SandMachine.desktop_mcp_permissions:type_name -> aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
+	13, // 2: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest.frames:type_name -> aiserver.v1.GrokBotUserComputerResponseFrame
+	26, // 3: aiserver.v1.GrokBotUserComputerResponseFrame.client:type_name -> aiserver.v1.GrokBotUserComputerClientMessage
+	25, // 4: aiserver.v1.GrokBotUserComputerResponseFrame.control:type_name -> aiserver.v1.GrokBotUserComputerControlMessage
+	24, // 5: aiserver.v1.GrokBotUserComputerResponseFrame.file:type_name -> aiserver.v1.GrokBotUserComputerFile
+	23, // 6: aiserver.v1.GrokBotUserComputerResponseFrame.file_error:type_name -> aiserver.v1.GrokBotUserComputerFileError
+	22, // 7: aiserver.v1.GrokBotUserComputerResponseFrame.messages_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesResult
+	21, // 8: aiserver.v1.GrokBotUserComputerResponseFrame.messages_error:type_name -> aiserver.v1.GrokBotUserComputerMessagesError
+	20, // 9: aiserver.v1.GrokBotUserComputerResponseFrame.messages_consent_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentResult
+	19, // 10: aiserver.v1.GrokBotUserComputerResponseFrame.messages_accepted:type_name -> aiserver.v1.GrokBotUserComputerMessagesAccepted
+	18, // 11: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_accepted:type_name -> aiserver.v1.GrokBotUserComputerLocalToolAccepted
+	17, // 12: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_result:type_name -> aiserver.v1.GrokBotUserComputerLocalToolResult
+	16, // 13: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_permission_pending:type_name -> aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
+	15, // 14: aiserver.v1.GrokBotUserComputerResponseFrame.url_transfer:type_name -> aiserver.v1.GrokBotUserComputerUrlTransfer
+	14, // 15: aiserver.v1.GrokBotUserComputerResponseFrame.desktop_mcp_result:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpResult
 	0,  // 16: aiserver.v1.GrokBotUserComputerMessagesConsentResult.verdict:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentVerdict
-	26, // 17: aiserver.v1.PollGrokBotUserComputerRequestsResponse.requests:type_name -> aiserver.v1.GrokBotUserComputerQueuedRequest
-	27, // 18: aiserver.v1.GrokBotUserComputerQueuedRequest.frame:type_name -> aiserver.v1.GrokBotUserComputerRequestFrame
-	40, // 19: aiserver.v1.GrokBotUserComputerRequestFrame.exec:type_name -> aiserver.v1.GrokBotUserComputerExec
-	39, // 20: aiserver.v1.GrokBotUserComputerRequestFrame.upload:type_name -> aiserver.v1.GrokBotUserComputerUpload
-	38, // 21: aiserver.v1.GrokBotUserComputerRequestFrame.download:type_name -> aiserver.v1.GrokBotUserComputerDownload
-	37, // 22: aiserver.v1.GrokBotUserComputerRequestFrame.retire_approval:type_name -> aiserver.v1.GrokBotUserComputerRetireApproval
-	36, // 23: aiserver.v1.GrokBotUserComputerRequestFrame.cancel:type_name -> aiserver.v1.GrokBotUserComputerCancel
-	35, // 24: aiserver.v1.GrokBotUserComputerRequestFrame.messages_op:type_name -> aiserver.v1.GrokBotUserComputerMessagesOp
-	33, // 25: aiserver.v1.GrokBotUserComputerRequestFrame.local_tool:type_name -> aiserver.v1.GrokBotUserComputerLocalToolCall
-	32, // 26: aiserver.v1.GrokBotUserComputerRequestFrame.discover_ai_tool:type_name -> aiserver.v1.GrokBotUserComputerDiscoverAiTool
-	31, // 27: aiserver.v1.GrokBotUserComputerRequestFrame.put_file_to_url:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl
-	30, // 28: aiserver.v1.GrokBotUserComputerRequestFrame.get_file_from_url:type_name -> aiserver.v1.GrokBotUserComputerGetFileFromUrl
-	29, // 29: aiserver.v1.GrokBotUserComputerRequestFrame.desktop_mcp_op:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpOp
-	28, // 30: aiserver.v1.GrokBotUserComputerRequestFrame.stop_computer_use:type_name -> aiserver.v1.GrokBotUserComputerStopComputerUse
-	58, // 31: aiserver.v1.GrokBotUserComputerPutFileToUrl.headers:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
-	34, // 32: aiserver.v1.GrokBotUserComputerLocalToolCall.image_uploads:type_name -> aiserver.v1.GrokBotUserComputerImageUpload
-	59, // 33: aiserver.v1.GrokBotUserComputerImageUpload.headers:type_name -> aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
-	45, // 34: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.connected:type_name -> aiserver.v1.WatchGrokBotUserComputerConnected
-	44, // 35: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.notify:type_name -> aiserver.v1.WatchGrokBotUserComputerNotify
-	43, // 36: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.heartbeat:type_name -> aiserver.v1.WatchGrokBotUserComputerHeartbeat
-	47, // 37: aiserver.v1.WatchGrokBotUserComputerRequestsRequest.hello:type_name -> aiserver.v1.GrokBotUserComputerHello
-	48, // 38: aiserver.v1.GrokBotUserComputerHello.capabilities:type_name -> aiserver.v1.GrokBotUserComputerCapabilities
-	49, // 39: aiserver.v1.GrokBotUserComputerCapabilities.mobile_local_tools:type_name -> aiserver.v1.GrokBotUserComputerLocalTool
-	50, // 40: aiserver.v1.GrokBotUserComputerLocalTool.setup:type_name -> aiserver.v1.GrokBotUserComputerLocalToolSetup
+	28, // 17: aiserver.v1.PollGrokBotUserComputerRequestsResponse.requests:type_name -> aiserver.v1.GrokBotUserComputerQueuedRequest
+	29, // 18: aiserver.v1.GrokBotUserComputerQueuedRequest.frame:type_name -> aiserver.v1.GrokBotUserComputerRequestFrame
+	42, // 19: aiserver.v1.GrokBotUserComputerRequestFrame.exec:type_name -> aiserver.v1.GrokBotUserComputerExec
+	41, // 20: aiserver.v1.GrokBotUserComputerRequestFrame.upload:type_name -> aiserver.v1.GrokBotUserComputerUpload
+	40, // 21: aiserver.v1.GrokBotUserComputerRequestFrame.download:type_name -> aiserver.v1.GrokBotUserComputerDownload
+	39, // 22: aiserver.v1.GrokBotUserComputerRequestFrame.retire_approval:type_name -> aiserver.v1.GrokBotUserComputerRetireApproval
+	38, // 23: aiserver.v1.GrokBotUserComputerRequestFrame.cancel:type_name -> aiserver.v1.GrokBotUserComputerCancel
+	37, // 24: aiserver.v1.GrokBotUserComputerRequestFrame.messages_op:type_name -> aiserver.v1.GrokBotUserComputerMessagesOp
+	35, // 25: aiserver.v1.GrokBotUserComputerRequestFrame.local_tool:type_name -> aiserver.v1.GrokBotUserComputerLocalToolCall
+	34, // 26: aiserver.v1.GrokBotUserComputerRequestFrame.discover_ai_tool:type_name -> aiserver.v1.GrokBotUserComputerDiscoverAiTool
+	33, // 27: aiserver.v1.GrokBotUserComputerRequestFrame.put_file_to_url:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl
+	32, // 28: aiserver.v1.GrokBotUserComputerRequestFrame.get_file_from_url:type_name -> aiserver.v1.GrokBotUserComputerGetFileFromUrl
+	31, // 29: aiserver.v1.GrokBotUserComputerRequestFrame.desktop_mcp_op:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpOp
+	30, // 30: aiserver.v1.GrokBotUserComputerRequestFrame.stop_computer_use:type_name -> aiserver.v1.GrokBotUserComputerStopComputerUse
+	69, // 31: aiserver.v1.GrokBotUserComputerPutFileToUrl.headers:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
+	36, // 32: aiserver.v1.GrokBotUserComputerLocalToolCall.image_uploads:type_name -> aiserver.v1.GrokBotUserComputerImageUpload
+	70, // 33: aiserver.v1.GrokBotUserComputerImageUpload.headers:type_name -> aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
+	47, // 34: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.connected:type_name -> aiserver.v1.WatchGrokBotUserComputerConnected
+	46, // 35: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.notify:type_name -> aiserver.v1.WatchGrokBotUserComputerNotify
+	45, // 36: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.heartbeat:type_name -> aiserver.v1.WatchGrokBotUserComputerHeartbeat
+	49, // 37: aiserver.v1.WatchGrokBotUserComputerRequestsRequest.hello:type_name -> aiserver.v1.GrokBotUserComputerHello
+	50, // 38: aiserver.v1.GrokBotUserComputerHello.capabilities:type_name -> aiserver.v1.GrokBotUserComputerCapabilities
+	51, // 39: aiserver.v1.GrokBotUserComputerCapabilities.mobile_local_tools:type_name -> aiserver.v1.GrokBotUserComputerLocalTool
+	52, // 40: aiserver.v1.GrokBotUserComputerLocalTool.setup:type_name -> aiserver.v1.GrokBotUserComputerLocalToolSetup
 	1,  // 41: aiserver.v1.GetUserPrivacyModeRequest.inferred_privacy_mode:type_name -> aiserver.v1.PrivacyMode
 	1,  // 42: aiserver.v1.GetUserPrivacyModeResponse.privacy_mode:type_name -> aiserver.v1.PrivacyMode
 	1,  // 43: aiserver.v1.GetUserPrivacyModeResponse.account_privacy_mode:type_name -> aiserver.v1.PrivacyMode
-	54, // 44: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:input_type -> aiserver.v1.IssueGrokBotUserComputerCredentialRequest
-	46, // 45: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:input_type -> aiserver.v1.WatchGrokBotUserComputerRequestsRequest
-	41, // 46: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:input_type -> aiserver.v1.PollGrokBotUserComputerRequestsRequest
-	10, // 47: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:input_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
-	52, // 48: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:input_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
-	55, // 49: aiserver.v1.DashboardService.GetUserPrivacyMode:input_type -> aiserver.v1.GetUserPrivacyModeRequest
-	3,  // 50: aiserver.v1.DashboardService.GetMe:input_type -> aiserver.v1.GetMeRequest
-	5,  // 51: aiserver.v1.DashboardService.RegisterSandMachine:input_type -> aiserver.v1.RegisterSandMachineRequest
-	6,  // 52: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:input_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
-	53, // 53: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:output_type -> aiserver.v1.IssueGrokBotUserComputerCredentialResponse
-	42, // 54: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:output_type -> aiserver.v1.WatchGrokBotUserComputerRequestsEvent
-	25, // 55: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:output_type -> aiserver.v1.PollGrokBotUserComputerRequestsResponse
-	9,  // 56: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:output_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
-	51, // 57: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:output_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
-	56, // 58: aiserver.v1.DashboardService.GetUserPrivacyMode:output_type -> aiserver.v1.GetUserPrivacyModeResponse
-	2,  // 59: aiserver.v1.DashboardService.GetMe:output_type -> aiserver.v1.GetMeResponse
-	4,  // 60: aiserver.v1.DashboardService.RegisterSandMachine:output_type -> aiserver.v1.RegisterSandMachineResponse
-	7,  // 61: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:output_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
-	53, // [53:62] is the sub-list for method output_type
-	44, // [44:53] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	71, // 44: aiserver.v1.GetMcpConfigResponse.server_metadata_by_name:type_name -> aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry
+	2,  // 45: aiserver.v1.AddMcpServerRequest.surface:type_name -> aiserver.v1.McpServerSurface
+	3,  // 46: aiserver.v1.AddMcpServerRefused.reason:type_name -> aiserver.v1.AddMcpServerRefusalReason
+	63, // 47: aiserver.v1.AddMcpServerResponse.added:type_name -> aiserver.v1.AddMcpServerAdded
+	64, // 48: aiserver.v1.AddMcpServerResponse.refused:type_name -> aiserver.v1.AddMcpServerRefused
+	2,  // 49: aiserver.v1.DeleteMcpServerRequest.surface:type_name -> aiserver.v1.McpServerSurface
+	60, // 50: aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry.value:type_name -> aiserver.v1.McpServerMetadata
+	56, // 51: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:input_type -> aiserver.v1.IssueGrokBotUserComputerCredentialRequest
+	48, // 52: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:input_type -> aiserver.v1.WatchGrokBotUserComputerRequestsRequest
+	43, // 53: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:input_type -> aiserver.v1.PollGrokBotUserComputerRequestsRequest
+	12, // 54: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:input_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
+	54, // 55: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:input_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
+	62, // 56: aiserver.v1.McpToolService.AddMcpServer:input_type -> aiserver.v1.AddMcpServerRequest
+	66, // 57: aiserver.v1.McpToolService.DeleteMcpServer:input_type -> aiserver.v1.DeleteMcpServerRequest
+	59, // 58: aiserver.v1.DashboardService.GetMcpConfig:input_type -> aiserver.v1.GetMcpConfigRequest
+	57, // 59: aiserver.v1.DashboardService.GetUserPrivacyMode:input_type -> aiserver.v1.GetUserPrivacyModeRequest
+	5,  // 60: aiserver.v1.DashboardService.GetMe:input_type -> aiserver.v1.GetMeRequest
+	7,  // 61: aiserver.v1.DashboardService.RegisterSandMachine:input_type -> aiserver.v1.RegisterSandMachineRequest
+	8,  // 62: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:input_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
+	55, // 63: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:output_type -> aiserver.v1.IssueGrokBotUserComputerCredentialResponse
+	44, // 64: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:output_type -> aiserver.v1.WatchGrokBotUserComputerRequestsEvent
+	27, // 65: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:output_type -> aiserver.v1.PollGrokBotUserComputerRequestsResponse
+	11, // 66: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:output_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
+	53, // 67: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:output_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
+	65, // 68: aiserver.v1.McpToolService.AddMcpServer:output_type -> aiserver.v1.AddMcpServerResponse
+	67, // 69: aiserver.v1.McpToolService.DeleteMcpServer:output_type -> aiserver.v1.DeleteMcpServerResponse
+	61, // 70: aiserver.v1.DashboardService.GetMcpConfig:output_type -> aiserver.v1.GetMcpConfigResponse
+	58, // 71: aiserver.v1.DashboardService.GetUserPrivacyMode:output_type -> aiserver.v1.GetUserPrivacyModeResponse
+	4,  // 72: aiserver.v1.DashboardService.GetMe:output_type -> aiserver.v1.GetMeResponse
+	6,  // 73: aiserver.v1.DashboardService.RegisterSandMachine:output_type -> aiserver.v1.RegisterSandMachineResponse
+	9,  // 74: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:output_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
+	63, // [63:75] is the sub-list for method output_type
+	51, // [51:63] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_aiserver_v1_grokbot_proto_init() }
@@ -5004,15 +5721,20 @@ func file_aiserver_v1_grokbot_proto_init() {
 	file_aiserver_v1_grokbot_proto_msgTypes[47].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[53].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[54].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[56].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[61].OneofWrappers = []any{
+		(*AddMcpServerResponse_Added)(nil),
+		(*AddMcpServerResponse_Refused)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aiserver_v1_grokbot_proto_rawDesc), len(file_aiserver_v1_grokbot_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   58,
+			NumEnums:      4,
+			NumMessages:   68,
 			NumExtensions: 0,
-			NumServices:   2,
+			NumServices:   3,
 		},
 		GoTypes:           file_aiserver_v1_grokbot_proto_goTypes,
 		DependencyIndexes: file_aiserver_v1_grokbot_proto_depIdxs,

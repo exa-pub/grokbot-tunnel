@@ -23,6 +23,8 @@ const _ = connect.IsAtLeastVersion1_13_0
 const (
 	// GrokBotServiceName is the fully-qualified name of the GrokBotService service.
 	GrokBotServiceName = "aiserver.v1.GrokBotService"
+	// McpToolServiceName is the fully-qualified name of the McpToolService service.
+	McpToolServiceName = "aiserver.v1.McpToolService"
 	// DashboardServiceName is the fully-qualified name of the DashboardService service.
 	DashboardServiceName = "aiserver.v1.DashboardService"
 )
@@ -50,6 +52,15 @@ const (
 	// GrokBotServiceWithdrawGrokBotUserComputerPresenceProcedure is the fully-qualified name of the
 	// GrokBotService's WithdrawGrokBotUserComputerPresence RPC.
 	GrokBotServiceWithdrawGrokBotUserComputerPresenceProcedure = "/aiserver.v1.GrokBotService/WithdrawGrokBotUserComputerPresence"
+	// McpToolServiceAddMcpServerProcedure is the fully-qualified name of the McpToolService's
+	// AddMcpServer RPC.
+	McpToolServiceAddMcpServerProcedure = "/aiserver.v1.McpToolService/AddMcpServer"
+	// McpToolServiceDeleteMcpServerProcedure is the fully-qualified name of the McpToolService's
+	// DeleteMcpServer RPC.
+	McpToolServiceDeleteMcpServerProcedure = "/aiserver.v1.McpToolService/DeleteMcpServer"
+	// DashboardServiceGetMcpConfigProcedure is the fully-qualified name of the DashboardService's
+	// GetMcpConfig RPC.
+	DashboardServiceGetMcpConfigProcedure = "/aiserver.v1.DashboardService/GetMcpConfig"
 	// DashboardServiceGetUserPrivacyModeProcedure is the fully-qualified name of the DashboardService's
 	// GetUserPrivacyMode RPC.
 	DashboardServiceGetUserPrivacyModeProcedure = "/aiserver.v1.DashboardService/GetUserPrivacyMode"
@@ -241,8 +252,105 @@ func (UnimplementedGrokBotServiceHandler) WithdrawGrokBotUserComputerPresence(co
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence is not implemented"))
 }
 
+// McpToolServiceClient is a client for the aiserver.v1.McpToolService service.
+type McpToolServiceClient interface {
+	AddMcpServer(context.Context, *connect.Request[v1.AddMcpServerRequest]) (*connect.Response[v1.AddMcpServerResponse], error)
+	DeleteMcpServer(context.Context, *connect.Request[v1.DeleteMcpServerRequest]) (*connect.Response[v1.DeleteMcpServerResponse], error)
+}
+
+// NewMcpToolServiceClient constructs a client for the aiserver.v1.McpToolService service. By
+// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
+// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
+// connect.WithGRPC() or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewMcpToolServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) McpToolServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	mcpToolServiceMethods := v1.File_aiserver_v1_grokbot_proto.Services().ByName("McpToolService").Methods()
+	return &mcpToolServiceClient{
+		addMcpServer: connect.NewClient[v1.AddMcpServerRequest, v1.AddMcpServerResponse](
+			httpClient,
+			baseURL+McpToolServiceAddMcpServerProcedure,
+			connect.WithSchema(mcpToolServiceMethods.ByName("AddMcpServer")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMcpServer: connect.NewClient[v1.DeleteMcpServerRequest, v1.DeleteMcpServerResponse](
+			httpClient,
+			baseURL+McpToolServiceDeleteMcpServerProcedure,
+			connect.WithSchema(mcpToolServiceMethods.ByName("DeleteMcpServer")),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// mcpToolServiceClient implements McpToolServiceClient.
+type mcpToolServiceClient struct {
+	addMcpServer    *connect.Client[v1.AddMcpServerRequest, v1.AddMcpServerResponse]
+	deleteMcpServer *connect.Client[v1.DeleteMcpServerRequest, v1.DeleteMcpServerResponse]
+}
+
+// AddMcpServer calls aiserver.v1.McpToolService.AddMcpServer.
+func (c *mcpToolServiceClient) AddMcpServer(ctx context.Context, req *connect.Request[v1.AddMcpServerRequest]) (*connect.Response[v1.AddMcpServerResponse], error) {
+	return c.addMcpServer.CallUnary(ctx, req)
+}
+
+// DeleteMcpServer calls aiserver.v1.McpToolService.DeleteMcpServer.
+func (c *mcpToolServiceClient) DeleteMcpServer(ctx context.Context, req *connect.Request[v1.DeleteMcpServerRequest]) (*connect.Response[v1.DeleteMcpServerResponse], error) {
+	return c.deleteMcpServer.CallUnary(ctx, req)
+}
+
+// McpToolServiceHandler is an implementation of the aiserver.v1.McpToolService service.
+type McpToolServiceHandler interface {
+	AddMcpServer(context.Context, *connect.Request[v1.AddMcpServerRequest]) (*connect.Response[v1.AddMcpServerResponse], error)
+	DeleteMcpServer(context.Context, *connect.Request[v1.DeleteMcpServerRequest]) (*connect.Response[v1.DeleteMcpServerResponse], error)
+}
+
+// NewMcpToolServiceHandler builds an HTTP handler from the service implementation. It returns the
+// path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewMcpToolServiceHandler(svc McpToolServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	mcpToolServiceMethods := v1.File_aiserver_v1_grokbot_proto.Services().ByName("McpToolService").Methods()
+	mcpToolServiceAddMcpServerHandler := connect.NewUnaryHandler(
+		McpToolServiceAddMcpServerProcedure,
+		svc.AddMcpServer,
+		connect.WithSchema(mcpToolServiceMethods.ByName("AddMcpServer")),
+		connect.WithHandlerOptions(opts...),
+	)
+	mcpToolServiceDeleteMcpServerHandler := connect.NewUnaryHandler(
+		McpToolServiceDeleteMcpServerProcedure,
+		svc.DeleteMcpServer,
+		connect.WithSchema(mcpToolServiceMethods.ByName("DeleteMcpServer")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/aiserver.v1.McpToolService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case McpToolServiceAddMcpServerProcedure:
+			mcpToolServiceAddMcpServerHandler.ServeHTTP(w, r)
+		case McpToolServiceDeleteMcpServerProcedure:
+			mcpToolServiceDeleteMcpServerHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedMcpToolServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedMcpToolServiceHandler struct{}
+
+func (UnimplementedMcpToolServiceHandler) AddMcpServer(context.Context, *connect.Request[v1.AddMcpServerRequest]) (*connect.Response[v1.AddMcpServerResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.McpToolService.AddMcpServer is not implemented"))
+}
+
+func (UnimplementedMcpToolServiceHandler) DeleteMcpServer(context.Context, *connect.Request[v1.DeleteMcpServerRequest]) (*connect.Response[v1.DeleteMcpServerResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.McpToolService.DeleteMcpServer is not implemented"))
+}
+
 // DashboardServiceClient is a client for the aiserver.v1.DashboardService service.
 type DashboardServiceClient interface {
+	GetMcpConfig(context.Context, *connect.Request[v1.GetMcpConfigRequest]) (*connect.Response[v1.GetMcpConfigResponse], error)
 	GetUserPrivacyMode(context.Context, *connect.Request[v1.GetUserPrivacyModeRequest]) (*connect.Response[v1.GetUserPrivacyModeResponse], error)
 	GetMe(context.Context, *connect.Request[v1.GetMeRequest]) (*connect.Response[v1.GetMeResponse], error)
 	RegisterSandMachine(context.Context, *connect.Request[v1.RegisterSandMachineRequest]) (*connect.Response[v1.RegisterSandMachineResponse], error)
@@ -260,6 +368,12 @@ func NewDashboardServiceClient(httpClient connect.HTTPClient, baseURL string, op
 	baseURL = strings.TrimRight(baseURL, "/")
 	dashboardServiceMethods := v1.File_aiserver_v1_grokbot_proto.Services().ByName("DashboardService").Methods()
 	return &dashboardServiceClient{
+		getMcpConfig: connect.NewClient[v1.GetMcpConfigRequest, v1.GetMcpConfigResponse](
+			httpClient,
+			baseURL+DashboardServiceGetMcpConfigProcedure,
+			connect.WithSchema(dashboardServiceMethods.ByName("GetMcpConfig")),
+			connect.WithClientOptions(opts...),
+		),
 		getUserPrivacyMode: connect.NewClient[v1.GetUserPrivacyModeRequest, v1.GetUserPrivacyModeResponse](
 			httpClient,
 			baseURL+DashboardServiceGetUserPrivacyModeProcedure,
@@ -289,10 +403,16 @@ func NewDashboardServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // dashboardServiceClient implements DashboardServiceClient.
 type dashboardServiceClient struct {
+	getMcpConfig                         *connect.Client[v1.GetMcpConfigRequest, v1.GetMcpConfigResponse]
 	getUserPrivacyMode                   *connect.Client[v1.GetUserPrivacyModeRequest, v1.GetUserPrivacyModeResponse]
 	getMe                                *connect.Client[v1.GetMeRequest, v1.GetMeResponse]
 	registerSandMachine                  *connect.Client[v1.RegisterSandMachineRequest, v1.RegisterSandMachineResponse]
 	updateSandMachineLocalToolPermission *connect.Client[v1.UpdateSandMachineLocalToolPermissionRequest, v1.UpdateSandMachineLocalToolPermissionResponse]
+}
+
+// GetMcpConfig calls aiserver.v1.DashboardService.GetMcpConfig.
+func (c *dashboardServiceClient) GetMcpConfig(ctx context.Context, req *connect.Request[v1.GetMcpConfigRequest]) (*connect.Response[v1.GetMcpConfigResponse], error) {
+	return c.getMcpConfig.CallUnary(ctx, req)
 }
 
 // GetUserPrivacyMode calls aiserver.v1.DashboardService.GetUserPrivacyMode.
@@ -318,6 +438,7 @@ func (c *dashboardServiceClient) UpdateSandMachineLocalToolPermission(ctx contex
 
 // DashboardServiceHandler is an implementation of the aiserver.v1.DashboardService service.
 type DashboardServiceHandler interface {
+	GetMcpConfig(context.Context, *connect.Request[v1.GetMcpConfigRequest]) (*connect.Response[v1.GetMcpConfigResponse], error)
 	GetUserPrivacyMode(context.Context, *connect.Request[v1.GetUserPrivacyModeRequest]) (*connect.Response[v1.GetUserPrivacyModeResponse], error)
 	GetMe(context.Context, *connect.Request[v1.GetMeRequest]) (*connect.Response[v1.GetMeResponse], error)
 	RegisterSandMachine(context.Context, *connect.Request[v1.RegisterSandMachineRequest]) (*connect.Response[v1.RegisterSandMachineResponse], error)
@@ -331,6 +452,12 @@ type DashboardServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	dashboardServiceMethods := v1.File_aiserver_v1_grokbot_proto.Services().ByName("DashboardService").Methods()
+	dashboardServiceGetMcpConfigHandler := connect.NewUnaryHandler(
+		DashboardServiceGetMcpConfigProcedure,
+		svc.GetMcpConfig,
+		connect.WithSchema(dashboardServiceMethods.ByName("GetMcpConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
 	dashboardServiceGetUserPrivacyModeHandler := connect.NewUnaryHandler(
 		DashboardServiceGetUserPrivacyModeProcedure,
 		svc.GetUserPrivacyMode,
@@ -357,6 +484,8 @@ func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.Han
 	)
 	return "/aiserver.v1.DashboardService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case DashboardServiceGetMcpConfigProcedure:
+			dashboardServiceGetMcpConfigHandler.ServeHTTP(w, r)
 		case DashboardServiceGetUserPrivacyModeProcedure:
 			dashboardServiceGetUserPrivacyModeHandler.ServeHTTP(w, r)
 		case DashboardServiceGetMeProcedure:
@@ -373,6 +502,10 @@ func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.Han
 
 // UnimplementedDashboardServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDashboardServiceHandler struct{}
+
+func (UnimplementedDashboardServiceHandler) GetMcpConfig(context.Context, *connect.Request[v1.GetMcpConfigRequest]) (*connect.Response[v1.GetMcpConfigResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.DashboardService.GetMcpConfig is not implemented"))
+}
 
 func (UnimplementedDashboardServiceHandler) GetUserPrivacyMode(context.Context, *connect.Request[v1.GetUserPrivacyModeRequest]) (*connect.Response[v1.GetUserPrivacyModeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.DashboardService.GetUserPrivacyMode is not implemented"))

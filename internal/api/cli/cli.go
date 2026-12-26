@@ -33,6 +33,11 @@ type App interface {
 	Install(ctx context.Context, opts install.Options, out io.Writer) error
 	Uninstall(ctx context.Context, out io.Writer) error
 	Update(ctx context.Context, opts selfupdate.Options, out io.Writer) error
+	Status(ctx context.Context, out io.Writer) error
+	AddMcp(ctx context.Context, opts McpAddOptions, out io.Writer) error
+	RemoveMcp(ctx context.Context, opts McpOptions, out io.Writer) error
+	ListMcp(ctx context.Context, out io.Writer) error
+	GetMcp(ctx context.Context, opts McpOptions, out io.Writer) error
 }
 
 // LoginOptions configure App.Login.
@@ -95,6 +100,8 @@ func NewRoot(a App) *cobra.Command {
 		newInstallCommand(a, &clientVersion),
 		newUninstallCommand(a),
 		newUpdateCommand(a),
+		newStatusCommand(a),
+		newMcpCommand(a, &clientVersion),
 	)
 	return root
 }

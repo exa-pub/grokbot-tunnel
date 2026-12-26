@@ -131,6 +131,51 @@ grokbot-tunnel update
 restarts the service. `--check` only shows the versions; `--force` reinstalls
 the same version or downgrades; `--no-restart` leaves the service alone.
 
+## Status
+
+```sh
+grokbot-tunnel status
+```
+
+shows the account, whether the service runs and is connected to Grok Bot, the
+root and permission in use, and the local MCP servers.
+
+## Local MCP servers
+
+Grok Bot can use MCP servers that run on this computer, like the local
+connectors of the desktop app. The commands work like `claude mcp`:
+
+```sh
+# a server the tunnel starts with a command
+grokbot-tunnel mcp add files -- npx -y @modelcontextprotocol/server-filesystem ~/docs
+
+# with a secret; "-e NAME" alone takes the value from your shell
+grokbot-tunnel mcp add github -e GITHUB_TOKEN -- github-mcp-server stdio
+
+# a server that already listens on this computer
+grokbot-tunnel mcp add notes http://localhost:3000/mcp -H "Authorization: Bearer TOKEN"
+
+grokbot-tunnel mcp list
+grokbot-tunnel mcp get files
+grokbot-tunnel mcp remove files
+```
+
+- `add` saves the server on this computer and adds a connector of the same
+  name to your Grok Bot account; `remove` undoes both. A running tunnel
+  notices the change within a second or two, without a restart or reconnect,
+  and restarts only the servers that changed.
+- The configuration is `~/.grok/bot-tunnel/mcp.json`, in the `mcpServers`
+  format of other MCP clients; you can edit it by hand. Values given with
+  `-e` and `-H` are kept apart in `mcp-secrets.json`; both files are readable
+  only by you.
+- Grok Bot gets the servers' names, their tools and the tools' answers. The
+  command, its arguments and the secrets stay on this computer; the connector
+  in your account shows a placeholder URL (`http://localhost:1/...`) that
+  nothing listens on.
+- Servers run while the tunnel runs, in `--root` and with the environment of
+  the tunnel, and are started again when they end. A server that listens on a
+  URL must be on this computer; add remote ones in Grok Bot itself.
+
 ## Run in the foreground
 
 `connect` runs the tunnel in your terminal until you press Ctrl-C, without a
@@ -159,6 +204,7 @@ tunnel runs per user at a time, so stop the service first
   Uploads and downloads do not go through symbolic links below `--root`: like
   the desktop app, they are refused, and the agent is told to use the file's
   real path. Reads, listings and commands follow links as usual.
+- The tools of the [MCP servers](#local-mcp-servers) you add.
 - Names of Codex and Claude Code skills, MCP servers, plugins and commands, with
   keys, links, emails and paths removed.
 
@@ -168,6 +214,12 @@ tunnel runs per user at a time, so stop the service first
   commands start in it unless the agent asks for another directory, and can
   access anything you can. Codex and Claude Code
   settings are read from the home directory even if it is outside `--root`.
+- `mcp add` allows the tunnel to run that command. Grok Bot can use only the
+  MCP servers you configured on this computer: a command or URL that comes
+  with a request is ignored. `--permission` applies to their tools as well,
+  and `--root` does not limit them. Values of `-H`, and of `-e` variables
+  named like secrets (`*_TOKEN`, `*_KEY`, ...), are blanked out if a server
+  repeats them in an answer.
 - There is no sandbox. A command that Grok Bot asks to run in one (no network,
   or writes only below a directory) is refused, not run without it; the
   desktop app on Linux does the same.

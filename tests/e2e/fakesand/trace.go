@@ -57,6 +57,12 @@ func (s *Server) enter(rpc string, header http.Header, request proto.Message) er
 	defer s.mu.Unlock()
 	s.calls = append(s.calls, Call{RPC: rpc, Header: header.Clone(), Request: proto.Clone(request)})
 	s.signal()
+	return s.failure(rpc)
+}
+
+// failure returns the failure a call of rpc was told to answer with, if any;
+// s.mu must be held.
+func (s *Server) failure(rpc string) error {
 	if codes := s.failures[rpc]; len(codes) > 0 {
 		s.failures[rpc] = codes[1:]
 		return connect.NewError(codes[0], nil)

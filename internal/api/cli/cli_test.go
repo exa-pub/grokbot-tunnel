@@ -17,6 +17,8 @@ import (
 type recorder struct {
 	connect ConnectOptions
 	install install.Options
+	added   McpAddOptions
+	calls   []string
 }
 
 func (r *recorder) Login(context.Context, LoginOptions, io.Writer) error { return nil }
@@ -34,6 +36,28 @@ func (r *recorder) Install(_ context.Context, opts install.Options, _ io.Writer)
 func (r *recorder) Uninstall(context.Context, io.Writer) error { return nil }
 
 func (r *recorder) Update(context.Context, selfupdate.Options, io.Writer) error { return nil }
+
+func (r *recorder) Status(context.Context, io.Writer) error { return r.called("status") }
+
+func (r *recorder) AddMcp(_ context.Context, opts McpAddOptions, _ io.Writer) error {
+	r.added = opts
+	return r.called("add")
+}
+
+func (r *recorder) RemoveMcp(_ context.Context, opts McpOptions, _ io.Writer) error {
+	return r.called("remove " + opts.Name)
+}
+
+func (r *recorder) ListMcp(context.Context, io.Writer) error { return r.called("list") }
+
+func (r *recorder) GetMcp(_ context.Context, opts McpOptions, _ io.Writer) error {
+	return r.called("get " + opts.Name)
+}
+
+func (r *recorder) called(what string) error {
+	r.calls = append(r.calls, what)
+	return nil
+}
 
 // --label is trimmed and cut to 100 code points, like the desktop's label.
 func TestLabelNormalized(t *testing.T) {

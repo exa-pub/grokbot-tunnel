@@ -22,6 +22,7 @@ type request struct {
 	msg      *agentv1.ExecServerMessage // empty unless the frame is an exec
 	execCase string                     // the desktop's case of an exec, "" if none
 	action   string                     // shown in the permission prompt; "" for an unsupported exec
+	mcp      frames.DesktopMcpOp        // a desktop MCP operation
 	approved bool                       // authorized by the server
 }
 
@@ -58,9 +59,13 @@ func parse(f *aiserverv1.GrokBotUserComputerRequestFrame) (request, error) {
 	case *aiserverv1.GrokBotUserComputerRequestFrame_LocalTool:
 		return r, frames.NoLocalTool(v.LocalTool.GetToolId())
 	case *aiserverv1.GrokBotUserComputerRequestFrame_DesktopMcpOp:
-		// The desktop asks for permission first and then finds no host;
-		// without a host nothing could run, so the user is not asked.
-		return r, frames.ErrNoDesktopMcpHost
+		op, ok := frames.ParseDesktopMcpOp(v.DesktopMcpOp.GetOpJson())
+		if !ok {
+			return r, frames.ErrUnknownFrame
+		}
+		r.mcp = op
+		r.action = describeMcp(op)
+		auth = v.DesktopMcpOp
 	default:
 		// A Messages operation; unknown kinds of frames were answered above.
 		return r, frames.ErrMessagesOff
@@ -79,7 +84,7 @@ func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputer
 		return nil // handled by the scheduler
 	}
 	defer log.Printf("request %s finished", f.RequestId)
-	req, err := parse(f)
+	req, err := e.parse(f)
 	if err == nil {
 		if req.action != "" {
 			log.Printf("request %s: %s", f.RequestId, req.action)
@@ -105,6 +110,9 @@ func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputer
 	}
 	if f.GetExec() != nil {
 		return e.controlled(ctx, f, req, sink)
+	}
+	if f.GetDesktopMcpOp() != nil {
+		return sink(frames.DesktopMcpResult(f.RequestId, e.Mcp.Do(ctx, req.mcp)))
 	}
 	if err = e.run(ctx, f, sink); err != nil {
 		return frames.Reject(f, err, sink)
@@ -231,4 +239,15 @@ func (e *Executor) cwdState(msg *agentv1.ExecServerMessage) *string {
 		return proto.String("unset")
 	}
 	return e.root.CwdState(path)
+}
+
+// parse is the function parse, but refuses what this executor cannot run.
+func (e *Executor) parse(f *aiserverv1.GrokBotUserComputerRequestFrame) (request, error) {
+	r, err := parse(f)
+	if err == nil && f.GetDesktopMcpOp() != nil && e.Mcp == nil {
+		// The desktop asks for permission first and then finds no host;
+		// without a host nothing could run, so the user is not asked.
+		err = frames.ErrNoDesktopMcpHost
+	}
+	return r, err
 }

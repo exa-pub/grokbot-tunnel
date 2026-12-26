@@ -82,7 +82,28 @@ func (App) Update(ctx context.Context, opts selfupdate.Options, out io.Writer) e
 	return selfupdate.Run(ctx, opts, out)
 }
 
-// env holds what both workflows need.
+// AddMcp configures a local MCP server; see AddMcp.
+func (App) AddMcp(ctx context.Context, opts cli.McpAddOptions, out io.Writer) error {
+	return AddMcp(ctx, opts, out)
+}
+
+// RemoveMcp removes a local MCP server; see RemoveMcp.
+func (App) RemoveMcp(ctx context.Context, opts cli.McpOptions, out io.Writer) error {
+	return RemoveMcp(ctx, opts, out)
+}
+
+// ListMcp lists the local MCP servers; see ListMcp.
+func (App) ListMcp(_ context.Context, out io.Writer) error { return ListMcp(out) }
+
+// GetMcp shows one local MCP server; see GetMcp.
+func (App) GetMcp(_ context.Context, opts cli.McpOptions, out io.Writer) error {
+	return GetMcp(opts.Name, out)
+}
+
+// Status shows what the tunnel is doing; see Status.
+func (App) Status(ctx context.Context, out io.Writer) error { return Status(ctx, out) }
+
+// env holds what the workflows need.
 type env struct {
 	store    *staterepo.Store
 	machine  entity.Machine
@@ -143,6 +164,7 @@ type user struct {
 	tokens    *tokens.TokenSource
 	dashboard rpc.DashboardServiceClient
 	grokbot   rpc.GrokBotServiceClient
+	mcpTools  rpc.McpToolServiceClient
 }
 
 func (e *env) user(identity entity.Identity) *user {
@@ -153,6 +175,7 @@ func (e *env) user(identity entity.Identity) *user {
 		tokens:    tokens,
 		dashboard: rpc.NewDashboardServiceClient(e.rpc, e.base, userOptions(tokens)...),
 		grokbot:   rpc.NewGrokBotServiceClient(e.rpc, e.base, userOptions(tokens)...),
+		mcpTools:  rpc.NewMcpToolServiceClient(e.rpc, e.base, userOptions(tokens)...),
 	}
 	// Ghost mode depends on the account, so look it up as this user.
 	e.privacy.Client = rpc.NewDashboardServiceClient(e.lookup, e.base, userOptions(tokens)...)

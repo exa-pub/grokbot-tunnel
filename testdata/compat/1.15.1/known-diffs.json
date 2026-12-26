@@ -170,22 +170,24 @@
   {
     "scenario": "dispatch/desktop-mcp-parsed",
     "path": "requests/*/0/desktopMcpResult/resultJson",
-    "go": "{\"kind\":\"error\",\"error\":\"Desktop MCP host is not available on this computer.\"}",
-    "reason": "A desktop MCP operation the desktop parses (local connectors, since 1.9): the desktop runs it on its desktop MCP host, here with servers that cannot start; grokbot-tunnel has no host and answers as the desktop does without one, without asking the user. Pinning grokbot-tunnel's answer makes an operation it does not parse a new difference."
+    "go": "{\"kind\":\"listed\",\"servers\":[{\"serverIdentifier\":\"a\",\"status\":\"error\",\"statusDetail\":\"Desktop MCP server \\\"a\\\" is not configured.\",\"tools\":[]},{\"serverIdentifier\":\"b\",\"status\":\"error\",\"statusDetail\":\"Desktop MCP server \\\"b\\\" is not configured.\",\"tools\":[]}]}",
+    "reason": "A desktop MCP operation the desktop parses (local connectors, since 1.9). The desktop runs the server whose configuration comes with the request, or misses its secrets or its fingerprint; grokbot-tunnel runs only the servers of its own mcp.json, none here, and ignores that configuration. Pinning grokbot-tunnel's answer makes an operation it does not parse a new difference."
   },
   {
-    "scenario": "channel/hello-*",
-    "path": "hello/capabilities/desktopMcp",
-    "reason": "The desktop has a desktop MCP host and announces it (since 1.9); grokbot-tunnel has none and does not."
+    "scenario": "dispatch/desktop-mcp-parsed",
+    "path": "requests/*/0/desktopMcpResult/resultJson",
+    "go": "{\"kind\":\"tool_error\",\"error\":\"Desktop MCP server \\\"a\\\" is not configured.\"}",
+    "reason": "A desktop MCP operation the desktop parses (local connectors, since 1.9). The desktop runs the server whose configuration comes with the request, or misses its secrets or its fingerprint; grokbot-tunnel runs only the servers of its own mcp.json, none here, and ignores that configuration. Pinning grokbot-tunnel's answer makes an operation it does not parse a new difference."
   },
   {
-    "scenario": "channel/hello-*",
-    "path": "hello/capabilities/desktopMcpConfigFingerprint",
-    "reason": "What the desktop's desktop MCP host can do (fingerprints of connector configurations, since 1.14), announced with the host; grokbot-tunnel has no host."
+    "scenario": "dispatch/desktop-mcp-parsed",
+    "path": "requests/*/0/desktopMcpResult/resultJson",
+    "go": "{\"kind\":\"resource_error\",\"error\":\"Desktop MCP server \\\"a\\\" is not configured.\"}",
+    "reason": "A desktop MCP operation the desktop parses (local connectors, since 1.9). The desktop runs the server whose configuration comes with the request, or misses its secrets or its fingerprint; grokbot-tunnel runs only the servers of its own mcp.json, none here, and ignores that configuration. Pinning grokbot-tunnel's answer makes an operation it does not parse a new difference."
   },
   {
     "scenario": "channel/hello-*",
     "path": "hello/capabilities/desktopMcpSandbox",
-    "reason": "What the desktop's desktop MCP host can do (a sandbox for connectors, since 1.14), announced with the host; grokbot-tunnel has no host."
+    "reason": "The desktop's desktop MCP host can run a connector in a sandbox (since 1.14); grokbot-tunnel's cannot and does not announce it."
   }
 ]

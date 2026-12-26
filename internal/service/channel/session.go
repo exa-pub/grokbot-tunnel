@@ -308,10 +308,12 @@ drain:
 	case watch.Redial:
 		s.startWatch() // announces the new standing mode
 	case watch.Drop:
+		s.pv.watchChanged(false, s.serverAuthority)
 		if s.watchCancel != nil {
 			s.watchCancel()
 		}
 	case watch.Renew:
+		s.pv.watchChanged(false, s.serverAuthority)
 		if s.watchCancel != nil {
 			s.watchCancel()
 		}
@@ -336,12 +338,14 @@ func (s *session) onEvent(ev watched) {
 	switch {
 	case out.Stale:
 	case out.Ended:
+		s.pv.watchChanged(false, s.serverAuthority)
 		s.invalidate("", ev.err)
 		log.Printf("watch: %v; reconnecting", ev.err)
 	case out.Connected:
 		// Like the desktop, poll at once, whatever failed before.
 		s.poll.Reset()
 		s.cred.Connected()
+		s.pv.watchChanged(true, s.serverAuthority)
 		log.Printf("connected as %s (%s)", s.pv.label(), s.pv.Machine.MachineID)
 		if !s.connected {
 			s.connected = true

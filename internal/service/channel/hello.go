@@ -28,6 +28,13 @@ func (pv *Provider) hello(c entity.Credential, standing string) *aiserverv1.Grok
 	}
 	setup := true
 	generation := int32(5)
+	capabilities := &aiserverv1.GrokBotUserComputerCapabilities{AiToolSetup: &setup, MessagesOpGeneration: &generation}
+	if pv.DesktopMcp {
+		// Always the same, with or without servers: Grok Bot reads it when
+		// the stream starts, and servers can be added later. The sandbox of
+		// the desktop's host is not announced.
+		capabilities.DesktopMcp, capabilities.DesktopMcpConfigFingerprint = &setup, &setup
+	}
 	return &aiserverv1.GrokBotUserComputerHello{
 		Label:               pv.label(),
 		LocalRoot:           pv.LocalRoot,
@@ -35,7 +42,7 @@ func (pv *Provider) hello(c entity.Credential, standing string) *aiserverv1.Grok
 		Standing:            standing,
 		Variant:             "sand",
 		ServerAuthoritative: c.ServerAuthoritative,
-		Capabilities:        &aiserverv1.GrokBotUserComputerCapabilities{AiToolSetup: &setup, MessagesOpGeneration: &generation},
+		Capabilities:        capabilities,
 	}
 }
 

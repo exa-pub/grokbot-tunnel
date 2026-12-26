@@ -13,8 +13,7 @@ import (
 
 // ErrNoDesktopMcpHost answers a desktop MCP operation (local connectors,
 // since 1.9) in the desktop's words for a computer without a desktop MCP
-// host, as every Linux computer of ours is: the hello does not announce
-// desktop_mcp.
+// host: an executor that was given none.
 //
 //nolint:revive,staticcheck // user-facing sentence
 var ErrNoDesktopMcpHost = errors.New("Desktop MCP host is not available on this computer.")
@@ -26,6 +25,49 @@ func desktopMcpResult(err error) *aiserverv1.GrokBotUserComputerDesktopMcpResult
 		Kind  string `json:"kind"`
 		Error string `json:"error"`
 	}{"error", err.Error()})}
+}
+
+// DesktopMcpResult answers a desktop MCP operation with result, which is
+// encoded as JSON.
+func DesktopMcpResult(requestID string, result any) *aiserverv1.GrokBotUserComputerResponseFrame {
+	return &aiserverv1.GrokBotUserComputerResponseFrame{
+		RequestId: requestID,
+		Frame: &aiserverv1.GrokBotUserComputerResponseFrame_DesktopMcpResult{
+			DesktopMcpResult: &aiserverv1.GrokBotUserComputerDesktopMcpResult{ResultJson: jsonStringify(result)},
+		},
+	}
+}
+
+// Kinds of a DesktopMcpOp.
+const (
+	McpLoadAndList  = "load_and_list"
+	McpCallTool     = "call_tool"
+	McpReadResource = "read_resource"
+)
+
+// DesktopMcpOp is a parsed desktop MCP operation. The configurations and
+// fingerprints of servers it carries are checked but not kept: the tunnel
+// runs only the servers of its own configuration, by their names.
+type DesktopMcpOp struct {
+	Kind string `json:"kind"`
+	// Servers of a load_and_list.
+	Servers    []string `json:"serverIdentifiers"`
+	CachedOnly bool     `json:"cachedOnly"`
+	// Server of the other kinds.
+	Server string          `json:"serverIdentifier"`
+	Tool   string          `json:"toolName"`
+	Args   json.RawMessage `json:"args"`
+	URI    string          `json:"uri"`
+}
+
+// ParseDesktopMcpOp parses opJSON, reporting whether it is an operation that
+// the desktop would run.
+func ParseDesktopMcpOp(opJSON string) (DesktopMcpOp, bool) {
+	var op DesktopMcpOp
+	if !desktopMcpOp(opJSON) || json.Unmarshal([]byte(opJSON), &op) != nil {
+		return DesktopMcpOp{}, false
+	}
+	return op, true
 }
 
 // jsonStringify encodes v like JavaScript's JSON.stringify: without escaping
@@ -76,12 +118,12 @@ func desktopMcpOp(opJSON string) bool {
 		return false
 	}
 	switch kind {
-	case "load_and_list":
+	case McpLoadAndList:
 		return loadAndList(op)
-	case "call_tool":
+	case McpCallTool:
 		_, args := object(op["args"])
 		return mcpTarget(op) && stringIn(op["toolName"], 1, maxMcpName) && args
-	case "read_resource":
+	case McpReadResource:
 		return mcpTarget(op) && stringIn(op["uri"], 1, maxMcpURI)
 	}
 	return false

@@ -85,6 +85,12 @@ type Provider struct {
 	// OnConnected, if set, is called once, when the server first accepts the
 	// computer on the watch stream.
 	OnConnected func()
+	// OnWatch, if set, is called when the server accepts the computer on a
+	// watch stream and when that stream is lost; serverManaged is whether
+	// Grok Bot decides on permissions.
+	OnWatch func(connected, serverManaged bool)
+	// DesktopMcp announces that Handler runs desktop MCP operations.
+	DesktopMcp bool
 	// CloseIdle, if set, closes the idle connections of Channel. It is called
 	// when the watch stream went silent, as the desktop renews its client
 	// then, so that polls and submits do not reuse dead connections.
@@ -169,6 +175,12 @@ func (pv *Provider) random(d time.Duration) time.Duration {
 		return pv.Jitter(d)
 	}
 	return time.Duration(rand.Int64N(int64(d) + 1)) //nolint:gosec // jitter needs no cryptographic randomness
+}
+
+func (pv *Provider) watchChanged(connected, serverManaged bool) {
+	if pv.OnWatch != nil {
+		pv.OnWatch(connected, serverManaged)
+	}
 }
 
 // closeIdle closes the idle connections of the channel, if it can.

@@ -358,7 +358,14 @@ rpc SubmitGrokBotUserComputerResponses(SubmitGrokBotUserComputerResponsesRequest
 rpc WithdrawGrokBotUserComputerPresence(WithdrawGrokBotUserComputerPresenceRequest) returns (WithdrawGrokBotUserComputerPresenceResponse);
 }
 
+// The user's connectors (MCP servers). SetMcpConfig is left out on purpose: it
+// replaces the whole list, while the values GetMcpConfig returns are redacted.
+service McpToolService {
+rpc AddMcpServer(AddMcpServerRequest) returns (AddMcpServerResponse);
+rpc DeleteMcpServer(DeleteMcpServerRequest) returns (DeleteMcpServerResponse);
+}
 service DashboardService {
+rpc GetMcpConfig(GetMcpConfigRequest) returns (GetMcpConfigResponse);
  rpc GetUserPrivacyMode(GetUserPrivacyModeRequest) returns (GetUserPrivacyModeResponse);
 rpc GetMe(GetMeRequest) returns (GetMeResponse);
 rpc RegisterSandMachine(RegisterSandMachineRequest) returns (RegisterSandMachineResponse);
@@ -387,4 +394,60 @@ enum PrivacyMode {
   PRIVACY_MODE_NO_TRAINING = 2;
   PRIVACY_MODE_USAGE_DATA_TRAINING_ALLOWED = 3;
   PRIVACY_MODE_USAGE_CODEBASE_TRAINING_ALLOWED = 4;
+}
+
+message GetMcpConfigRequest {
+  bool team_scope = 1;
+  int32 team_id = 2;
+  bool redact_secrets = 3;
+  bool expand_plugin_variables = 4;
+  bool local_override_rows_only = 5;
+}
+message McpServerMetadata {
+  optional int64 plugin_id = 1;
+  int64 server_id = 2;
+}
+message GetMcpConfigResponse {
+  string config_json = 1;
+  map<string, .aiserver.v1.McpServerMetadata> server_metadata_by_name = 2;
+}
+enum McpServerSurface {
+  MCP_SERVER_SURFACE_UNSPECIFIED = 0;
+  MCP_SERVER_SURFACE_GROK_BOT = 5;
+}
+message AddMcpServerRequest {
+  string name = 1;
+  string server_config_json = 2;
+  .aiserver.v1.McpServerSurface surface = 3;
+}
+enum AddMcpServerRefusalReason {
+  ADD_MCP_SERVER_REFUSAL_REASON_UNSPECIFIED = 0;
+  ADD_MCP_SERVER_REFUSAL_REASON_NAME_TAKEN = 1;
+  ADD_MCP_SERVER_REFUSAL_REASON_URL_TAKEN = 2;
+  ADD_MCP_SERVER_REFUSAL_REASON_URL_PROVIDED = 3;
+  ADD_MCP_SERVER_REFUSAL_REASON_TEAM_POLICY = 4;
+  ADD_MCP_SERVER_REFUSAL_REASON_TEAM_CLIENT_PLACEMENT = 5;
+  ADD_MCP_SERVER_REFUSAL_REASON_LIMIT_REACHED = 6;
+}
+message AddMcpServerAdded {
+  int64 server_id = 1;
+  string name = 2;
+}
+message AddMcpServerRefused {
+  .aiserver.v1.AddMcpServerRefusalReason reason = 1;
+  string message = 2;
+  string existing_server_name = 3;
+}
+message AddMcpServerResponse {
+  oneof result {
+    .aiserver.v1.AddMcpServerAdded added = 1;
+    .aiserver.v1.AddMcpServerRefused refused = 2;
+  }
+}
+message DeleteMcpServerRequest {
+  int64 server_id = 1;
+  .aiserver.v1.McpServerSurface surface = 2;
+}
+message DeleteMcpServerResponse {
+  bool signed_out = 1;
 }

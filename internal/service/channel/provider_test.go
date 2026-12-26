@@ -3,6 +3,7 @@ package channel
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -206,6 +207,38 @@ func TestOnConnectedOnce(t *testing.T) {
 	gen = s.stream.Start(s.pv.now(), "always")
 	s.onEvent(watched{generation: gen, event: connectedEvent})
 	assert.Equal(t, 1, calls, "called again on reconnect")
+}
+
+// OnWatch follows the watch stream, for the status command.
+func TestOnWatch(t *testing.T) {
+	s := testSession(t)
+	var calls []string
+	s.pv.OnWatch = func(connected, managed bool) {
+		calls = append(calls, fmt.Sprintf("connected=%v managed=%v", connected, managed))
+	}
+	withCredential(s, "c", true)
+	s.serverAuthority = true
+	gen := s.stream.Start(s.pv.now(), "always")
+	assert.Empty(t, calls, "called before connected")
+	s.onEvent(watched{generation: gen, event: connectedEvent})
+	s.onEvent(watched{generation: gen, err: errors.New("lost")})
+	assert.Equal(t, []string{"connected=true managed=true", "connected=false managed=true"}, calls)
+	// The end of an older stream says nothing about the current one.
+	gen = s.stream.Start(s.pv.now(), "always")
+	s.onEvent(watched{generation: gen, event: connectedEvent})
+	s.onEvent(watched{generation: gen - 1, err: errors.New("lost")})
+	assert.Equal(t, "connected=true managed=true", calls[len(calls)-1])
+}
+
+// The hello announces local MCP servers only with a host for them, and never
+// the sandbox, which the tunnel does not have.
+func TestHelloDesktopMcp(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		c := (&Provider{DesktopMcp: enabled}).hello(entity.Credential{}, "").GetCapabilities()
+		assert.Equal(t, enabled, c.GetDesktopMcp())
+		assert.Equal(t, enabled, c.GetDesktopMcpConfigFingerprint())
+		assert.True(t, c.GetAiToolSetup())
+	}
 }
 
 // A stream that goes silent after connecting is renewed: the idle

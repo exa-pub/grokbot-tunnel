@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
+	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 )
 
 // outlives is added to the prompt for a command that can keep running after
@@ -35,6 +38,22 @@ func describe(msg *agentv1.ExecServerMessage) string {
 		return fmt.Sprintf("List %q", msg.GetLsArgs().Path)
 	}
 	return ""
+}
+
+// describeMcp describes a desktop MCP operation like the desktop, with every
+// string quoted.
+func describeMcp(op frames.DesktopMcpOp) string {
+	switch op.Kind {
+	case frames.McpCallTool:
+		return fmt.Sprintf("Run tool %q on local connector %q", op.Tool, entity.ConnectorName(op.Server))
+	case frames.McpReadResource:
+		return fmt.Sprintf("Read resource %q from local connector %q", op.URI, entity.ConnectorName(op.Server))
+	}
+	names := make([]string, 0, len(op.Servers))
+	for _, id := range op.Servers {
+		names = append(names, strconv.Quote(entity.ConnectorName(id)))
+	}
+	return "Connect local MCP server " + strings.Join(names, ", ") + outlives
 }
 
 // execCases are the cases of the desktop's ExecServerMessage, by their
