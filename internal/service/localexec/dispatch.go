@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"sync/atomic"
 
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -75,7 +76,7 @@ func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputer
 	switch f.Frame.(type) {
 	case *aiserverv1.GrokBotUserComputerRequestFrame_Cancel, *aiserverv1.GrokBotUserComputerRequestFrame_RetireApproval,
 		*aiserverv1.GrokBotUserComputerRequestFrame_StopComputerUse:
-		return nil // handled by the scheduler; there is no computer use to stop
+		return nil // handled by the scheduler
 	}
 	defer log.Printf("request %s finished", f.RequestId)
 	req, err := parse(f)
@@ -90,7 +91,7 @@ func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputer
 		// permission check, a check that ended with the request's
 		// cancellation closes the request instead of refusing it.
 		if err != nil && ctx.Err() != nil && errors.Is(err, ctx.Err()) {
-			return frames.Canceled(f, sink)
+			return canceled(ctx, f, sink)
 		}
 	}
 	if errors.Is(err, frames.ErrMessagesOff) {
@@ -100,7 +101,7 @@ func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputer
 		return frames.Reject(f, err, sink)
 	}
 	if ctx.Err() != nil {
-		return frames.Canceled(f, sink)
+		return canceled(ctx, f, sink)
 	}
 	if f.GetExec() != nil {
 		return e.controlled(ctx, f, req, sink)
@@ -109,6 +110,20 @@ func (e *Executor) Handle(ctx context.Context, f *aiserverv1.GrokBotUserComputer
 		return frames.Reject(f, err, sink)
 	}
 	return nil
+}
+
+// canceled closes a request whose context ended before its tool ran.
+func canceled(ctx context.Context, f *aiserverv1.GrokBotUserComputerRequestFrame, sink frames.Sink) error {
+	if computerUseStopped(ctx) {
+		return frames.ComputerUseStopped(f.RequestId, sink)
+	}
+	return frames.Canceled(f, sink)
+}
+
+// computerUseStopped reports whether the server ended ctx by stopping the
+// use of the computer.
+func computerUseStopped(ctx context.Context) bool {
+	return errors.Is(context.Cause(ctx), frames.ErrComputerUseStopped)
 }
 
 func (e *Executor) run(ctx context.Context, f *aiserverv1.GrokBotUserComputerRequestFrame, sink frames.Sink) error {
@@ -181,9 +196,25 @@ func stderrMessage(data string) *agentv1.ExecClientMessage {
 }
 
 // controlled runs an exec request as a stream with an exec ID, heartbeats and
-// a final throw or close.
+// a final throw or close. Once the server stops the use of the computer,
+// nothing the exec still reports, its exit included, is sent; since 1.15 the
+// desktop then ends the request with frames.ComputerUseStopped.
 func (e *Executor) controlled(ctx context.Context, f *aiserverv1.GrokBotUserComputerRequestFrame, req request, sink frames.Sink) error {
-	return e.streams.Run(f.RequestId, req.msg, sink, func(send execstream.Send) error { return e.exec(ctx, req, send) }, e.cwdState)
+	var closed atomic.Bool // the stream ended before the stop
+	until := func(r *aiserverv1.GrokBotUserComputerResponseFrame) error {
+		if computerUseStopped(ctx) {
+			return frames.Dropped(context.Cause(ctx))
+		}
+		if frames.Closes(r) {
+			closed.Store(true)
+		}
+		return sink(r)
+	}
+	err := e.streams.Run(f.RequestId, req.msg, until, func(send execstream.Send) error { return e.exec(ctx, req, send) }, e.cwdState)
+	if computerUseStopped(ctx) && !closed.Load() {
+		return frames.ComputerUseStopped(f.RequestId, sink)
+	}
+	return err
 }
 
 // cwdState describes the working directory of a failed request, like the

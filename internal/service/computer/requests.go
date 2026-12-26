@@ -30,6 +30,11 @@ func (s *session) accept(f *requestFrame, server bool) {
 	case admission.Queued:
 		s.alive.Admitted(f.RequestId, s.pv.now())
 		s.startJobs()
+	case admission.Stop:
+		for _, t := range s.admit.StopComputerUse(f.GetStopComputerUse().GetConversationIds()) {
+			log.Printf("request %s: computer use stopped", t.ID)
+			t.Cancel(frames.ErrComputerUseStopped) // the worker answers the request
+		}
 	case admission.Ignore:
 	}
 }
@@ -41,7 +46,7 @@ func (s *session) cancel(id string) {
 	switch t := s.admit.Cancel(id); {
 	case t == nil:
 	case t.Cancel != nil:
-		t.Cancel() // the worker reports the cancellation
+		t.Cancel(nil) // the worker reports the cancellation
 	default:
 		closeCanceled(t.Frame, s.out.Sink)
 	}
@@ -64,10 +69,10 @@ func (s *session) startJobs() {
 		}
 	}
 	for _, t := range run {
-		ctx, cancel := context.WithCancel(s.work)
+		ctx, cancel := context.WithCancelCause(s.work)
 		t.Cancel = cancel
 		go func() {
-			defer cancel()
+			defer cancel(nil)
 			if err := s.pv.Handler.Handle(ctx, t.Frame, t.Server, s.taskSink(ctx)); err != nil {
 				log.Printf("request %s: %v", t.ID, err)
 			}

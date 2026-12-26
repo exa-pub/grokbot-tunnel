@@ -80,6 +80,36 @@ func Canceled(f *aiserverv1.GrokBotUserComputerRequestFrame, sink Sink) error {
 	return SendControl(f.RequestId, Close(0), nil, sink)
 }
 
+// ErrComputerUseStopped ends a shell command whose conversation the server
+// stopped the use of the computer for, in the desktop's words. It is the
+// cause (context.Cause) its context is canceled with.
+//
+//nolint:revive,staticcheck // user-facing sentence
+var ErrComputerUseStopped = errors.New("Computer use was stopped by the user.")
+
+// ComputerUseStopped closes an exec stopped with ErrComputerUseStopped. Like
+// the desktop's, its throw carries no exec ID, whether or not the exec had
+// one, but an error code.
+func ComputerUseStopped(requestID string, sink Sink) error {
+	msg := Throw(0, ErrComputerUseStopped)
+	code := "user_aborted"
+	msg.GetThrow().ErrorCode = &code
+	return SendControl(requestID, msg, nil, sink)
+}
+
+// ShellExec reports whether f asks to run a shell command, in the foreground
+// or in the background.
+func ShellExec(f *aiserverv1.GrokBotUserComputerRequestFrame) bool {
+	if f.GetExec() == nil {
+		return false
+	}
+	var msg agentv1.ExecServerMessage
+	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal([]byte(f.GetExec().ServerMessageJson), &msg); err != nil {
+		return false
+	}
+	return msg.GetShellStreamArgs() != nil || msg.GetBackgroundShellSpawnArgs() != nil
+}
+
 // File returns a chunk of file data; seq counts from 0 and last marks the
 // final chunk.
 func File(requestID string, data []byte, seq uint32, last bool) *aiserverv1.GrokBotUserComputerResponseFrame {

@@ -98,12 +98,48 @@ func TestAcceptVerdicts(t *testing.T) {
 		{exec("a"), admission.Ignore},
 		{cancel("a"), admission.Cancel},
 		{retire, admission.Ignore},
-		{stop, admission.Ignore},
+		{stop, admission.Stop},
 	} {
 		v, err := s.Accept(tc.f, false)
 		require.NoError(t, err)
 		assert.Equal(t, tc.want, v, tc.f.String())
 	}
+}
+
+// Since 1.15: the shell commands of the conversations that run are stopped,
+// not those that wait, and not canceled, so that they answer.
+func TestStopComputerUse(t *testing.T) {
+	s := admission.New()
+	in := func(id, conversation, message string) *admission.Request {
+		f := exec(id)
+		f.GetExec().ConversationId, f.GetExec().ServerMessageJson = conversation, message
+		return f
+	}
+	const command = `{"shellStreamArgs":{"command":"x"}}`
+	for _, f := range []*admission.Request{
+		in("shell", "c1", command),
+		in("spawn", "c1", `{"backgroundShellSpawnArgs":{"command":"x"}}`),
+		in("read", "c1", `{"readArgs":{"path":"x"}}`),
+		in("invalid", "c1", `{`),
+		in("other", "c2", command),
+		in("none", "", command),
+	} {
+		v, err := s.Accept(f, false)
+		require.NoError(t, err)
+		require.Equal(t, admission.Queued, v)
+	}
+	s.Ready(true, false)
+	_, err := s.Accept(in("waiting", "c1", command), false)
+	require.NoError(t, err)
+	stopped := s.StopComputerUse([]string{"c1", ""})
+	ids := make([]string, 0, len(stopped))
+	for _, task := range stopped {
+		ids = append(ids, task.ID)
+		assert.False(t, s.Canceled(task.ID))
+	}
+	assert.ElementsMatch(t, []string{"shell", "spawn"}, ids)
+	assert.Empty(t, s.StopComputerUse(nil))
+	assert.Len(t, s.Tasks(), 7)
 }
 
 // Invariant 5: a cancel removes the request from the backlog. Like the

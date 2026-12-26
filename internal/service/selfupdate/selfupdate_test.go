@@ -9,7 +9,7 @@ import (
 )
 
 func script(version string) []byte {
-	return []byte("#!/bin/sh\necho 'grokbot-tunnel " + version + " (Sand protocol 1.14.0)'\n")
+	return []byte("#!/bin/sh\necho 'grokbot-tunnel " + version + " (Sand protocol 1.15.1)'\n")
 }
 
 func TestReplace(t *testing.T) {
