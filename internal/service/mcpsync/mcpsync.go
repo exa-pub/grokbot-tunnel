@@ -41,7 +41,7 @@ type Host interface {
 // Registry holds the connectors of the account; connectors.Registry
 // implements it.
 type Registry interface {
-	Sync(ctx context.Context, names []string) error
+	Sync(ctx context.Context, names, keep []string) error
 }
 
 // Supervisor applies every change of the configuration to the host and to
@@ -62,18 +62,18 @@ func (s *Supervisor) Run(ctx context.Context) {
 	tick := time.NewTicker(orDefault(s.Interval, checkInterval))
 	defer tick.Stop()
 	var applied string // the revision applied last
-	var names []string
+	var names, keep []string
 	var due time.Time // when names are to be synced; zero if they are
 	failures := 0
 	for {
 		if revision := s.Config.Revision(); revision != applied {
 			applied = revision
-			if loaded, ok := s.reload(); ok {
-				names, due, failures = loaded, time.Now(), 0
+			if valid, all, ok := s.reload(); ok {
+				names, keep, due, failures = valid, all, time.Now(), 0
 			}
 		}
 		if !due.IsZero() && !time.Now().Before(due) {
-			err := s.Registry.Sync(ctx, names)
+			err := s.Registry.Sync(ctx, names, keep)
 			due = time.Time{}
 			if ctx.Err() != nil {
 				return
@@ -95,22 +95,26 @@ func (s *Supervisor) Run(ctx context.Context) {
 }
 
 // reload applies the configuration to the host and returns the names to
-// register: also those of invalid entries, whose connector stays until the
-// entry is mended or removed. A file that cannot be read changes nothing.
-func (s *Supervisor) reload() ([]string, bool) {
+// register and all names. Like the desktop, which does not save an invalid
+// server, no connector is made for an invalid entry, but one from before the
+// entry was broken stays until the entry is removed. A file that cannot be
+// read changes nothing.
+func (s *Supervisor) reload() (valid, all []string, ok bool) {
 	list, invalid, err := s.Config.Load()
 	if err == nil {
-		var names []string
-		if names, err = s.Config.Names(); err == nil {
+		if all, err = s.Config.Names(); err == nil {
 			if invalid != nil {
 				log.Printf("MCP servers left out: %v", invalid)
 			}
 			s.Host.Apply(list)
-			return names, true
+			for _, c := range list {
+				valid = append(valid, c.Name)
+			}
+			return valid, all, true
 		}
 	}
 	log.Printf("MCP servers stay as they are: %v", err)
-	return nil, false
+	return nil, nil, false
 }
 
 func (s *Supervisor) permanent(err error) bool { return s.Permanent != nil && s.Permanent(err) }

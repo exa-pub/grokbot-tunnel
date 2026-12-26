@@ -154,17 +154,17 @@ func (r *Registry) Remove(ctx context.Context, name string) error {
 	return nil
 }
 
-// Sync makes this computer's connectors in the account those of names: it
-// adds the missing ones and removes the ones that are gone. It goes on after
-// a failure and returns the failures joined.
-func (r *Registry) Sync(ctx context.Context, names []string) error {
+// Sync adds the connectors of names that are missing in the account, and
+// removes those of this computer that are not in keep, which includes names.
+// It goes on after a failure and returns the failures joined.
+func (r *Registry) Sync(ctx context.Context, names, keep []string) error {
 	ours, err := r.List(ctx)
 	if err != nil {
 		return err
 	}
 	var failed []error
 	for _, name := range slices.Sorted(maps.Keys(ours)) {
-		if !slices.Contains(names, name) {
+		if !slices.Contains(keep, name) {
 			failed = append(failed, r.remove(ctx, name, ours[name]))
 		}
 	}

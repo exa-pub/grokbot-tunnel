@@ -39,6 +39,12 @@ type Connector struct {
 	// URL and Headers reach a server that already listens on this computer.
 	URL     string
 	Headers map[string]string
+
+	// Problem, if set, says which saved value the server lacks. Unlike an
+	// invalid server it is known to Grok Bot, whose requests are answered
+	// with the problem, like the desktop's for a secret missing in its
+	// keychain.
+	Problem string
 }
 
 // ConnectorID returns the identifier requests name the connector name by.
@@ -65,6 +71,10 @@ func (c Connector) Validate() error {
 		for key := range c.Env {
 			if key == "" || strings.ContainsAny(key, "=\x00") {
 				return fmt.Errorf("MCP server %q: invalid environment variable name %q", c.Name, key)
+			}
+			if blockedEnv(key) {
+				return fmt.Errorf("MCP server %q: environment variable %q is not allowed because it can inject code "+
+					"or redirect runtime, registry, proxy, or TLS settings", c.Name, key)
 			}
 		}
 		return nil

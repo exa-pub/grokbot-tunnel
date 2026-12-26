@@ -290,29 +290,32 @@ func decode(name string, raw json.RawMessage, values secretValues) (entity.Conne
 	case "streamable-http", "streamableHttp":
 		c.Transport = entity.TransportHTTP
 	}
-	var err error
-	if c.Env, err = merge(name, s.Env, s.EnvSecretKeys, values.Env); err != nil {
-		return c, err
+	var lostEnv, lostHeaders []string
+	c.Env, lostEnv = merge(s.Env, s.EnvSecretKeys, values.Env)
+	c.Headers, lostHeaders = merge(s.Headers, s.HeaderSecretKeys, values.Headers)
+	if missing := slices.Concat(lostEnv, lostHeaders); len(missing) > 0 {
+		c.Problem = fmt.Sprintf("the saved value of %s is missing on this computer; remove the server and add it again",
+			strings.Join(missing, ", "))
 	}
-	c.Headers, err = merge(name, s.Headers, s.HeaderSecretKeys, values.Headers)
-	return c, err
+	return c, nil
 }
 
-// merge returns plain with the secrets named by keys.
-func merge(name string, plain map[string]string, keys []string, saved map[string]string) (map[string]string, error) {
+// merge returns plain with the secrets named by keys, and the keys without a
+// saved value.
+func merge(plain map[string]string, keys []string, saved map[string]string) (out map[string]string, missing []string) {
 	if len(plain)+len(keys) == 0 {
-		return nil, nil //nolint:nilnil // no values
+		return nil, nil
 	}
-	out := maps.Clone(plain)
+	out = maps.Clone(plain)
 	if out == nil {
 		out = map[string]string{}
 	}
 	for _, key := range keys {
 		value, ok := saved[key]
 		if !ok {
-			return nil, fmt.Errorf("MCP server %q: the value of %s is missing in %s.json; add the server again", name, key, secrets)
+			missing = append(missing, key)
 		}
 		out[key] = value
 	}
-	return out, nil
+	return out, missing
 }

@@ -84,21 +84,26 @@ func TestHandWrittenFile(t *testing.T) {
 		"web":   {"type": "streamable-http", "url": "http://localhost:2/", "headers": {"H": "v"}},
 		"bad":   {"command": 5},
 		"far":   {"url": "https://example.com/"},
-		"lost":  {"command": "x", "envSecretKeys": ["GONE"]}
+		"lost":  {"command": "x", "envSecretKeys": ["GONE"]},
+		"worse": {"command": "", "envSecretKeys": ["GONE"]}
 	}}`)
 	list, invalid, err := r.Load()
 	require.NoError(t, err)
+	require.NotEmpty(t, list)
+	// The connector of a server that lacks a secret is not invalid.
+	assert.Equal(t, "lost", list[0].Name)
+	assert.Contains(t, list[0].Problem, "value of GONE is missing")
 	assert.Equal(t, []entity.Connector{
 		{Name: "plain", Transport: "stdio", Command: "x", Env: map[string]string{"A": "b"}},
 		{Name: "url", Transport: "http", URL: "http://localhost:1/"},
 		{Name: "web", Transport: "http", URL: "http://localhost:2/", Headers: map[string]string{"H": "v"}},
-	}, list)
-	for _, want := range []string{`"bad"`, "example.com is not this computer", "GONE is missing"} {
+	}, list[1:])
+	for _, want := range []string{`"bad"`, "example.com is not this computer", `"worse" has no command`} {
 		require.ErrorContains(t, invalid, want)
 	}
 	names, err := r.Names()
 	require.NoError(t, err)
-	assert.Equal(t, []string{"bad", "far", "lost", "plain", "url", "web"}, names)
+	assert.Equal(t, []string{"bad", "far", "lost", "plain", "url", "web", "worse"}, names)
 
 	require.NoError(t, r.Add(context.Background(), stdio("new")))
 	require.NoError(t, r.Remove(context.Background(), "bad"))

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"sync"
 	"syscall"
@@ -19,7 +20,7 @@ const (
 	// terminateAfter is how long a server may take to exit after its stdin
 	// closed, and again after SIGTERM.
 	terminateAfter = 2 * time.Second
-	maxTail        = 600
+	maxTail        = 600 // of a server's stderr in an error
 )
 
 // connection is the transport of one connection with what must be cleaned up
@@ -34,6 +35,7 @@ type connection struct {
 // stdio server started, by Connect.
 func (s *server) transport() *connection {
 	c := &connection{}
+	c.tail.hide(s.secrets)
 	switch s.spec.Transport {
 	case entity.TransportHTTP:
 		// The tools are listed anew for every turn, so no stream is held
@@ -106,24 +108,53 @@ func (h headers) RoundTrip(r *http.Request) (*http.Response, error) {
 	return h.base.RoundTrip(r)
 }
 
-// tail keeps the end of what is written to it.
+// tail keeps the end of what is written to it, without the secrets.
 type tail struct {
+	secrets []string // the longest first
+	extra   int      // length of the longest
+
 	mu  sync.Mutex
 	buf []byte
+	cut bool // something before buf was dropped
 }
 
 func (t *tail) Write(p []byte) (int, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.buf = append(t.buf, p...)
-	if extra := len(t.buf) - maxTail; extra > 0 {
-		t.buf = append(t.buf[:0], t.buf[extra:]...)
+	if extra := len(t.buf) - maxTail - t.extra; extra > 0 {
+		t.buf, t.cut = append(t.buf[:0], t.buf[extra:]...), true
 	}
 	return len(p), nil
 }
 
+// String returns the last maxTail bytes. The secrets are masked before the
+// cut, which could otherwise leave the end of one. The mask has the secret's
+// length, so that the bytes in front, where buf may begin within a secret,
+// are never part of the result.
 func (t *tail) String() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	return strings.TrimSpace(strings.ToValidUTF8(string(t.buf), ""))
+	text := strings.ReplaceAll(string(t.buf), mask, " ")
+	for _, secret := range t.secrets {
+		text = strings.ReplaceAll(text, secret, strings.Repeat(mask, len(secret)))
+	}
+	if t.cut {
+		text = text[t.extra:]
+	}
+	text = masked.ReplaceAllLiteralString(text[max(0, len(text)-maxTail):], hidden)
+	return strings.TrimSpace(strings.ToValidUTF8(text, ""))
 }
+
+// hide sets the secrets, before the first Write.
+func (t *tail) hide(secrets []string) {
+	t.secrets = secrets
+	if len(secrets) > 0 {
+		t.extra = len(secrets[0])
+	}
+}
+
+// mask stands for a byte of a secret; text has no such byte.
+const mask = "\x00"
+
+var masked = regexp.MustCompile(mask + "+")

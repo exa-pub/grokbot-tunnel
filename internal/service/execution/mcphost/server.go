@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/url"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -52,6 +54,9 @@ func newServer(h *Host, spec entity.Connector) *server {
 		wake: make(chan struct{}, 1), done: make(chan struct{}), changed: make(chan struct{}),
 		state: entity.ConnectorState{Name: spec.Name, Status: entity.ConnectorLoading},
 	}
+	if spec.Problem != "" {
+		s.state.Status, s.state.Detail = entity.ConnectorError, spec.Problem
+	}
 	s.ctx, s.cancel = context.WithCancel(context.Background())
 	return s
 }
@@ -68,6 +73,10 @@ func (s *server) close() {
 // again, after a growing delay or when an operation needs the server.
 func (s *server) run() {
 	defer close(s.done)
+	if s.spec.Problem != "" {
+		log.Printf("MCP server %q: %s", s.spec.Name, s.spec.Problem)
+		return // Apply replaces the server once it is mended
+	}
 	failures := 0
 	for {
 		started := time.Now()
@@ -146,7 +155,7 @@ func (s *server) explain(what string, err error, conn *connection) error {
 	case errors.Is(err, context.DeadlineExceeded):
 		text += fmt.Sprintf(" within %v", startupTimeout)
 	case err != nil:
-		text += ": " + err.Error()
+		text += ": " + hidePaths(err)
 	}
 	if tail := conn.stderrTail(); tail != "" {
 		text += "; its last output: " + tail
@@ -179,6 +188,9 @@ func (s *server) listing() (entity.ConnectorState, []listedTool) {
 // ready returns the session, waiting at most wait for a server that is
 // starting. A server that failed is started once more at once.
 func (s *server) ready(ctx context.Context, wait time.Duration) (*mcp.ClientSession, error) {
+	if s.spec.Problem != "" {
+		return nil, fmt.Errorf("MCP server %q: %s", s.spec.Name, s.spec.Problem)
+	}
 	timeout := time.NewTimer(wait)
 	defer timeout.Stop()
 	seen := -1 // attempts at the first look
@@ -239,7 +251,7 @@ func (s *server) request(
 		return fmt.Errorf("Timed out %s on MCP server %q.", what, s.spec.Name) //nolint:revive,staticcheck // the desktop's words
 	}
 	s.drop(session, err)
-	return errors.New(s.redact(err.Error()))
+	return errors.New(s.redact(hidePaths(err)))
 }
 
 // drop ends the session after a request failed otherwise than by the
@@ -314,6 +326,24 @@ func listTools(ctx context.Context, session *mcp.ClientSession) ([]listedTool, e
 		out = append(out, t)
 	}
 	return out, nil
+}
+
+var link = regexp.MustCompile(`https?://[^\s"]+`)
+
+// hidePaths returns the text of err with URLs on this computer cut to their
+// host, as in the desktop's errors: the path or query of the server's URL can
+// hold a token.
+func hidePaths(err error) string {
+	return link.ReplaceAllStringFunc(err.Error(), func(text string) string {
+		u, err := url.Parse(text)
+		if err != nil {
+			return hidden
+		}
+		if !entity.IsLocalHost(u.Hostname()) {
+			return text // e.g. of a manual, in the server's own message
+		}
+		return u.Scheme + "://" + u.Host
+	})
 }
 
 // redact hides the server's secrets in text.

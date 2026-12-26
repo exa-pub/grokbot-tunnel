@@ -49,16 +49,16 @@ func TestSyncLeavesOthersAlone(t *testing.T) {
 	for name, config := range foreign {
 		cloud.SetConnector(name, config)
 	}
-	require.NoError(t, r.Sync(ctx, []string{"a", "мой b"}))
+	require.NoError(t, r.Sync(ctx, []string{"a", "мой b"}, []string{"a", "мой b"}))
 	assert.ElementsMatch(t, []string{"remote", "local", "other", "odd", "a", "мой b"}, names(cloud))
 	// Neither a command nor anything else about the server is sent.
 	assert.JSONEq(t, `{"executionTarget":"desktop","machineId":"machine-1","type":"http","url":"http://localhost:1/grokbot-tunnel/machine-1/a"}`,
 		cloud.Connectors()["a"])
 
-	require.NoError(t, r.Sync(ctx, []string{"a"}))
+	require.NoError(t, r.Sync(ctx, []string{"a"}, []string{"a"}))
 	assert.ElementsMatch(t, []string{"remote", "local", "other", "odd", "a"}, names(cloud))
 	require.NoError(t, r.Remove(ctx, "remote"), "the name of another connector")
-	require.NoError(t, r.Sync(ctx, nil))
+	require.NoError(t, r.Sync(ctx, nil, nil))
 	assert.Equal(t, foreign, cloud.Connectors())
 }
 
@@ -81,21 +81,21 @@ func TestSyncGoesOn(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	r, cloud := newRegistry(t)
-	require.NoError(t, r.Sync(ctx, []string{"old"}))
+	require.NoError(t, r.Sync(ctx, []string{"old"}, []string{"old"}))
 	cloud.SetConnector("taken", `{"url":"https://example.com"}`)
 	cloud.Fail(fakesand.DeleteMcp, 1, connect.CodeUnavailable)
-	err := r.Sync(ctx, []string{"taken", "new"})
+	err := r.Sync(ctx, []string{"taken", "new"}, []string{"taken", "new"})
 	require.ErrorContains(t, err, "name taken")
 	require.ErrorContains(t, err, `remove connector "old"`)
 	assert.False(t, Refused(err), "the removal can be repeated")
 	assert.Contains(t, cloud.Connectors(), "new")
-	err = r.Sync(ctx, []string{"taken", "new"})
+	err = r.Sync(ctx, []string{"taken", "new"}, []string{"taken", "new"})
 	assert.True(t, Refused(err), "%v", err)
 	assert.NotContains(t, cloud.Connectors(), "old")
 
 	// Without the list nothing is changed.
 	cloud.Fail(fakesand.ListMcp, 1, connect.CodeUnavailable)
-	require.Error(t, r.Sync(ctx, nil))
+	require.Error(t, r.Sync(ctx, nil, nil))
 	assert.Contains(t, cloud.Connectors(), "new")
 }
 
@@ -114,4 +114,14 @@ func TestRefused(t *testing.T) {
 	assert.True(t, Refused(errors.Join(refused, refused)))
 	assert.False(t, Refused(errors.Join(refused, errors.New("x"))))
 	assert.False(t, Refused(errors.New("x")))
+}
+
+// A name to keep is not added, and its connector is not removed.
+func TestSyncKeeps(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	r, cloud := newRegistry(t)
+	require.NoError(t, r.Add(ctx, "broken later"))
+	require.NoError(t, r.Sync(ctx, []string{"a"}, []string{"a", "broken later", "never valid"}))
+	assert.ElementsMatch(t, []string{"a", "broken later"}, names(cloud))
 }

@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -409,4 +410,62 @@ func TestToolLimits(t *testing.T) {
 	assert.Equal(t, "b-long-description", got.Tools[0].Name)
 	assert.LessOrEqual(t, len(got.Tools[0].Description), maxDescription)
 	assert.NotContains(t, got.Tools[0].Description, "\ufffd")
+}
+
+// Neither the path nor the query of a server's URL, which can hold a token,
+// is in an error.
+func TestURLNotInErrors(t *testing.T) {
+	t.Parallel()
+	web := httptest.NewServer(http.NotFoundHandler())
+	link := web.URL
+	web.Close() // nothing listens there now
+	for _, transport := range []string{entity.TransportHTTP, entity.TransportSSE} {
+		h := newHost(t)
+		h.Apply([]entity.Connector{{Name: "a", Transport: transport, URL: link + "/s3cret-path/mcp?key=hunter2"}})
+		for _, text := range []string{list(t, h, "user-a")[0].Detail, call(t, h, "a", "echo", "").Error, h.States()[0].Detail} {
+			assert.Contains(t, text, "connection refused")
+			assert.NotContains(t, text, "s3cret-path")
+			assert.NotContains(t, text, "hunter2")
+		}
+	}
+}
+
+// A secret at the cut of the output is hidden as a whole.
+func TestTailHidesSecrets(t *testing.T) {
+	t.Parallel()
+	const secret = "0123456789abcdefghijklmnopqrstuvwxyz"
+	for after := range maxTail + 2*len(secret) {
+		var out tail
+		out.hide([]string{secret, "short-secret"})
+		text := strings.Repeat("-", 1000) + secret + strings.Repeat("+", after)
+		for part := range slices.Chunk([]byte(text), 7) {
+			_, err := out.Write(part)
+			require.NoError(t, err)
+		}
+		got := out.String()
+		require.NotContains(t, got, "z", after)
+		require.LessOrEqual(t, strings.Count(got, "+"), maxTail)
+		require.GreaterOrEqual(t, strings.Count(got, "+"), min(after, maxTail))
+	}
+	var out tail
+	out.hide([]string{secret})
+	fmt.Fprintf(&out, "key %s refused\n", secret)
+	assert.Equal(t, "key [hidden] refused", out.String())
+}
+
+// A server that lacks a saved secret is known but never started.
+func TestProblem(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	spec := stdio(t, "a", "serve")
+	spec.Problem = "the saved value of KEY is missing"
+	h.Apply([]entity.Connector{spec})
+	got := list(t, h, "user-a")[0]
+	assert.Equal(t, []string{entity.ConnectorError, spec.Problem}, []string{h.States()[0].Status, h.States()[0].Detail})
+	assert.Equal(t, entity.ConnectorError, got.Status)
+	assert.Contains(t, got.Detail, spec.Problem)
+	assert.Contains(t, call(t, h, "a", "echo", "hi").Error, spec.Problem)
+	spec.Problem = ""
+	h.Apply([]entity.Connector{spec})
+	assert.Equal(t, "echo: hi", call(t, h, "a", "echo", "hi").text())
 }

@@ -17,6 +17,14 @@ func TestConnectorValidate(t *testing.T) {
 	} {
 		require.NoError(t, c.Validate(), "%+v", c)
 	}
+	allowed := stdio("a")
+	allowed.Env = map[string]string{"GITHUB_TOKEN": "x", "PATH": "/bin", "PYTHONUNBUFFERED": "1", "LDFLAGS": "x"}
+	require.NoError(t, allowed.Validate())
+	for _, key := range []string{"LD_PRELOAD", "NODE_OPTIONS", "https_proxy", " HOME", "PYTHONPATH", "npm_config_registry", "BASH_FUNC_x%%"} {
+		c := stdio("a")
+		c.Env = map[string]string{key: "x"}
+		require.ErrorContains(t, c.Validate(), "is not allowed", key)
+	}
 	withEnv := stdio("a")
 	withEnv.Env = map[string]string{"A=B": "c"}
 	for _, c := range []Connector{

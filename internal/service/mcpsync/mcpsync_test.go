@@ -29,7 +29,8 @@ type world struct {
 	problem  error
 
 	applied [][]string
-	synced  [][]string
+	synced  [][]string // names to register
+	kept    [][]string // names whose connectors stay
 	syncErr error
 }
 
@@ -66,11 +67,11 @@ func (w *world) Apply(list []entity.Connector) {
 	w.applied = append(w.applied, out)
 }
 
-func (w *world) Sync(_ context.Context, names []string) error {
+func (w *world) Sync(_ context.Context, names, keep []string) error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	w.synced = append(w.synced, names)
+	w.synced, w.kept = append(w.synced, names), append(w.kept, keep)
 	return w.syncErr
 }
 
@@ -154,13 +155,15 @@ func TestUnreadableConfiguration(t *testing.T) {
 	})
 }
 
-// The connector of an entry with a typo stays until the entry is removed.
-func TestInvalidEntryKeepsConnector(t *testing.T) {
+// No connector is made for an invalid entry, but one it has already stays
+// until the entry is removed.
+func TestInvalidEntry(t *testing.T) {
 	w := &world{extra: []string{"typo"}}
 	w.configure("1", "a")
 	supervise(t, w, func() {
 		assert.Equal(t, [][]string{{"a"}}, w.applied)
-		assert.Equal(t, [][]string{{"a", "typo"}}, w.synced)
+		assert.Equal(t, [][]string{{"a"}}, w.synced)
+		assert.Equal(t, [][]string{{"a", "typo"}}, w.kept)
 	})
 }
 
