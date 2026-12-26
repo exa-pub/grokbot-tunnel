@@ -1,7 +1,8 @@
 # Contributing
 
-Requires Go 1.25+. Build, test, lint and code generation commands are in the
-`Makefile`.
+Requires the Go version in `go.mod`; releases are built with exactly that one, so
+raise it when a Go security release comes out. Build, test, lint and code
+generation commands are in the `Makefile`.
 
 To connect to a different server, set `SAND_BACKEND_URL` (API address) and
 `SAND_CURSOR_WEBSITE_URL` (sign-in page address).
