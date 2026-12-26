@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>How the modules work together</title>
+<desc>Module interaction in a running grokbot-tunnel</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="1400" height="760" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">How the modules work together</text>
+<text x="40" y="74" font-size="14" class="m">A running tunnel (grokbot-tunnel connect). An arrow points from the caller to what it calls, or shows the data it returns.</text>
+<rect x="40" y="100" width="740" height="60" rx="8" class="x" stroke-width="1.5"/>
+<text x="56" y="127" font-size="15" font-weight="700">Grok Bot cloud</text>
+<text x="56" y="147" font-size="13" class="m">not in this repository</text>
+<rect x="900" y="100" width="460" height="60" rx="8" class="x" stroke-width="1.5"/>
+<text x="916" y="127" font-size="15" font-weight="700">This server</text>
+<text x="916" y="147" font-size="13" class="m">shell, files, local MCP servers</text>
+<rect x="20" y="232" width="1360" height="470" rx="12" class="f" stroke-width="1.5"/>
+<text x="40" y="682" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">app</text>
+<text x="80" y="682" font-size="13.5" class="m">creates these modules and connects them through interfaces; started by api/cli</text>
+<rect x="40" y="262" width="320" height="290" rx="10" class="a" stroke-width="1.5"/>
+<text x="56" y="287" font-size="16" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">account</text>
+<text x="158" y="287" font-size="13" class="m">has the user&#x27;s tokens</text>
+<rect x="460" y="262" width="320" height="290" rx="10" class="c" stroke-width="1.5"/>
+<text x="476" y="287" font-size="16" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">channel</text>
+<text x="578" y="287" font-size="13" class="m">has the computer credential</text>
+<rect x="900" y="262" width="460" height="290" rx="10" class="e" stroke-width="1.5"/>
+<text x="916" y="287" font-size="16" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">execution</text>
+<text x="1018" y="287" font-size="13" class="m">has no credentials</text>
+<rect x="56" y="302" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="70" y="325.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tokens</text>
+<text x="70" y="344.5" font-size="13" class="m">keep the user signed in</text>
+<rect x="56" y="362" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="70" y="385.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">registration, privacy</text>
+<text x="70" y="404.5" font-size="13" class="m">add this computer to the account</text>
+<rect x="56" y="422" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="70" y="445.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">issuer</text>
+<text x="70" y="464.5" font-size="13" class="m">issues the computer credential</text>
+<rect x="56" y="482" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="70" y="505.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">connectors</text>
+<text x="70" y="524.5" font-size="13" class="m">MCP servers in the account</text>
+<rect x="476" y="302" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="490" y="325.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">watch</text>
+<text x="490" y="344.5" font-size="13" class="m">hears that requests are waiting</text>
+<rect x="476" y="362" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="490" y="385.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">admission</text>
+<text x="490" y="404.5" font-size="13" class="m">picks the requests to run</text>
+<rect x="476" y="422" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="490" y="445.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">credential</text>
+<text x="490" y="464.5" font-size="13" class="m">knows when to renew</text>
+<rect x="476" y="482" width="288" height="54" rx="8" class="n" stroke-width="1.5"/>
+<text x="490" y="505.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">replies</text>
+<text x="490" y="524.5" font-size="13" class="m">queues and sends responses</text>
+<rect x="916" y="302" width="180" height="234" rx="8" class="n" stroke-width="1.5"/>
+<text x="930" y="388.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">localexec</text>
+<text x="930" y="407.5" font-size="13" class="m">shell commands,</text>
+<text x="930" y="425.5" font-size="13" class="m">file operations;</text>
+<text x="930" y="443.5" font-size="13" class="m">passes MCP calls</text>
+<text x="930" y="461.5" font-size="13" class="m">on to mcphost</text>
+<rect x="1180" y="302" width="164" height="84" rx="8" class="n" stroke-width="1.5"/>
+<text x="1194" y="340.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">permission</text>
+<text x="1194" y="359.5" font-size="13" class="m">may it run?</text>
+<rect x="1180" y="452" width="164" height="84" rx="8" class="n" stroke-width="1.5"/>
+<text x="1194" y="490.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcphost</text>
+<text x="1194" y="509.5" font-size="13" class="m">runs MCP servers</text>
+<path d="M200 262 L200 160" class="l" marker-end="url(#h)"/>
+<text x="212" y="195" font-size="13" font-weight="500">account calls, with the user&#x27;s token</text>
+<path d="M620 262 L620 160" class="l" marker-end="url(#h)"/>
+<text x="632" y="185" font-size="13" font-weight="500">fetch requests,</text>
+<text x="632" y="202" font-size="13" font-weight="500">submit responses</text>
+<path d="M1130 262 L1130 160" class="l" marker-end="url(#h)"/>
+<text x="1142" y="195" font-size="13" font-weight="500">run</text>
+<path d="M460 440 L344 440" class="l" marker-end="url(#h)"/>
+<text x="410" y="431" font-size="13" font-weight="500" text-anchor="middle">Issue()</text>
+<path d="M344 464 L460 464" class="l" marker-end="url(#h)"/>
+<text x="410" y="482" font-size="13" font-weight="500" text-anchor="middle">credential</text>
+<path d="M764 389 L916 389" class="l" marker-end="url(#h)"/>
+<text x="840" y="380" font-size="13" font-weight="500" text-anchor="middle">request</text>
+<path d="M916 509 L764 509" class="l" marker-end="url(#h)"/>
+<text x="840" y="500" font-size="13" font-weight="500" text-anchor="middle">responses</text>
+<path d="M1096 344 L1180 344" class="l" marker-end="url(#h)"/>
+<text x="1138" y="335" font-size="13" font-weight="500" text-anchor="middle">Allow()</text>
+<path d="M1096 494 L1180 494" class="l" marker-end="url(#h)"/>
+<text x="1138" y="485" font-size="13" font-weight="500" text-anchor="middle">Do()</text>
+<rect x="460" y="595" width="320" height="70" rx="8" class="n" stroke-width="1.5"/>
+<text x="474" y="626.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcpsync</text>
+<text x="474" y="645.5" font-size="13" class="m">reads mcp.json and applies its changes</text>
+<path d="M460 630 L200 630 L200 536" class="l" marker-end="url(#h)"/>
+<text x="330" y="620" font-size="13" font-weight="500" text-anchor="middle">Sync(names)</text>
+<path d="M780 630 L1262 630 L1262 536" class="l" marker-end="url(#h)"/>
+<text x="1010" y="620" font-size="13" font-weight="500" text-anchor="middle">Apply(servers)</text>
+<text x="40" y="728" font-size="13.5" class="m">login, install and selfupdate belong to separate commands: sign in, set up the systemd service, update the binary. They take no part in serving requests.</text>
+</svg>

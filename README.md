@@ -233,7 +233,8 @@ tunnel runs per user at a time, so stop the service first
 - `--debug` logs requests in full, including commands and file contents; for
   the service they go to the journal.
 
-To build from source or work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
+How it works, with diagrams: [docs/](docs/README.md). To build from source or
+work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 grokbot-tunnel is an independent project, not affiliated with or endorsed by
 xAI. Grok Bot is a trademark of its owner.

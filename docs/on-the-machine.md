@@ -1,0 +1,57 @@
+# On the machine
+
+![systemd units, files and connections of the tunnel](images/on-the-machine.svg)
+
+## Service
+
+`grokbot-tunnel install` creates systemd units and starts the tunnel:
+
+| Unit | Does |
+|---|---|
+| `grokbot-tunnel.service` | runs `connect` at boot and restarts it on failure |
+| `grokbot-tunnel-update.timer` | once a day starts `grokbot-tunnel-update.service`, which updates the binary and restarts the tunnel |
+
+A regular user gets them in `~/.config/systemd/user/`, with lingering enabled so
+that they run without a login session. Root gets them in `/etc/systemd/system/`.
+`uninstall` removes the units but keeps the binary, the login and lingering.
+
+Without systemd, run `grokbot-tunnel connect` yourself.
+
+## Files
+
+Everything the tunnel remembers is in `~/.grok/bot-tunnel/`. The directory has
+mode `0700` and its files `0600`. Tokens and secrets are not encrypted.
+
+| File | Holds |
+|---|---|
+| `auth.json` | account and [tokens](authentication.md) |
+| `machine.json` | ID of this computer in Grok Bot and its name, if you chose one |
+| `computer.json` | cached computer credential |
+| `mcp.json`, `mcp-secrets.json` | [local MCP servers](mcp.md) and their secret values |
+| `service.env` | proxy settings of the service, only if they contain a password |
+| `status.json` | state of the running tunnel, for `grokbot-tunnel status` |
+| `connect.lock`, `update.lock`, `.lock` | allow one tunnel and one update at a time, and protect the files above |
+
+Do not copy the directory to another machine: both would be the same computer
+in Grok Bot and compete for its requests. If you did, delete `machine.json` and
+`computer.json` on one of them.
+
+The tunnel also writes output of background commands to
+`<root>/terminals/<number>.txt` and keeps temporary shell state in
+`/tmp/grok-shell-*`.
+
+## Registration in Grok Bot
+
+At every start the tunnel registers the machine in your account under its ID and
+name. That is why it shows up in Grok Bot as a computer. If you remove it there,
+the tunnel stops; starting it again adds it back. An account whose privacy mode
+forbids storing data is the exception: there the tunnel skips registration, and
+Grok Bot may refuse the computer.
+
+## What the agent can reach
+
+- Commands run as the user the tunnel runs as, without a sandbox.
+- `--root` limits file operations, not commands.
+- The permission decides which actions run at all.
+
+See [Security](../README.md#security) for the details.

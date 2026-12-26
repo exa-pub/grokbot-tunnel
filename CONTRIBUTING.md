@@ -16,6 +16,10 @@ bundle without running it; `api/proto/` is a subset of its output.
 
 ## Code layout
 
+For an overview with diagrams, see [docs/architecture.md](docs/architecture.md).
+The diagrams in `docs/images/` are plain SVG with light and dark colors; update
+them when packages or their connections change.
+
 Packages under `internal/` form layers; a package imports only its own layer
 or lower ones. `golangci-lint` enforces this with `depguard` (see
 `.golangci.yml`).

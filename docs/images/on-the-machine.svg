@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>The tunnel on a machine</title>
+<desc>systemd units, files and connections of grokbot-tunnel on a server</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="1200" height="600" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">The tunnel on a machine</text>
+<text x="40" y="74" font-size="14" class="m">Installed as a service of a regular user. Arrows point from the one that acts.</text>
+<rect x="440" y="100" width="300" height="64" rx="8" class="x" stroke-width="1.5"/>
+<text x="456" y="128" font-size="15" font-weight="700">Grok Bot cloud</text>
+<text x="456" y="149" font-size="13" class="m">requests in, responses out</text>
+<rect x="440" y="250" width="300" height="100" rx="8" class="c" stroke-width="1.5"/>
+<text x="456" y="284" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">grokbot-tunnel connect</text>
+<text x="456" y="307" font-size="13" class="m">the running tunnel, one per user</text>
+<text x="456" y="325" font-size="13" class="m">opens no ports</text>
+<rect x="440" y="450" width="300" height="100" rx="8" class="e" stroke-width="1.5"/>
+<text x="456" y="482" font-size="15" font-weight="700">What the agent uses</text>
+<text x="456" y="503" font-size="13" class="m">shell commands</text>
+<text x="456" y="521" font-size="13" class="m">files below --root</text>
+<text x="456" y="539" font-size="13" class="m">local MCP servers</text>
+<path d="M590 250 L590 164" class="l" marker-end="url(#h)"/>
+<text x="602" y="212" font-size="13" font-weight="500">outgoing HTTPS</text>
+<path d="M590 350 L590 450" class="l" marker-end="url(#h)"/>
+<text x="602" y="396" font-size="13" font-weight="500">runs them with</text>
+<text x="602" y="413" font-size="13" font-weight="500">your privileges</text>
+<rect x="40" y="210" width="300" height="234" rx="10" class="f" stroke-width="1.5"/>
+<text x="56" y="236" font-size="15" font-weight="700">systemd</text>
+<text x="130" y="236" font-size="13" class="m">user manager</text>
+<rect x="56" y="265" width="268" height="70" rx="8" class="n" stroke-width="1.5"/>
+<text x="70" y="296.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">grokbot-tunnel.service</text>
+<text x="70" y="315.5" font-size="13" class="m">starts at boot, restarts on failure</text>
+<rect x="56" y="358" width="268" height="70" rx="8" class="n" stroke-width="1.5"/>
+<text x="70" y="389.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">grokbot-tunnel-update.timer</text>
+<text x="70" y="408.5" font-size="13" class="m">once a day</text>
+<path d="M324 300 L440 300" class="l" marker-end="url(#h)"/>
+<text x="390" y="291" font-size="13" font-weight="500" text-anchor="middle">runs</text>
+<rect x="40" y="480" width="300" height="70" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="511.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">~/.local/bin/grokbot-tunnel</text>
+<text x="54" y="530.5" font-size="13" class="m">the binary</text>
+<path d="M190 428 L190 480" class="l" marker-end="url(#h)"/>
+<text x="202" y="467" font-size="13" font-weight="500">replaces, restarts service</text>
+<rect x="840" y="100" width="320" height="450" rx="10" class="f" stroke-width="1.5"/>
+<text x="856" y="128" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">~/.grok/bot-tunnel/</text>
+<text x="856" y="148" font-size="13" class="m">readable only by you</text>
+<rect x="856" y="162" width="288" height="42" rx="6" class="a" stroke-width="1.5"/>
+<text x="868" y="180" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">auth.json</text>
+<text x="868" y="197" font-size="12.5" class="m">your login: account and tokens</text>
+<rect x="856" y="209" width="288" height="42" rx="6" class="a" stroke-width="1.5"/>
+<text x="868" y="227" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">machine.json</text>
+<text x="868" y="244" font-size="12.5" class="m">ID and name of this computer</text>
+<rect x="856" y="256" width="288" height="42" rx="6" class="a" stroke-width="1.5"/>
+<text x="868" y="274" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">computer.json</text>
+<text x="868" y="291" font-size="12.5" class="m">cached computer credential</text>
+<rect x="856" y="303" width="288" height="42" rx="6" class="e" stroke-width="1.5"/>
+<text x="868" y="321" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp.json</text>
+<text x="868" y="338" font-size="12.5" class="m">local MCP servers</text>
+<rect x="856" y="350" width="288" height="42" rx="6" class="e" stroke-width="1.5"/>
+<text x="868" y="368" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp-secrets.json</text>
+<text x="868" y="385" font-size="12.5" class="m">their secret values</text>
+<rect x="856" y="397" width="288" height="42" rx="6" class="n" stroke-width="1.5"/>
+<text x="868" y="415" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">service.env</text>
+<text x="868" y="432" font-size="12.5" class="m">proxy with a password, if any</text>
+<rect x="856" y="444" width="288" height="42" rx="6" class="n" stroke-width="1.5"/>
+<text x="868" y="462" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">status.json</text>
+<text x="868" y="479" font-size="12.5" class="m">what &quot;status&quot; shows</text>
+<rect x="856" y="491" width="288" height="42" rx="6" class="n" stroke-width="1.5"/>
+<text x="868" y="509" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">*.lock</text>
+<text x="868" y="526" font-size="12.5" class="m">one connect, one update at a time</text>
+<path d="M740 300 L840 300" class="l" marker-end="url(#h)"/>
+<text x="790" y="291" font-size="13" font-weight="500" text-anchor="middle">reads, writes</text>
+</svg>

@@ -1,0 +1,39 @@
+# Local MCP servers
+
+![How a local MCP server reaches Grok Bot](images/mcp.svg)
+
+Grok Bot can use MCP servers that run on this machine. The commands are in the
+[main README](../README.md#local-mcp-servers); this page explains what happens
+behind them.
+
+## Three places
+
+A server is known in three places, which have to agree:
+
+1. **Configuration**: `mcp.json` in `~/.grok/bot-tunnel/`, with secret values
+   apart in `mcp-secrets.json`.
+2. **Account**: a connector with the same name, so that Grok Bot offers the
+   server to the agent.
+3. **Running tunnel**: the process it started, or its connection to a URL on
+   this machine.
+
+`mcp add` and `mcp remove` change the first two. The running tunnel watches the
+files and follows, without a restart; if the account could not be changed, it
+tries again later. You can also edit `mcp.json` by hand.
+
+In the code this is the job of `mcpsync`.
+
+## A tool call
+
+A call arrives through the channel like any other request. The tunnel checks the
+permission, finds the server by its name in its own configuration, calls the
+tool and sends back the answer.
+
+## What Grok Bot learns
+
+Grok Bot gets the names of the servers, their tools and the answers. The
+command, its arguments and the secrets stay here. The connector in the account
+therefore has a placeholder URL that nothing listens on.
+
+It also works the other way: a command or URL that comes with a request is
+ignored. Only servers you configured on this machine can run.

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>Authentication</title>
+<desc>Sequence of signing in and of connecting a computer</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="1000" height="800" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">Authentication</text>
+<text x="40" y="74" font-size="14" class="m">login gets the user&#x27;s tokens once; connect turns them into a credential for this computer.</text>
+<rect x="20" y="170" width="960" height="322" rx="10" class="f" stroke-width="1.5"/>
+<rect x="20" y="508" width="960" height="262" rx="10" class="f" stroke-width="1.5"/>
+<text x="36" y="194" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">login</text>
+<text x="36" y="532" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">connect</text>
+<path d="M140 156 L140 760" class="t"/>
+<rect x="40" y="98" width="200" height="58" rx="8" class="n" stroke-width="1.5"/>
+<text x="140" y="122" font-size="15" font-weight="700" text-anchor="middle">You</text>
+<text x="140" y="143" font-size="13" class="m" text-anchor="middle">any browser</text>
+<path d="M500 156 L500 760" class="t"/>
+<rect x="400" y="98" width="200" height="58" rx="8" class="c" stroke-width="1.5"/>
+<text x="500" y="122" font-size="15" font-weight="700" text-anchor="middle">grokbot-tunnel</text>
+<text x="500" y="143" font-size="13" class="m" text-anchor="middle">on the server</text>
+<path d="M860 156 L860 760" class="t"/>
+<rect x="760" y="98" width="200" height="58" rx="8" class="x" stroke-width="1.5"/>
+<text x="860" y="122" font-size="15" font-weight="700" text-anchor="middle">Grok Bot cloud</text>
+<text x="860" y="143" font-size="13" class="m" text-anchor="middle">sign-in and API</text>
+<path d="M507 235 L853 235" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="226" font-size="13" font-weight="500" text-anchor="middle">start a login, bound to a new key</text>
+<path d="M493 275 L147 275" class="l" marker-end="url(#h)"/>
+<text x="320.0" y="266" font-size="13" font-weight="500" text-anchor="middle">link and short code</text>
+<path d="M147 315 L853 315" class="l" marker-end="url(#h)"/>
+<text x="320.0" y="306" font-size="13" font-weight="500" text-anchor="middle">open the link, compare the code, sign in</text>
+<path d="M507 355 L853 355" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="346" font-size="13" font-weight="500" text-anchor="middle">ask until you have signed in</text>
+<path d="M853 395 L507 395" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="386" font-size="13" font-weight="500" text-anchor="middle">access token, refresh token</text>
+<rect x="370" y="425" width="260" height="44" rx="6" class="a" stroke-width="1.5"/>
+<text x="500" y="443" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">auth.json</text>
+<text x="500" y="461" font-size="12.5" class="m" text-anchor="middle">the user&#x27;s tokens</text>
+<path d="M507 572 L853 572" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="563" font-size="13" font-weight="500" text-anchor="middle">register this computer (user&#x27;s token)</text>
+<path d="M507 612 L853 612" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="603" font-size="13" font-weight="500" text-anchor="middle">request a credential (user&#x27;s token)</text>
+<path d="M853 652 L507 652" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="643" font-size="13" font-weight="500" text-anchor="middle">computer credential, short-lived</text>
+<rect x="370" y="668" width="260" height="44" rx="6" class="a" stroke-width="1.5"/>
+<text x="500" y="686" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">computer.json</text>
+<text x="500" y="704" font-size="12.5" class="m" text-anchor="middle">cache for the next start</text>
+<path d="M507 748 L853 748" class="l" marker-end="url(#h)"/>
+<text x="680.0" y="739" font-size="13" font-weight="500" text-anchor="middle">open the channel (computer credential)</text>
+</svg>
