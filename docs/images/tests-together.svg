@@ -49,11 +49,11 @@
 <rect x="40" y="396" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
 <text x="54" y="424" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make e2e</text>
 <text x="270" y="424" font-size="13.5">the built binary, started like a user does</text>
-<text x="610" y="424" font-size="13.5">login, connect, mcp, status or update breaks</text>
+<text x="610" y="424" font-size="13.5">login, connect, ask, mcp or update breaks</text>
 <rect x="40" y="452" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
 <text x="54" y="480" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make systemd-test</text>
 <text x="270" y="480" font-size="13.5">systemd in a container</text>
-<text x="610" y="480" font-size="13.5">the service does not start, update or uninstall</text>
+<text x="610" y="480" font-size="13.5">the service does not come back, or not stop</text>
 <rect x="40" y="508" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
 <text x="54" y="536" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make compare-golden</text>
 <text x="270" y="536" font-size="13.5">recorded answers of the desktop app</text>

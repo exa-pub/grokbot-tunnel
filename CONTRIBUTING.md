@@ -101,7 +101,8 @@ For an overview with diagrams, see [docs/tests.md](docs/tests.md).
   backend that `internal/app`'s integration tests use too.
 - `make systemd-test` (needs docker) boots systemd in a container and runs
   login, install, update from a fake GitHub (`GROKBOT_TUNNEL_RELEASES_URL`),
-  the restart and uninstall, as root and as a user with lingering.
+  the restart and uninstall, as root and as a user with lingering. It also
+  kills the service, revokes its login, logs out and restarts the container.
 
 ## Releases
 

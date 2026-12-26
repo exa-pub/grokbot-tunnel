@@ -26,6 +26,11 @@ the real cloud.
 
 `fakesand` plays Grok Bot for all of these commands. The last two need docker.
 
+`make systemd-test` boots systemd in a container and, for root and for a regular
+user, installs the service, updates it, kills it, revokes its login, logs out and
+restarts the container. `make e2e` also answers the questions of `ask` in a
+terminal, as a user would.
+
 The agent expects the answers of the desktop app. `make compare-record` once
 sent a set of requests to the real app and saved its answers in
 `testdata/compat/`; `make compare-golden` sends the same requests to the tunnel.
@@ -36,11 +41,8 @@ Any difference fails, unless `known-diffs.json` lists it with a reason. See the
 
 - **The real Grok Bot.** `fakesand` is our model of it. If the cloud changes, the
   tests still pass.
-- **Failures of the service under systemd.** The container test covers install,
-  update and uninstall. A restart after a crash, a start at boot and staying
-  stopped after a revoked login are not tried there.
-- **`ask` in the whole program.** The prompt is tested in a terminal, but only in
-  the permission module, not in a running tunnel.
+- **Every distribution.** The service is tested under systemd on one Ubuntu
+  release only.
 
 ## When they run
 

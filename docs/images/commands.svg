@@ -1,64 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 704" width="1080" height="704" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 736" width="1080" height="736" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
 <title>Commands</title>
 <desc>Tree of the grokbot-tunnel commands</desc>
 <style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
 .bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
 @media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
 <defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
-<rect width="1080" height="704" class="bg"/>
+<rect width="1080" height="736" class="bg"/>
 <text x="40" y="48" font-size="24" font-weight="700">Commands</text>
 <text x="40" y="74" font-size="14" class="m">grokbot-tunnel &lt;command&gt;, grouped by what they act on</text>
 <text x="40" y="116" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">grokbot-tunnel</text>
-<rect x="84" y="132" width="956" height="50" rx="8" class="a" stroke-width="1.5"/>
+<rect x="84" y="132" width="956" height="82" rx="8" class="a" stroke-width="1.5"/>
 <text x="1026" y="159" font-size="13" font-weight="700" class="m" text-anchor="end">Account</text>
 <path d="M52 156 L94 156" class="t"/>
 <text x="100" y="161" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">login</text>
 <text x="285" y="161" font-size="13.5">sign in through the browser</text>
 <text x="612" y="161" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--no-browser  --team</text>
-<rect x="84" y="196" width="956" height="146" rx="8" class="c" stroke-width="1.5"/>
-<text x="1026" y="223" font-size="13" font-weight="700" class="m" text-anchor="end">Tunnel</text>
-<path d="M52 220 L94 220" class="t"/>
-<text x="100" y="225" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">install</text>
-<text x="285" y="225" font-size="13.5">run the tunnel as a service, from every boot</text>
-<text x="612" y="225" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tunnel options  --no-auto-update</text>
+<path d="M52 188 L94 188" class="t"/>
+<text x="100" y="193" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">logout</text>
+<text x="285" y="193" font-size="13.5">sign out and stop the service</text>
+<rect x="84" y="228" width="956" height="146" rx="8" class="c" stroke-width="1.5"/>
+<text x="1026" y="255" font-size="13" font-weight="700" class="m" text-anchor="end">Tunnel</text>
 <path d="M52 252 L94 252" class="t"/>
-<text x="100" y="257" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">connect</text>
-<text x="285" y="257" font-size="13.5">run the tunnel in this terminal, until Ctrl-C</text>
-<text x="612" y="257" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tunnel options</text>
+<text x="100" y="257" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">install</text>
+<text x="285" y="257" font-size="13.5">run the tunnel as a service, from every boot</text>
+<text x="612" y="257" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tunnel options  --no-auto-update  --reset</text>
 <path d="M52 284 L94 284" class="t"/>
-<text x="100" y="289" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">uninstall</text>
-<text x="285" y="289" font-size="13.5">remove the service; keeps login and binary</text>
+<text x="100" y="289" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">connect</text>
+<text x="285" y="289" font-size="13.5">run the tunnel in this terminal, until Ctrl-C</text>
+<text x="612" y="289" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tunnel options</text>
 <path d="M52 316 L94 316" class="t"/>
-<text x="100" y="321" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">update [VERSION]</text>
-<text x="285" y="321" font-size="13.5">install a new release, restart the service</text>
-<text x="612" y="321" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--check  --force  --no-restart</text>
-<rect x="84" y="356" width="956" height="50" rx="8" class="n" stroke-width="1.5"/>
-<text x="1026" y="383" font-size="13" font-weight="700" class="m" text-anchor="end">State</text>
-<path d="M52 380 L94 380" class="t"/>
-<text x="100" y="385" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">status</text>
-<text x="285" y="385" font-size="13.5">show account, connection and MCP servers</text>
-<rect x="84" y="420" width="956" height="178" rx="8" class="e" stroke-width="1.5"/>
-<text x="1026" y="447" font-size="13" font-weight="700" class="m" text-anchor="end">MCP servers</text>
-<path d="M52 444 L94 444" class="t"/>
-<text x="100" y="449" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp</text>
-<text x="285" y="449" font-size="13.5">manage local MCP servers</text>
-<path d="M110 476 L122 476" class="t"/>
-<text x="126" y="481" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">add &lt;name&gt; …</text>
-<text x="285" y="481" font-size="13.5">add a command or a localhost URL</text>
-<text x="612" y="481" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--env  --header  --transport</text>
+<text x="100" y="321" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">uninstall</text>
+<text x="285" y="321" font-size="13.5">remove the service; keeps login and binary</text>
+<path d="M52 348 L94 348" class="t"/>
+<text x="100" y="353" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">update [VERSION]</text>
+<text x="285" y="353" font-size="13.5">install a new release, restart the service</text>
+<text x="612" y="353" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--check  --force  --no-restart</text>
+<rect x="84" y="388" width="956" height="50" rx="8" class="n" stroke-width="1.5"/>
+<text x="1026" y="415" font-size="13" font-weight="700" class="m" text-anchor="end">State</text>
+<path d="M52 412 L94 412" class="t"/>
+<text x="100" y="417" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">status</text>
+<text x="285" y="417" font-size="13.5">show account, connection and MCP servers</text>
+<rect x="84" y="452" width="956" height="178" rx="8" class="e" stroke-width="1.5"/>
+<text x="1026" y="479" font-size="13" font-weight="700" class="m" text-anchor="end">MCP servers</text>
+<path d="M52 476 L94 476" class="t"/>
+<text x="100" y="481" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp</text>
+<text x="285" y="481" font-size="13.5">manage local MCP servers</text>
 <path d="M110 508 L122 508" class="t"/>
-<text x="126" y="513" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">list</text>
-<text x="285" y="513" font-size="13.5">show all servers and their state</text>
+<text x="126" y="513" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">add &lt;name&gt; …</text>
+<text x="285" y="513" font-size="13.5">add a command or a localhost URL</text>
+<text x="612" y="513" font-size="12.5" class="m" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--env  --header  --transport</text>
 <path d="M110 540 L122 540" class="t"/>
-<text x="126" y="545" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">get &lt;name&gt;</text>
-<text x="285" y="545" font-size="13.5">show one server</text>
+<text x="126" y="545" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">list</text>
+<text x="285" y="545" font-size="13.5">show all servers and their state</text>
 <path d="M110 572 L122 572" class="t"/>
-<text x="126" y="577" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">remove &lt;name&gt;</text>
-<text x="285" y="577" font-size="13.5">remove a server</text>
-<path d="M110 456 L110 572" class="t"/>
-<path d="M52 124 L52 444" class="t"/>
-<rect x="84" y="618" width="956" height="58" rx="8" class="f" stroke-width="1.5"/>
-<text x="100" y="642" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tunnel options</text>
-<text x="285" y="642" font-size="13" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--permission  --root  --label  --debug</text>
-<text x="285" y="662" font-size="13" class="m">what the agent may do, the root for files, the name in Grok Bot, a detailed log</text>
+<text x="126" y="577" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">get &lt;name&gt;</text>
+<text x="285" y="577" font-size="13.5">show one server</text>
+<path d="M110 604 L122 604" class="t"/>
+<text x="126" y="609" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">remove &lt;name&gt;</text>
+<text x="285" y="609" font-size="13.5">remove a server</text>
+<path d="M110 488 L110 604" class="t"/>
+<path d="M52 124 L52 476" class="t"/>
+<rect x="84" y="650" width="956" height="58" rx="8" class="f" stroke-width="1.5"/>
+<text x="100" y="674" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">tunnel options</text>
+<text x="285" y="674" font-size="13" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">--permission  --root  --label  --debug</text>
+<text x="285" y="694" font-size="13" class="m">what the agent may do, the root for files, the name in Grok Bot, a detailed log</text>
 </svg>

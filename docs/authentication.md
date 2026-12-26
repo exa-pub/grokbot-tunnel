@@ -31,11 +31,23 @@ it. Renewing may replace the refresh token too. All processes therefore share
 The computer credential is renewed the same way: before it expires, or after a
 rejection.
 
+## Signing out
+
+`logout` removes the user's tokens and the computer credential, ends the session
+in Grok Bot and stops the service. If Grok Bot cannot be reached, the login is
+removed here all the same, and `logout` says that the session may still be open.
+
+The service stays installed, and the computer with its permission and its MCP
+servers stays in Grok Bot. After `login` and `install` it is
+the same computer with the same options. To leave nothing behind, run
+`uninstall` too and remove the computer in Grok Bot.
+
 ## When access ends
 
 | What happened | What the tunnel does | What to do |
 |---|---|---|
 | Login revoked | stops, and systemd does not restart it | `login`, then `install` or `connect` |
+| `logout` | the same | the same |
 | Computer removed in Grok Bot | the same | `install` or `connect` |
 | Signed in to another account | the running tunnel keeps the old one | restart it |
 

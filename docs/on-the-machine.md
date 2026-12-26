@@ -14,6 +14,11 @@
 A regular user gets them in `~/.config/systemd/user/`, with lingering enabled so
 that they run without a login session. Root gets them in `/etc/systemd/system/`.
 `uninstall` removes the units but keeps the binary, the login and lingering.
+`logout` does the opposite: it removes the login, and the units stay but do not
+run without one.
+
+The options of `install` are kept nowhere but in the command line of
+`grokbot-tunnel.service`; a repeated `install` reads them from there.
 
 Without systemd, run `grokbot-tunnel connect` yourself.
 
@@ -24,7 +29,7 @@ mode `0700` and its files `0600`. Tokens and secrets are not encrypted.
 
 | File | Holds |
 |---|---|
-| `auth.json` | account and [tokens](authentication.md) |
+| `auth.json` | account and [tokens](authentication.md); empty after `logout` |
 | `machine.json` | ID of this computer in Grok Bot and its name, if you chose one |
 | `computer.json` | cached computer credential |
 | `mcp.json`, `mcp-secrets.json` | [local MCP servers](mcp.md) and their secret values |
