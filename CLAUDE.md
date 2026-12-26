@@ -22,10 +22,12 @@ output of `status`.
 
 ## Good to know
 
-- **The desktop app is the specification.** Odd behavior or wording in
-  `channel`, `execution` and `frames` is often deliberate, because the agent
-  expects it. Known differences and their reasons are in
-  `testdata/compat/<version>/known-diffs.json`.
+- **The desktop app is the specification.** When it is unclear what is right,
+  above all for errors and edge cases, we do what the desktop app does, even
+  where that looks like a flaw: the agent expects it. A difference is a
+  deliberate decision with a reason. Those in the answers to the agent are listed
+  in `testdata/compat/<version>/known-diffs.json`. What the desktop does not
+  have, such as `mcp.json` and the service, is ours to design.
 - **There are two versions.** Releases of this project (git tags) and the Grok
   Bot protocol (`Version` in `internal/adapter/sandapi`) look alike but are
   numbered independently.
