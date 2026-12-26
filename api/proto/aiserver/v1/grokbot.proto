@@ -51,6 +51,12 @@ message RegisterSandMachineRequest {
   string kind = 4;
   optional string replaced_machine_id = 5;
 }
+message ListSandMachinesRequest {
+}
+message ListSandMachinesResponse {
+  repeated .aiserver.v1.SandMachine machines = 1;
+  bool current_machine_removed = 2;
+}
 message UpdateSandMachineLocalToolPermissionRequest {
   string machine_id = 1;
   string local_tool_permission = 2;
@@ -369,6 +375,7 @@ rpc GetMcpConfig(GetMcpConfigRequest) returns (GetMcpConfigResponse);
  rpc GetUserPrivacyMode(GetUserPrivacyModeRequest) returns (GetUserPrivacyModeResponse);
 rpc GetMe(GetMeRequest) returns (GetMeResponse);
 rpc RegisterSandMachine(RegisterSandMachineRequest) returns (RegisterSandMachineResponse);
+rpc ListSandMachines(ListSandMachinesRequest) returns (ListSandMachinesResponse);
 rpc UpdateSandMachineLocalToolPermission(UpdateSandMachineLocalToolPermissionRequest) returns (UpdateSandMachineLocalToolPermissionResponse);
 }
 

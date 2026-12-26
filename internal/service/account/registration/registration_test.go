@@ -30,6 +30,17 @@ type dashboard struct {
 	// server keeps instead of the one asked for.
 	update *aiserverv1.UpdateSandMachineLocalToolPermissionRequest
 	kept   string
+	// machines are the account's computers.
+	machines []*aiserverv1.SandMachine
+}
+
+func (d *dashboard) ListSandMachines(
+	context.Context, *connect.Request[aiserverv1.ListSandMachinesRequest],
+) (*connect.Response[aiserverv1.ListSandMachinesResponse], error) {
+	if d.fail {
+		return nil, connect.NewError(connect.CodeUnavailable, errors.New("down"))
+	}
+	return connect.NewResponse(&aiserverv1.ListSandMachinesResponse{Machines: d.machines}), nil
 }
 
 func (d *dashboard) UpdateSandMachineLocalToolPermission(
@@ -157,4 +168,31 @@ func TestSetPermission(t *testing.T) {
 	_, err = registration.SetPermission(context.Background(), client, "m1", entity.ModeAlways)
 	require.ErrorContains(t, err, "set the computer's permission in Grok Bot: ")
 	assert.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
+}
+
+// The permission is that of this computer, not of another one of the
+// account, and an unknown one is an error rather than a guess.
+func TestPermission(t *testing.T) {
+	machine := func(id, mode string) *aiserverv1.SandMachine {
+		return &aiserverv1.SandMachine{MachineId: id, LocalToolPermission: &mode}
+	}
+	d := &dashboard{machines: []*aiserverv1.SandMachine{
+		machine("m0", "always"), machine("m1", "never"), {MachineId: "unset"}, machine("odd", "sometimes"),
+	}}
+	path, h := rpc.NewDashboardServiceHandler(d)
+	mux := http.NewServeMux()
+	mux.Handle(path, h)
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	client := rpc.NewDashboardServiceClient(srv.Client(), srv.URL)
+	for id, want := range map[string]entity.Mode{"m1": entity.ModeNever, "unset": "", "missing": ""} {
+		mode, err := registration.Permission(context.Background(), client, id)
+		require.NoError(t, err)
+		assert.Equal(t, want, mode, id)
+	}
+	_, err := registration.Permission(context.Background(), client, "odd")
+	require.ErrorContains(t, err, "sometimes")
+	d.fail = true
+	_, err = registration.Permission(context.Background(), client, "m1")
+	require.ErrorContains(t, err, "read the computer's permission in Grok Bot: ")
 }

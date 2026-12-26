@@ -16,6 +16,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/api/cli"
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
+	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
 	"github.com/exa-pub/grokbot-tunnel/tests/e2e/fakesand"
 	"github.com/exa-pub/grokbot-tunnel/tests/e2e/mcpfixture"
@@ -178,4 +179,51 @@ func TestStaleStatus(t *testing.T) {
 	out = output(t, func(out *bytes.Buffer) error { return Status(context.Background(), out) })
 	assert.Contains(t, out, "does not report its status")
 	assert.NotContains(t, out, "/old")
+}
+
+// Without --permission the tunnel runs with what is chosen in Grok Bot, at
+// every start anew, and never changes it; a new computer starts with "ask",
+// which refuses without a terminal. With it, the choice is overwritten.
+func TestPermissionFromGrokBot(t *testing.T) {
+	cloud := loggedIn(t)
+	store, err := staterepo.Default()
+	require.NoError(t, err)
+	root := t.TempDir()
+	// connected runs connect with args and returns what a command answers.
+	connected := func(id string, args ...string) string {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		done := make(chan error, 1)
+		go func() { done <- cli.Execute(ctx, append([]string{"connect", "--root", root}, args...), App{}) }()
+		cloud.Enqueue(fakesand.Exec(id, `{"id":1,"shellStreamArgs":{"command":"printf ran"}}`))
+		answer := ""
+		cloud.Wait(10*time.Second, func(frames []*aiserverv1.GrokBotUserComputerResponseFrame) bool {
+			closed := false
+			for _, f := range frames {
+				if f.GetRequestId() != id {
+					continue
+				}
+				answer += fakesand.Client(f).GetShellStream().GetStdout().GetData() + fakesand.Control(f).GetThrow().GetError()
+				closed = closed || fakesand.Control(f).GetStreamClose() != nil || fakesand.Control(f).GetThrow() != nil
+			}
+			return closed
+		})
+		status, running, err := runningTunnel(store)
+		require.NoError(t, err)
+		require.True(t, running)
+		cancel()
+		require.NoError(t, <-done)
+		return string(status.Permission) + ": " + answer
+	}
+	assert.Contains(t, connected("new"), "ask: That action was not approved")
+	cloud.ChoosePermission("always")
+	assert.Contains(t, connected("always"), "always: ran")
+	cloud.ChoosePermission("never")
+	assert.Contains(t, connected("never"), "never: Local tools are turned off")
+	cloud.ChoosePermission("always")
+	cloud.Fail(fakesand.ListMachines, 1, connect.CodeUnavailable)
+	assert.Contains(t, connected("unknown"), "ask: ", "the choice cannot be read")
+	assert.Empty(t, cloud.Permissions(), "the choice was overwritten")
+	assert.Contains(t, connected("flag", "--permission", "never"), "never: ")
+	assert.Equal(t, []string{"never"}, cloud.Permissions())
 }

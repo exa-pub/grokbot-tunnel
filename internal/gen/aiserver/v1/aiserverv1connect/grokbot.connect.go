@@ -69,6 +69,9 @@ const (
 	// DashboardServiceRegisterSandMachineProcedure is the fully-qualified name of the
 	// DashboardService's RegisterSandMachine RPC.
 	DashboardServiceRegisterSandMachineProcedure = "/aiserver.v1.DashboardService/RegisterSandMachine"
+	// DashboardServiceListSandMachinesProcedure is the fully-qualified name of the DashboardService's
+	// ListSandMachines RPC.
+	DashboardServiceListSandMachinesProcedure = "/aiserver.v1.DashboardService/ListSandMachines"
 	// DashboardServiceUpdateSandMachineLocalToolPermissionProcedure is the fully-qualified name of the
 	// DashboardService's UpdateSandMachineLocalToolPermission RPC.
 	DashboardServiceUpdateSandMachineLocalToolPermissionProcedure = "/aiserver.v1.DashboardService/UpdateSandMachineLocalToolPermission"
@@ -354,6 +357,7 @@ type DashboardServiceClient interface {
 	GetUserPrivacyMode(context.Context, *connect.Request[v1.GetUserPrivacyModeRequest]) (*connect.Response[v1.GetUserPrivacyModeResponse], error)
 	GetMe(context.Context, *connect.Request[v1.GetMeRequest]) (*connect.Response[v1.GetMeResponse], error)
 	RegisterSandMachine(context.Context, *connect.Request[v1.RegisterSandMachineRequest]) (*connect.Response[v1.RegisterSandMachineResponse], error)
+	ListSandMachines(context.Context, *connect.Request[v1.ListSandMachinesRequest]) (*connect.Response[v1.ListSandMachinesResponse], error)
 	UpdateSandMachineLocalToolPermission(context.Context, *connect.Request[v1.UpdateSandMachineLocalToolPermissionRequest]) (*connect.Response[v1.UpdateSandMachineLocalToolPermissionResponse], error)
 }
 
@@ -392,6 +396,12 @@ func NewDashboardServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(dashboardServiceMethods.ByName("RegisterSandMachine")),
 			connect.WithClientOptions(opts...),
 		),
+		listSandMachines: connect.NewClient[v1.ListSandMachinesRequest, v1.ListSandMachinesResponse](
+			httpClient,
+			baseURL+DashboardServiceListSandMachinesProcedure,
+			connect.WithSchema(dashboardServiceMethods.ByName("ListSandMachines")),
+			connect.WithClientOptions(opts...),
+		),
 		updateSandMachineLocalToolPermission: connect.NewClient[v1.UpdateSandMachineLocalToolPermissionRequest, v1.UpdateSandMachineLocalToolPermissionResponse](
 			httpClient,
 			baseURL+DashboardServiceUpdateSandMachineLocalToolPermissionProcedure,
@@ -407,6 +417,7 @@ type dashboardServiceClient struct {
 	getUserPrivacyMode                   *connect.Client[v1.GetUserPrivacyModeRequest, v1.GetUserPrivacyModeResponse]
 	getMe                                *connect.Client[v1.GetMeRequest, v1.GetMeResponse]
 	registerSandMachine                  *connect.Client[v1.RegisterSandMachineRequest, v1.RegisterSandMachineResponse]
+	listSandMachines                     *connect.Client[v1.ListSandMachinesRequest, v1.ListSandMachinesResponse]
 	updateSandMachineLocalToolPermission *connect.Client[v1.UpdateSandMachineLocalToolPermissionRequest, v1.UpdateSandMachineLocalToolPermissionResponse]
 }
 
@@ -430,6 +441,11 @@ func (c *dashboardServiceClient) RegisterSandMachine(ctx context.Context, req *c
 	return c.registerSandMachine.CallUnary(ctx, req)
 }
 
+// ListSandMachines calls aiserver.v1.DashboardService.ListSandMachines.
+func (c *dashboardServiceClient) ListSandMachines(ctx context.Context, req *connect.Request[v1.ListSandMachinesRequest]) (*connect.Response[v1.ListSandMachinesResponse], error) {
+	return c.listSandMachines.CallUnary(ctx, req)
+}
+
 // UpdateSandMachineLocalToolPermission calls
 // aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission.
 func (c *dashboardServiceClient) UpdateSandMachineLocalToolPermission(ctx context.Context, req *connect.Request[v1.UpdateSandMachineLocalToolPermissionRequest]) (*connect.Response[v1.UpdateSandMachineLocalToolPermissionResponse], error) {
@@ -442,6 +458,7 @@ type DashboardServiceHandler interface {
 	GetUserPrivacyMode(context.Context, *connect.Request[v1.GetUserPrivacyModeRequest]) (*connect.Response[v1.GetUserPrivacyModeResponse], error)
 	GetMe(context.Context, *connect.Request[v1.GetMeRequest]) (*connect.Response[v1.GetMeResponse], error)
 	RegisterSandMachine(context.Context, *connect.Request[v1.RegisterSandMachineRequest]) (*connect.Response[v1.RegisterSandMachineResponse], error)
+	ListSandMachines(context.Context, *connect.Request[v1.ListSandMachinesRequest]) (*connect.Response[v1.ListSandMachinesResponse], error)
 	UpdateSandMachineLocalToolPermission(context.Context, *connect.Request[v1.UpdateSandMachineLocalToolPermissionRequest]) (*connect.Response[v1.UpdateSandMachineLocalToolPermissionResponse], error)
 }
 
@@ -476,6 +493,12 @@ func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.Han
 		connect.WithSchema(dashboardServiceMethods.ByName("RegisterSandMachine")),
 		connect.WithHandlerOptions(opts...),
 	)
+	dashboardServiceListSandMachinesHandler := connect.NewUnaryHandler(
+		DashboardServiceListSandMachinesProcedure,
+		svc.ListSandMachines,
+		connect.WithSchema(dashboardServiceMethods.ByName("ListSandMachines")),
+		connect.WithHandlerOptions(opts...),
+	)
 	dashboardServiceUpdateSandMachineLocalToolPermissionHandler := connect.NewUnaryHandler(
 		DashboardServiceUpdateSandMachineLocalToolPermissionProcedure,
 		svc.UpdateSandMachineLocalToolPermission,
@@ -492,6 +515,8 @@ func NewDashboardServiceHandler(svc DashboardServiceHandler, opts ...connect.Han
 			dashboardServiceGetMeHandler.ServeHTTP(w, r)
 		case DashboardServiceRegisterSandMachineProcedure:
 			dashboardServiceRegisterSandMachineHandler.ServeHTTP(w, r)
+		case DashboardServiceListSandMachinesProcedure:
+			dashboardServiceListSandMachinesHandler.ServeHTTP(w, r)
 		case DashboardServiceUpdateSandMachineLocalToolPermissionProcedure:
 			dashboardServiceUpdateSandMachineLocalToolPermissionHandler.ServeHTTP(w, r)
 		default:
@@ -517,6 +542,10 @@ func (UnimplementedDashboardServiceHandler) GetMe(context.Context, *connect.Requ
 
 func (UnimplementedDashboardServiceHandler) RegisterSandMachine(context.Context, *connect.Request[v1.RegisterSandMachineRequest]) (*connect.Response[v1.RegisterSandMachineResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.DashboardService.RegisterSandMachine is not implemented"))
+}
+
+func (UnimplementedDashboardServiceHandler) ListSandMachines(context.Context, *connect.Request[v1.ListSandMachinesRequest]) (*connect.Response[v1.ListSandMachinesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("aiserver.v1.DashboardService.ListSandMachines is not implemented"))
 }
 
 func (UnimplementedDashboardServiceHandler) UpdateSandMachineLocalToolPermission(context.Context, *connect.Request[v1.UpdateSandMachineLocalToolPermissionRequest]) (*connect.Response[v1.UpdateSandMachineLocalToolPermissionResponse], error) {

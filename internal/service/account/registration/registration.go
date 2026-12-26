@@ -87,3 +87,25 @@ func SetPermission(ctx context.Context, dashboard rpc.DashboardServiceClient, ma
 	}
 	return kept, nil
 }
+
+// Permission returns the permission mode that Grok Bot keeps for this
+// computer, machineID, as chosen in its settings; "" if it keeps none.
+func Permission(ctx context.Context, dashboard rpc.DashboardServiceClient, machineID string) (entity.Mode, error) {
+	ctx, cancel := context.WithTimeout(ctx, registerTimeout)
+	defer cancel()
+	r, err := dashboard.ListSandMachines(ctx, connect.NewRequest(&aiserverv1.ListSandMachinesRequest{}))
+	if err != nil {
+		return "", fmt.Errorf("read the computer's permission in Grok Bot: %w", err)
+	}
+	for _, m := range r.Msg.GetMachines() {
+		if m.GetMachineId() != machineID || m.GetLocalToolPermission() == "" {
+			continue
+		}
+		mode, err := entity.ParseMode(m.GetLocalToolPermission())
+		if err != nil {
+			return "", fmt.Errorf("read the computer's permission in Grok Bot: %w", err)
+		}
+		return mode, nil
+	}
+	return "", nil
+}

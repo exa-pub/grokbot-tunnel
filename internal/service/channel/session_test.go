@@ -1059,11 +1059,11 @@ func TestAuthorityNotice(t *testing.T) {
 	}
 	assert.Empty(t, s.authorityNotice(entity.Credential{}), "no credential yet")
 	assert.Empty(t, s.authorityNotice(cred(false)), "local permissions, as expected")
-	assert.Equal(t, "Grok Bot manages permissions for this computer: it decides each action by its setting, "+
-		"and --permission always has no effect; change the setting in Grok Bot, or give --permission to set it at start",
+	assert.Equal(t, "Grok Bot manages permissions for this computer: it decides each action by the setting "+
+		"in Grok Bot; --permission would set it at start",
 		s.authorityNotice(cred(true)))
 	assert.Empty(t, s.authorityNotice(cred(true)), "said once")
-	assert.Equal(t, "Grok Bot no longer manages permissions for this computer: --permission always applies",
+	assert.Equal(t, "Grok Bot no longer manages permissions for this computer: permission always applies",
 		s.authorityNotice(cred(false)))
 
 	s = testSession(t)

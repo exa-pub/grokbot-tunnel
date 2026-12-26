@@ -715,6 +715,94 @@ func (x *RegisterSandMachineRequest) GetReplacedMachineId() string {
 	return ""
 }
 
+type ListSandMachinesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSandMachinesRequest) Reset() {
+	*x = ListSandMachinesRequest{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSandMachinesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSandMachinesRequest) ProtoMessage() {}
+
+func (x *ListSandMachinesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSandMachinesRequest.ProtoReflect.Descriptor instead.
+func (*ListSandMachinesRequest) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{4}
+}
+
+type ListSandMachinesResponse struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Machines              []*SandMachine         `protobuf:"bytes,1,rep,name=machines,proto3" json:"machines,omitempty"`
+	CurrentMachineRemoved bool                   `protobuf:"varint,2,opt,name=current_machine_removed,json=currentMachineRemoved,proto3" json:"current_machine_removed,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ListSandMachinesResponse) Reset() {
+	*x = ListSandMachinesResponse{}
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSandMachinesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSandMachinesResponse) ProtoMessage() {}
+
+func (x *ListSandMachinesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSandMachinesResponse.ProtoReflect.Descriptor instead.
+func (*ListSandMachinesResponse) Descriptor() ([]byte, []int) {
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListSandMachinesResponse) GetMachines() []*SandMachine {
+	if x != nil {
+		return x.Machines
+	}
+	return nil
+}
+
+func (x *ListSandMachinesResponse) GetCurrentMachineRemoved() bool {
+	if x != nil {
+		return x.CurrentMachineRemoved
+	}
+	return false
+}
+
 type UpdateSandMachineLocalToolPermissionRequest struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	MachineId           string                 `protobuf:"bytes,1,opt,name=machine_id,json=machineId,proto3" json:"machine_id,omitempty"`
@@ -725,7 +813,7 @@ type UpdateSandMachineLocalToolPermissionRequest struct {
 
 func (x *UpdateSandMachineLocalToolPermissionRequest) Reset() {
 	*x = UpdateSandMachineLocalToolPermissionRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[4]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -737,7 +825,7 @@ func (x *UpdateSandMachineLocalToolPermissionRequest) String() string {
 func (*UpdateSandMachineLocalToolPermissionRequest) ProtoMessage() {}
 
 func (x *UpdateSandMachineLocalToolPermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[4]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -750,7 +838,7 @@ func (x *UpdateSandMachineLocalToolPermissionRequest) ProtoReflect() protoreflec
 
 // Deprecated: Use UpdateSandMachineLocalToolPermissionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSandMachineLocalToolPermissionRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{4}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UpdateSandMachineLocalToolPermissionRequest) GetMachineId() string {
@@ -776,7 +864,7 @@ type UpdateSandMachineLocalToolPermissionResponse struct {
 
 func (x *UpdateSandMachineLocalToolPermissionResponse) Reset() {
 	*x = UpdateSandMachineLocalToolPermissionResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[5]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -788,7 +876,7 @@ func (x *UpdateSandMachineLocalToolPermissionResponse) String() string {
 func (*UpdateSandMachineLocalToolPermissionResponse) ProtoMessage() {}
 
 func (x *UpdateSandMachineLocalToolPermissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[5]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -801,7 +889,7 @@ func (x *UpdateSandMachineLocalToolPermissionResponse) ProtoReflect() protorefle
 
 // Deprecated: Use UpdateSandMachineLocalToolPermissionResponse.ProtoReflect.Descriptor instead.
 func (*UpdateSandMachineLocalToolPermissionResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{5}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateSandMachineLocalToolPermissionResponse) GetMachine() *SandMachine {
@@ -829,7 +917,7 @@ type SandMachine struct {
 
 func (x *SandMachine) Reset() {
 	*x = SandMachine{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[6]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -841,7 +929,7 @@ func (x *SandMachine) String() string {
 func (*SandMachine) ProtoMessage() {}
 
 func (x *SandMachine) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[6]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -854,7 +942,7 @@ func (x *SandMachine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SandMachine.ProtoReflect.Descriptor instead.
 func (*SandMachine) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{6}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SandMachine) GetMachineId() string {
@@ -936,7 +1024,7 @@ type SubmitGrokBotUserComputerResponsesResponse struct {
 
 func (x *SubmitGrokBotUserComputerResponsesResponse) Reset() {
 	*x = SubmitGrokBotUserComputerResponsesResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[7]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -948,7 +1036,7 @@ func (x *SubmitGrokBotUserComputerResponsesResponse) String() string {
 func (*SubmitGrokBotUserComputerResponsesResponse) ProtoMessage() {}
 
 func (x *SubmitGrokBotUserComputerResponsesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[7]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -961,7 +1049,7 @@ func (x *SubmitGrokBotUserComputerResponsesResponse) ProtoReflect() protoreflect
 
 // Deprecated: Use SubmitGrokBotUserComputerResponsesResponse.ProtoReflect.Descriptor instead.
 func (*SubmitGrokBotUserComputerResponsesResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{7}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SubmitGrokBotUserComputerResponsesResponse) GetAcceptedCount() uint32 {
@@ -982,7 +1070,7 @@ type SubmitGrokBotUserComputerResponsesRequest struct {
 
 func (x *SubmitGrokBotUserComputerResponsesRequest) Reset() {
 	*x = SubmitGrokBotUserComputerResponsesRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[8]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -994,7 +1082,7 @@ func (x *SubmitGrokBotUserComputerResponsesRequest) String() string {
 func (*SubmitGrokBotUserComputerResponsesRequest) ProtoMessage() {}
 
 func (x *SubmitGrokBotUserComputerResponsesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[8]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1007,7 +1095,7 @@ func (x *SubmitGrokBotUserComputerResponsesRequest) ProtoReflect() protoreflect.
 
 // Deprecated: Use SubmitGrokBotUserComputerResponsesRequest.ProtoReflect.Descriptor instead.
 func (*SubmitGrokBotUserComputerResponsesRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{8}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SubmitGrokBotUserComputerResponsesRequest) GetMachineId() string {
@@ -1056,7 +1144,7 @@ type GrokBotUserComputerResponseFrame struct {
 
 func (x *GrokBotUserComputerResponseFrame) Reset() {
 	*x = GrokBotUserComputerResponseFrame{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[9]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1068,7 +1156,7 @@ func (x *GrokBotUserComputerResponseFrame) String() string {
 func (*GrokBotUserComputerResponseFrame) ProtoMessage() {}
 
 func (x *GrokBotUserComputerResponseFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[9]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1081,7 +1169,7 @@ func (x *GrokBotUserComputerResponseFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerResponseFrame.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerResponseFrame) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{9}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GrokBotUserComputerResponseFrame) GetRequestId() string {
@@ -1311,7 +1399,7 @@ type GrokBotUserComputerDesktopMcpResult struct {
 
 func (x *GrokBotUserComputerDesktopMcpResult) Reset() {
 	*x = GrokBotUserComputerDesktopMcpResult{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[10]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1323,7 +1411,7 @@ func (x *GrokBotUserComputerDesktopMcpResult) String() string {
 func (*GrokBotUserComputerDesktopMcpResult) ProtoMessage() {}
 
 func (x *GrokBotUserComputerDesktopMcpResult) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[10]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1336,7 +1424,7 @@ func (x *GrokBotUserComputerDesktopMcpResult) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GrokBotUserComputerDesktopMcpResult.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerDesktopMcpResult) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{10}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GrokBotUserComputerDesktopMcpResult) GetResultJson() string {
@@ -1356,7 +1444,7 @@ type GrokBotUserComputerUrlTransfer struct {
 
 func (x *GrokBotUserComputerUrlTransfer) Reset() {
 	*x = GrokBotUserComputerUrlTransfer{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[11]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1368,7 +1456,7 @@ func (x *GrokBotUserComputerUrlTransfer) String() string {
 func (*GrokBotUserComputerUrlTransfer) ProtoMessage() {}
 
 func (x *GrokBotUserComputerUrlTransfer) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[11]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1381,7 +1469,7 @@ func (x *GrokBotUserComputerUrlTransfer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerUrlTransfer.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerUrlTransfer) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{11}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GrokBotUserComputerUrlTransfer) GetSha256() string {
@@ -1407,7 +1495,7 @@ type GrokBotUserComputerLocalToolPermissionPending struct {
 
 func (x *GrokBotUserComputerLocalToolPermissionPending) Reset() {
 	*x = GrokBotUserComputerLocalToolPermissionPending{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[12]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1507,7 @@ func (x *GrokBotUserComputerLocalToolPermissionPending) String() string {
 func (*GrokBotUserComputerLocalToolPermissionPending) ProtoMessage() {}
 
 func (x *GrokBotUserComputerLocalToolPermissionPending) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[12]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1520,7 @@ func (x *GrokBotUserComputerLocalToolPermissionPending) ProtoReflect() protorefl
 
 // Deprecated: Use GrokBotUserComputerLocalToolPermissionPending.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerLocalToolPermissionPending) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{12}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GrokBotUserComputerLocalToolPermissionPending) GetReason() string {
@@ -1454,7 +1542,7 @@ type GrokBotUserComputerLocalToolResult struct {
 
 func (x *GrokBotUserComputerLocalToolResult) Reset() {
 	*x = GrokBotUserComputerLocalToolResult{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[13]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1466,7 +1554,7 @@ func (x *GrokBotUserComputerLocalToolResult) String() string {
 func (*GrokBotUserComputerLocalToolResult) ProtoMessage() {}
 
 func (x *GrokBotUserComputerLocalToolResult) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[13]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1479,7 +1567,7 @@ func (x *GrokBotUserComputerLocalToolResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GrokBotUserComputerLocalToolResult.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerLocalToolResult) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{13}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GrokBotUserComputerLocalToolResult) GetStatus() string {
@@ -1519,7 +1607,7 @@ type GrokBotUserComputerLocalToolAccepted struct {
 
 func (x *GrokBotUserComputerLocalToolAccepted) Reset() {
 	*x = GrokBotUserComputerLocalToolAccepted{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[14]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1531,7 +1619,7 @@ func (x *GrokBotUserComputerLocalToolAccepted) String() string {
 func (*GrokBotUserComputerLocalToolAccepted) ProtoMessage() {}
 
 func (x *GrokBotUserComputerLocalToolAccepted) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[14]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1544,7 +1632,7 @@ func (x *GrokBotUserComputerLocalToolAccepted) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GrokBotUserComputerLocalToolAccepted.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerLocalToolAccepted) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{14}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GrokBotUserComputerLocalToolAccepted) GetPermissionGranted() bool {
@@ -1562,7 +1650,7 @@ type GrokBotUserComputerMessagesAccepted struct {
 
 func (x *GrokBotUserComputerMessagesAccepted) Reset() {
 	*x = GrokBotUserComputerMessagesAccepted{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[15]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1574,7 +1662,7 @@ func (x *GrokBotUserComputerMessagesAccepted) String() string {
 func (*GrokBotUserComputerMessagesAccepted) ProtoMessage() {}
 
 func (x *GrokBotUserComputerMessagesAccepted) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[15]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1587,7 +1675,7 @@ func (x *GrokBotUserComputerMessagesAccepted) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GrokBotUserComputerMessagesAccepted.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerMessagesAccepted) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{15}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{17}
 }
 
 type GrokBotUserComputerMessagesConsentResult struct {
@@ -1600,7 +1688,7 @@ type GrokBotUserComputerMessagesConsentResult struct {
 
 func (x *GrokBotUserComputerMessagesConsentResult) Reset() {
 	*x = GrokBotUserComputerMessagesConsentResult{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[16]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1612,7 +1700,7 @@ func (x *GrokBotUserComputerMessagesConsentResult) String() string {
 func (*GrokBotUserComputerMessagesConsentResult) ProtoMessage() {}
 
 func (x *GrokBotUserComputerMessagesConsentResult) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[16]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1625,7 +1713,7 @@ func (x *GrokBotUserComputerMessagesConsentResult) ProtoReflect() protoreflect.M
 
 // Deprecated: Use GrokBotUserComputerMessagesConsentResult.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerMessagesConsentResult) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{16}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GrokBotUserComputerMessagesConsentResult) GetVerdict() GrokBotUserComputerMessagesConsentVerdict {
@@ -1652,7 +1740,7 @@ type GrokBotUserComputerMessagesError struct {
 
 func (x *GrokBotUserComputerMessagesError) Reset() {
 	*x = GrokBotUserComputerMessagesError{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[17]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1664,7 +1752,7 @@ func (x *GrokBotUserComputerMessagesError) String() string {
 func (*GrokBotUserComputerMessagesError) ProtoMessage() {}
 
 func (x *GrokBotUserComputerMessagesError) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[17]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1677,7 +1765,7 @@ func (x *GrokBotUserComputerMessagesError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerMessagesError.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerMessagesError) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{17}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GrokBotUserComputerMessagesError) GetError() string {
@@ -1706,7 +1794,7 @@ type GrokBotUserComputerMessagesResult struct {
 
 func (x *GrokBotUserComputerMessagesResult) Reset() {
 	*x = GrokBotUserComputerMessagesResult{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[18]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1718,7 +1806,7 @@ func (x *GrokBotUserComputerMessagesResult) String() string {
 func (*GrokBotUserComputerMessagesResult) ProtoMessage() {}
 
 func (x *GrokBotUserComputerMessagesResult) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[18]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1731,7 +1819,7 @@ func (x *GrokBotUserComputerMessagesResult) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GrokBotUserComputerMessagesResult.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerMessagesResult) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{18}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GrokBotUserComputerMessagesResult) GetResultJson() string {
@@ -1771,7 +1859,7 @@ type GrokBotUserComputerFileError struct {
 
 func (x *GrokBotUserComputerFileError) Reset() {
 	*x = GrokBotUserComputerFileError{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[19]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1783,7 +1871,7 @@ func (x *GrokBotUserComputerFileError) String() string {
 func (*GrokBotUserComputerFileError) ProtoMessage() {}
 
 func (x *GrokBotUserComputerFileError) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[19]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1796,7 +1884,7 @@ func (x *GrokBotUserComputerFileError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerFileError.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerFileError) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{19}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GrokBotUserComputerFileError) GetError() string {
@@ -1817,7 +1905,7 @@ type GrokBotUserComputerFile struct {
 
 func (x *GrokBotUserComputerFile) Reset() {
 	*x = GrokBotUserComputerFile{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[20]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1829,7 +1917,7 @@ func (x *GrokBotUserComputerFile) String() string {
 func (*GrokBotUserComputerFile) ProtoMessage() {}
 
 func (x *GrokBotUserComputerFile) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[20]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1842,7 +1930,7 @@ func (x *GrokBotUserComputerFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerFile.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerFile) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{20}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GrokBotUserComputerFile) GetData() []byte {
@@ -1876,7 +1964,7 @@ type GrokBotUserComputerControlMessage struct {
 
 func (x *GrokBotUserComputerControlMessage) Reset() {
 	*x = GrokBotUserComputerControlMessage{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[21]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1888,7 +1976,7 @@ func (x *GrokBotUserComputerControlMessage) String() string {
 func (*GrokBotUserComputerControlMessage) ProtoMessage() {}
 
 func (x *GrokBotUserComputerControlMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[21]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1901,7 +1989,7 @@ func (x *GrokBotUserComputerControlMessage) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GrokBotUserComputerControlMessage.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerControlMessage) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{21}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GrokBotUserComputerControlMessage) GetMessageJson() string {
@@ -1927,7 +2015,7 @@ type GrokBotUserComputerClientMessage struct {
 
 func (x *GrokBotUserComputerClientMessage) Reset() {
 	*x = GrokBotUserComputerClientMessage{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[22]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1939,7 +2027,7 @@ func (x *GrokBotUserComputerClientMessage) String() string {
 func (*GrokBotUserComputerClientMessage) ProtoMessage() {}
 
 func (x *GrokBotUserComputerClientMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[22]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1952,7 +2040,7 @@ func (x *GrokBotUserComputerClientMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerClientMessage.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerClientMessage) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{22}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GrokBotUserComputerClientMessage) GetMessageJson() string {
@@ -1971,7 +2059,7 @@ type PollGrokBotUserComputerRequestsResponse struct {
 
 func (x *PollGrokBotUserComputerRequestsResponse) Reset() {
 	*x = PollGrokBotUserComputerRequestsResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[23]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1983,7 +2071,7 @@ func (x *PollGrokBotUserComputerRequestsResponse) String() string {
 func (*PollGrokBotUserComputerRequestsResponse) ProtoMessage() {}
 
 func (x *PollGrokBotUserComputerRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[23]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1996,7 +2084,7 @@ func (x *PollGrokBotUserComputerRequestsResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use PollGrokBotUserComputerRequestsResponse.ProtoReflect.Descriptor instead.
 func (*PollGrokBotUserComputerRequestsResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{23}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *PollGrokBotUserComputerRequestsResponse) GetRequests() []*GrokBotUserComputerQueuedRequest {
@@ -2017,7 +2105,7 @@ type GrokBotUserComputerQueuedRequest struct {
 
 func (x *GrokBotUserComputerQueuedRequest) Reset() {
 	*x = GrokBotUserComputerQueuedRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[24]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2029,7 +2117,7 @@ func (x *GrokBotUserComputerQueuedRequest) String() string {
 func (*GrokBotUserComputerQueuedRequest) ProtoMessage() {}
 
 func (x *GrokBotUserComputerQueuedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[24]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2042,7 +2130,7 @@ func (x *GrokBotUserComputerQueuedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerQueuedRequest.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerQueuedRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{24}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GrokBotUserComputerQueuedRequest) GetId() string {
@@ -2092,7 +2180,7 @@ type GrokBotUserComputerRequestFrame struct {
 
 func (x *GrokBotUserComputerRequestFrame) Reset() {
 	*x = GrokBotUserComputerRequestFrame{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[25]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2104,7 +2192,7 @@ func (x *GrokBotUserComputerRequestFrame) String() string {
 func (*GrokBotUserComputerRequestFrame) ProtoMessage() {}
 
 func (x *GrokBotUserComputerRequestFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[25]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2117,7 +2205,7 @@ func (x *GrokBotUserComputerRequestFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerRequestFrame.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerRequestFrame) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{25}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GrokBotUserComputerRequestFrame) GetRequestId() string {
@@ -2341,7 +2429,7 @@ type GrokBotUserComputerStopComputerUse struct {
 
 func (x *GrokBotUserComputerStopComputerUse) Reset() {
 	*x = GrokBotUserComputerStopComputerUse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[26]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2353,7 +2441,7 @@ func (x *GrokBotUserComputerStopComputerUse) String() string {
 func (*GrokBotUserComputerStopComputerUse) ProtoMessage() {}
 
 func (x *GrokBotUserComputerStopComputerUse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[26]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2366,7 +2454,7 @@ func (x *GrokBotUserComputerStopComputerUse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GrokBotUserComputerStopComputerUse.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerStopComputerUse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{26}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *GrokBotUserComputerStopComputerUse) GetConversationIds() []string {
@@ -2391,7 +2479,7 @@ type GrokBotUserComputerDesktopMcpOp struct {
 
 func (x *GrokBotUserComputerDesktopMcpOp) Reset() {
 	*x = GrokBotUserComputerDesktopMcpOp{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[27]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2403,7 +2491,7 @@ func (x *GrokBotUserComputerDesktopMcpOp) String() string {
 func (*GrokBotUserComputerDesktopMcpOp) ProtoMessage() {}
 
 func (x *GrokBotUserComputerDesktopMcpOp) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[27]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2416,7 +2504,7 @@ func (x *GrokBotUserComputerDesktopMcpOp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerDesktopMcpOp.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerDesktopMcpOp) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{27}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GrokBotUserComputerDesktopMcpOp) GetOpJson() string {
@@ -2483,7 +2571,7 @@ type GrokBotUserComputerGetFileFromUrl struct {
 
 func (x *GrokBotUserComputerGetFileFromUrl) Reset() {
 	*x = GrokBotUserComputerGetFileFromUrl{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[28]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2495,7 +2583,7 @@ func (x *GrokBotUserComputerGetFileFromUrl) String() string {
 func (*GrokBotUserComputerGetFileFromUrl) ProtoMessage() {}
 
 func (x *GrokBotUserComputerGetFileFromUrl) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[28]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2508,7 +2596,7 @@ func (x *GrokBotUserComputerGetFileFromUrl) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GrokBotUserComputerGetFileFromUrl.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerGetFileFromUrl) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{28}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GrokBotUserComputerGetFileFromUrl) GetPath() string {
@@ -2574,7 +2662,7 @@ type GrokBotUserComputerPutFileToUrl struct {
 
 func (x *GrokBotUserComputerPutFileToUrl) Reset() {
 	*x = GrokBotUserComputerPutFileToUrl{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[29]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2586,7 +2674,7 @@ func (x *GrokBotUserComputerPutFileToUrl) String() string {
 func (*GrokBotUserComputerPutFileToUrl) ProtoMessage() {}
 
 func (x *GrokBotUserComputerPutFileToUrl) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[29]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2599,7 +2687,7 @@ func (x *GrokBotUserComputerPutFileToUrl) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerPutFileToUrl.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerPutFileToUrl) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{29}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GrokBotUserComputerPutFileToUrl) GetPath() string {
@@ -2656,7 +2744,7 @@ type GrokBotUserComputerDiscoverAiTool struct {
 
 func (x *GrokBotUserComputerDiscoverAiTool) Reset() {
 	*x = GrokBotUserComputerDiscoverAiTool{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[30]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2668,7 +2756,7 @@ func (x *GrokBotUserComputerDiscoverAiTool) String() string {
 func (*GrokBotUserComputerDiscoverAiTool) ProtoMessage() {}
 
 func (x *GrokBotUserComputerDiscoverAiTool) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[30]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2681,7 +2769,7 @@ func (x *GrokBotUserComputerDiscoverAiTool) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GrokBotUserComputerDiscoverAiTool.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerDiscoverAiTool) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{30}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GrokBotUserComputerDiscoverAiTool) GetSource() string {
@@ -2727,7 +2815,7 @@ type GrokBotUserComputerLocalToolCall struct {
 
 func (x *GrokBotUserComputerLocalToolCall) Reset() {
 	*x = GrokBotUserComputerLocalToolCall{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[31]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2739,7 +2827,7 @@ func (x *GrokBotUserComputerLocalToolCall) String() string {
 func (*GrokBotUserComputerLocalToolCall) ProtoMessage() {}
 
 func (x *GrokBotUserComputerLocalToolCall) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[31]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2752,7 +2840,7 @@ func (x *GrokBotUserComputerLocalToolCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerLocalToolCall.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerLocalToolCall) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{31}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GrokBotUserComputerLocalToolCall) GetToolId() string {
@@ -2814,7 +2902,7 @@ type GrokBotUserComputerImageUpload struct {
 
 func (x *GrokBotUserComputerImageUpload) Reset() {
 	*x = GrokBotUserComputerImageUpload{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[32]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2826,7 +2914,7 @@ func (x *GrokBotUserComputerImageUpload) String() string {
 func (*GrokBotUserComputerImageUpload) ProtoMessage() {}
 
 func (x *GrokBotUserComputerImageUpload) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[32]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2839,7 +2927,7 @@ func (x *GrokBotUserComputerImageUpload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerImageUpload.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerImageUpload) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{32}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GrokBotUserComputerImageUpload) GetUrl() string {
@@ -2869,7 +2957,7 @@ type GrokBotUserComputerMessagesOp struct {
 
 func (x *GrokBotUserComputerMessagesOp) Reset() {
 	*x = GrokBotUserComputerMessagesOp{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[33]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2881,7 +2969,7 @@ func (x *GrokBotUserComputerMessagesOp) String() string {
 func (*GrokBotUserComputerMessagesOp) ProtoMessage() {}
 
 func (x *GrokBotUserComputerMessagesOp) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[33]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2894,7 +2982,7 @@ func (x *GrokBotUserComputerMessagesOp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerMessagesOp.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerMessagesOp) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{33}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GrokBotUserComputerMessagesOp) GetOpJson() string {
@@ -2940,7 +3028,7 @@ type GrokBotUserComputerCancel struct {
 
 func (x *GrokBotUserComputerCancel) Reset() {
 	*x = GrokBotUserComputerCancel{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[34]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2952,7 +3040,7 @@ func (x *GrokBotUserComputerCancel) String() string {
 func (*GrokBotUserComputerCancel) ProtoMessage() {}
 
 func (x *GrokBotUserComputerCancel) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[34]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2965,7 +3053,7 @@ func (x *GrokBotUserComputerCancel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerCancel.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerCancel) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{34}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{36}
 }
 
 type GrokBotUserComputerRetireApproval struct {
@@ -2977,7 +3065,7 @@ type GrokBotUserComputerRetireApproval struct {
 
 func (x *GrokBotUserComputerRetireApproval) Reset() {
 	*x = GrokBotUserComputerRetireApproval{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[35]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2989,7 +3077,7 @@ func (x *GrokBotUserComputerRetireApproval) String() string {
 func (*GrokBotUserComputerRetireApproval) ProtoMessage() {}
 
 func (x *GrokBotUserComputerRetireApproval) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[35]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3002,7 +3090,7 @@ func (x *GrokBotUserComputerRetireApproval) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GrokBotUserComputerRetireApproval.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerRetireApproval) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{35}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GrokBotUserComputerRetireApproval) GetApprovalId() string {
@@ -3024,7 +3112,7 @@ type GrokBotUserComputerDownload struct {
 
 func (x *GrokBotUserComputerDownload) Reset() {
 	*x = GrokBotUserComputerDownload{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[36]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3036,7 +3124,7 @@ func (x *GrokBotUserComputerDownload) String() string {
 func (*GrokBotUserComputerDownload) ProtoMessage() {}
 
 func (x *GrokBotUserComputerDownload) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[36]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3049,7 +3137,7 @@ func (x *GrokBotUserComputerDownload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerDownload.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerDownload) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{36}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GrokBotUserComputerDownload) GetPath() string {
@@ -3093,7 +3181,7 @@ type GrokBotUserComputerUpload struct {
 
 func (x *GrokBotUserComputerUpload) Reset() {
 	*x = GrokBotUserComputerUpload{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[37]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3105,7 +3193,7 @@ func (x *GrokBotUserComputerUpload) String() string {
 func (*GrokBotUserComputerUpload) ProtoMessage() {}
 
 func (x *GrokBotUserComputerUpload) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[37]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3118,7 +3206,7 @@ func (x *GrokBotUserComputerUpload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerUpload.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerUpload) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{37}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GrokBotUserComputerUpload) GetPath() string {
@@ -3169,7 +3257,7 @@ type GrokBotUserComputerExec struct {
 
 func (x *GrokBotUserComputerExec) Reset() {
 	*x = GrokBotUserComputerExec{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[38]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3181,7 +3269,7 @@ func (x *GrokBotUserComputerExec) String() string {
 func (*GrokBotUserComputerExec) ProtoMessage() {}
 
 func (x *GrokBotUserComputerExec) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[38]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3194,7 +3282,7 @@ func (x *GrokBotUserComputerExec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerExec.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerExec) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{38}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GrokBotUserComputerExec) GetServerMessageJson() string {
@@ -3245,7 +3333,7 @@ type PollGrokBotUserComputerRequestsRequest struct {
 
 func (x *PollGrokBotUserComputerRequestsRequest) Reset() {
 	*x = PollGrokBotUserComputerRequestsRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[39]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3257,7 +3345,7 @@ func (x *PollGrokBotUserComputerRequestsRequest) String() string {
 func (*PollGrokBotUserComputerRequestsRequest) ProtoMessage() {}
 
 func (x *PollGrokBotUserComputerRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[39]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3270,7 +3358,7 @@ func (x *PollGrokBotUserComputerRequestsRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use PollGrokBotUserComputerRequestsRequest.ProtoReflect.Descriptor instead.
 func (*PollGrokBotUserComputerRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{39}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *PollGrokBotUserComputerRequestsRequest) GetMachineId() string {
@@ -3322,7 +3410,7 @@ type WatchGrokBotUserComputerRequestsEvent struct {
 
 func (x *WatchGrokBotUserComputerRequestsEvent) Reset() {
 	*x = WatchGrokBotUserComputerRequestsEvent{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[40]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3334,7 +3422,7 @@ func (x *WatchGrokBotUserComputerRequestsEvent) String() string {
 func (*WatchGrokBotUserComputerRequestsEvent) ProtoMessage() {}
 
 func (x *WatchGrokBotUserComputerRequestsEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[40]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3347,7 +3435,7 @@ func (x *WatchGrokBotUserComputerRequestsEvent) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use WatchGrokBotUserComputerRequestsEvent.ProtoReflect.Descriptor instead.
 func (*WatchGrokBotUserComputerRequestsEvent) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{40}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *WatchGrokBotUserComputerRequestsEvent) GetEvent() isWatchGrokBotUserComputerRequestsEvent_Event {
@@ -3418,7 +3506,7 @@ type WatchGrokBotUserComputerHeartbeat struct {
 
 func (x *WatchGrokBotUserComputerHeartbeat) Reset() {
 	*x = WatchGrokBotUserComputerHeartbeat{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[41]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3430,7 +3518,7 @@ func (x *WatchGrokBotUserComputerHeartbeat) String() string {
 func (*WatchGrokBotUserComputerHeartbeat) ProtoMessage() {}
 
 func (x *WatchGrokBotUserComputerHeartbeat) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[41]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3443,7 +3531,7 @@ func (x *WatchGrokBotUserComputerHeartbeat) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use WatchGrokBotUserComputerHeartbeat.ProtoReflect.Descriptor instead.
 func (*WatchGrokBotUserComputerHeartbeat) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{41}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *WatchGrokBotUserComputerHeartbeat) GetPendingRequestCount() uint32 {
@@ -3461,7 +3549,7 @@ type WatchGrokBotUserComputerNotify struct {
 
 func (x *WatchGrokBotUserComputerNotify) Reset() {
 	*x = WatchGrokBotUserComputerNotify{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[42]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3473,7 +3561,7 @@ func (x *WatchGrokBotUserComputerNotify) String() string {
 func (*WatchGrokBotUserComputerNotify) ProtoMessage() {}
 
 func (x *WatchGrokBotUserComputerNotify) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[42]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3486,7 +3574,7 @@ func (x *WatchGrokBotUserComputerNotify) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchGrokBotUserComputerNotify.ProtoReflect.Descriptor instead.
 func (*WatchGrokBotUserComputerNotify) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{42}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{44}
 }
 
 type WatchGrokBotUserComputerConnected struct {
@@ -3500,7 +3588,7 @@ type WatchGrokBotUserComputerConnected struct {
 
 func (x *WatchGrokBotUserComputerConnected) Reset() {
 	*x = WatchGrokBotUserComputerConnected{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[43]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3512,7 +3600,7 @@ func (x *WatchGrokBotUserComputerConnected) String() string {
 func (*WatchGrokBotUserComputerConnected) ProtoMessage() {}
 
 func (x *WatchGrokBotUserComputerConnected) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[43]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3525,7 +3613,7 @@ func (x *WatchGrokBotUserComputerConnected) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use WatchGrokBotUserComputerConnected.ProtoReflect.Descriptor instead.
 func (*WatchGrokBotUserComputerConnected) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{43}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *WatchGrokBotUserComputerConnected) GetPendingRequestCount() uint32 {
@@ -3561,7 +3649,7 @@ type WatchGrokBotUserComputerRequestsRequest struct {
 
 func (x *WatchGrokBotUserComputerRequestsRequest) Reset() {
 	*x = WatchGrokBotUserComputerRequestsRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[44]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3573,7 +3661,7 @@ func (x *WatchGrokBotUserComputerRequestsRequest) String() string {
 func (*WatchGrokBotUserComputerRequestsRequest) ProtoMessage() {}
 
 func (x *WatchGrokBotUserComputerRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[44]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3586,7 +3674,7 @@ func (x *WatchGrokBotUserComputerRequestsRequest) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use WatchGrokBotUserComputerRequestsRequest.ProtoReflect.Descriptor instead.
 func (*WatchGrokBotUserComputerRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{44}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *WatchGrokBotUserComputerRequestsRequest) GetMachineId() string {
@@ -3636,7 +3724,7 @@ type GrokBotUserComputerHello struct {
 
 func (x *GrokBotUserComputerHello) Reset() {
 	*x = GrokBotUserComputerHello{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[45]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3648,7 +3736,7 @@ func (x *GrokBotUserComputerHello) String() string {
 func (*GrokBotUserComputerHello) ProtoMessage() {}
 
 func (x *GrokBotUserComputerHello) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[45]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3661,7 +3749,7 @@ func (x *GrokBotUserComputerHello) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerHello.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerHello) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{45}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *GrokBotUserComputerHello) GetLabel() string {
@@ -3765,7 +3853,7 @@ type GrokBotUserComputerCapabilities struct {
 
 func (x *GrokBotUserComputerCapabilities) Reset() {
 	*x = GrokBotUserComputerCapabilities{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[46]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3777,7 +3865,7 @@ func (x *GrokBotUserComputerCapabilities) String() string {
 func (*GrokBotUserComputerCapabilities) ProtoMessage() {}
 
 func (x *GrokBotUserComputerCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[46]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3790,7 +3878,7 @@ func (x *GrokBotUserComputerCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerCapabilities.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerCapabilities) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{46}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GrokBotUserComputerCapabilities) GetMessagesOp() bool {
@@ -3920,7 +4008,7 @@ type GrokBotUserComputerLocalTool struct {
 
 func (x *GrokBotUserComputerLocalTool) Reset() {
 	*x = GrokBotUserComputerLocalTool{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[47]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3932,7 +4020,7 @@ func (x *GrokBotUserComputerLocalTool) String() string {
 func (*GrokBotUserComputerLocalTool) ProtoMessage() {}
 
 func (x *GrokBotUserComputerLocalTool) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[47]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3945,7 +4033,7 @@ func (x *GrokBotUserComputerLocalTool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrokBotUserComputerLocalTool.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerLocalTool) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{47}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *GrokBotUserComputerLocalTool) GetToolId() string {
@@ -4007,7 +4095,7 @@ type GrokBotUserComputerLocalToolSetup struct {
 
 func (x *GrokBotUserComputerLocalToolSetup) Reset() {
 	*x = GrokBotUserComputerLocalToolSetup{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[48]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4019,7 +4107,7 @@ func (x *GrokBotUserComputerLocalToolSetup) String() string {
 func (*GrokBotUserComputerLocalToolSetup) ProtoMessage() {}
 
 func (x *GrokBotUserComputerLocalToolSetup) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[48]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4032,7 +4120,7 @@ func (x *GrokBotUserComputerLocalToolSetup) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GrokBotUserComputerLocalToolSetup.ProtoReflect.Descriptor instead.
 func (*GrokBotUserComputerLocalToolSetup) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{48}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GrokBotUserComputerLocalToolSetup) GetStep() string {
@@ -4058,7 +4146,7 @@ type WithdrawGrokBotUserComputerPresenceResponse struct {
 
 func (x *WithdrawGrokBotUserComputerPresenceResponse) Reset() {
 	*x = WithdrawGrokBotUserComputerPresenceResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[49]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4070,7 +4158,7 @@ func (x *WithdrawGrokBotUserComputerPresenceResponse) String() string {
 func (*WithdrawGrokBotUserComputerPresenceResponse) ProtoMessage() {}
 
 func (x *WithdrawGrokBotUserComputerPresenceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[49]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4083,7 +4171,7 @@ func (x *WithdrawGrokBotUserComputerPresenceResponse) ProtoReflect() protoreflec
 
 // Deprecated: Use WithdrawGrokBotUserComputerPresenceResponse.ProtoReflect.Descriptor instead.
 func (*WithdrawGrokBotUserComputerPresenceResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{49}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *WithdrawGrokBotUserComputerPresenceResponse) GetWithdrawn() bool {
@@ -4104,7 +4192,7 @@ type WithdrawGrokBotUserComputerPresenceRequest struct {
 
 func (x *WithdrawGrokBotUserComputerPresenceRequest) Reset() {
 	*x = WithdrawGrokBotUserComputerPresenceRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[50]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4116,7 +4204,7 @@ func (x *WithdrawGrokBotUserComputerPresenceRequest) String() string {
 func (*WithdrawGrokBotUserComputerPresenceRequest) ProtoMessage() {}
 
 func (x *WithdrawGrokBotUserComputerPresenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[50]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4129,7 +4217,7 @@ func (x *WithdrawGrokBotUserComputerPresenceRequest) ProtoReflect() protoreflect
 
 // Deprecated: Use WithdrawGrokBotUserComputerPresenceRequest.ProtoReflect.Descriptor instead.
 func (*WithdrawGrokBotUserComputerPresenceRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{50}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *WithdrawGrokBotUserComputerPresenceRequest) GetMachineId() string {
@@ -4164,7 +4252,7 @@ type IssueGrokBotUserComputerCredentialResponse struct {
 
 func (x *IssueGrokBotUserComputerCredentialResponse) Reset() {
 	*x = IssueGrokBotUserComputerCredentialResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[51]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4176,7 +4264,7 @@ func (x *IssueGrokBotUserComputerCredentialResponse) String() string {
 func (*IssueGrokBotUserComputerCredentialResponse) ProtoMessage() {}
 
 func (x *IssueGrokBotUserComputerCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[51]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4189,7 +4277,7 @@ func (x *IssueGrokBotUserComputerCredentialResponse) ProtoReflect() protoreflect
 
 // Deprecated: Use IssueGrokBotUserComputerCredentialResponse.ProtoReflect.Descriptor instead.
 func (*IssueGrokBotUserComputerCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{51}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *IssueGrokBotUserComputerCredentialResponse) GetCredential() string {
@@ -4223,7 +4311,7 @@ type IssueGrokBotUserComputerCredentialRequest struct {
 
 func (x *IssueGrokBotUserComputerCredentialRequest) Reset() {
 	*x = IssueGrokBotUserComputerCredentialRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[52]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4235,7 +4323,7 @@ func (x *IssueGrokBotUserComputerCredentialRequest) String() string {
 func (*IssueGrokBotUserComputerCredentialRequest) ProtoMessage() {}
 
 func (x *IssueGrokBotUserComputerCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[52]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4248,7 +4336,7 @@ func (x *IssueGrokBotUserComputerCredentialRequest) ProtoReflect() protoreflect.
 
 // Deprecated: Use IssueGrokBotUserComputerCredentialRequest.ProtoReflect.Descriptor instead.
 func (*IssueGrokBotUserComputerCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{52}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *IssueGrokBotUserComputerCredentialRequest) GetMachineId() string {
@@ -4275,7 +4363,7 @@ type GetUserPrivacyModeRequest struct {
 
 func (x *GetUserPrivacyModeRequest) Reset() {
 	*x = GetUserPrivacyModeRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[53]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4287,7 +4375,7 @@ func (x *GetUserPrivacyModeRequest) String() string {
 func (*GetUserPrivacyModeRequest) ProtoMessage() {}
 
 func (x *GetUserPrivacyModeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[53]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4300,7 +4388,7 @@ func (x *GetUserPrivacyModeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserPrivacyModeRequest.ProtoReflect.Descriptor instead.
 func (*GetUserPrivacyModeRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{53}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GetUserPrivacyModeRequest) GetInferredPrivacyMode() PrivacyMode {
@@ -4333,7 +4421,7 @@ type GetUserPrivacyModeResponse struct {
 
 func (x *GetUserPrivacyModeResponse) Reset() {
 	*x = GetUserPrivacyModeResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[54]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4345,7 +4433,7 @@ func (x *GetUserPrivacyModeResponse) String() string {
 func (*GetUserPrivacyModeResponse) ProtoMessage() {}
 
 func (x *GetUserPrivacyModeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[54]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4358,7 +4446,7 @@ func (x *GetUserPrivacyModeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserPrivacyModeResponse.ProtoReflect.Descriptor instead.
 func (*GetUserPrivacyModeResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{54}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetUserPrivacyModeResponse) GetPrivacyMode() PrivacyMode {
@@ -4430,7 +4518,7 @@ type GetMcpConfigRequest struct {
 
 func (x *GetMcpConfigRequest) Reset() {
 	*x = GetMcpConfigRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[55]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4442,7 +4530,7 @@ func (x *GetMcpConfigRequest) String() string {
 func (*GetMcpConfigRequest) ProtoMessage() {}
 
 func (x *GetMcpConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[55]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4455,7 +4543,7 @@ func (x *GetMcpConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMcpConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetMcpConfigRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{55}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetMcpConfigRequest) GetTeamScope() bool {
@@ -4503,7 +4591,7 @@ type McpServerMetadata struct {
 
 func (x *McpServerMetadata) Reset() {
 	*x = McpServerMetadata{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[56]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4515,7 +4603,7 @@ func (x *McpServerMetadata) String() string {
 func (*McpServerMetadata) ProtoMessage() {}
 
 func (x *McpServerMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[56]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4528,7 +4616,7 @@ func (x *McpServerMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use McpServerMetadata.ProtoReflect.Descriptor instead.
 func (*McpServerMetadata) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{56}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *McpServerMetadata) GetPluginId() int64 {
@@ -4555,7 +4643,7 @@ type GetMcpConfigResponse struct {
 
 func (x *GetMcpConfigResponse) Reset() {
 	*x = GetMcpConfigResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[57]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4567,7 +4655,7 @@ func (x *GetMcpConfigResponse) String() string {
 func (*GetMcpConfigResponse) ProtoMessage() {}
 
 func (x *GetMcpConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[57]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4580,7 +4668,7 @@ func (x *GetMcpConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMcpConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetMcpConfigResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{57}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetMcpConfigResponse) GetConfigJson() string {
@@ -4608,7 +4696,7 @@ type AddMcpServerRequest struct {
 
 func (x *AddMcpServerRequest) Reset() {
 	*x = AddMcpServerRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[58]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4620,7 +4708,7 @@ func (x *AddMcpServerRequest) String() string {
 func (*AddMcpServerRequest) ProtoMessage() {}
 
 func (x *AddMcpServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[58]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4633,7 +4721,7 @@ func (x *AddMcpServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddMcpServerRequest.ProtoReflect.Descriptor instead.
 func (*AddMcpServerRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{58}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *AddMcpServerRequest) GetName() string {
@@ -4667,7 +4755,7 @@ type AddMcpServerAdded struct {
 
 func (x *AddMcpServerAdded) Reset() {
 	*x = AddMcpServerAdded{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[59]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4679,7 +4767,7 @@ func (x *AddMcpServerAdded) String() string {
 func (*AddMcpServerAdded) ProtoMessage() {}
 
 func (x *AddMcpServerAdded) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[59]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4692,7 +4780,7 @@ func (x *AddMcpServerAdded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddMcpServerAdded.ProtoReflect.Descriptor instead.
 func (*AddMcpServerAdded) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{59}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *AddMcpServerAdded) GetServerId() int64 {
@@ -4720,7 +4808,7 @@ type AddMcpServerRefused struct {
 
 func (x *AddMcpServerRefused) Reset() {
 	*x = AddMcpServerRefused{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[60]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4732,7 +4820,7 @@ func (x *AddMcpServerRefused) String() string {
 func (*AddMcpServerRefused) ProtoMessage() {}
 
 func (x *AddMcpServerRefused) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[60]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4745,7 +4833,7 @@ func (x *AddMcpServerRefused) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddMcpServerRefused.ProtoReflect.Descriptor instead.
 func (*AddMcpServerRefused) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{60}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *AddMcpServerRefused) GetReason() AddMcpServerRefusalReason {
@@ -4782,7 +4870,7 @@ type AddMcpServerResponse struct {
 
 func (x *AddMcpServerResponse) Reset() {
 	*x = AddMcpServerResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[61]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4794,7 +4882,7 @@ func (x *AddMcpServerResponse) String() string {
 func (*AddMcpServerResponse) ProtoMessage() {}
 
 func (x *AddMcpServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[61]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4807,7 +4895,7 @@ func (x *AddMcpServerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddMcpServerResponse.ProtoReflect.Descriptor instead.
 func (*AddMcpServerResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{61}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *AddMcpServerResponse) GetResult() isAddMcpServerResponse_Result {
@@ -4861,7 +4949,7 @@ type DeleteMcpServerRequest struct {
 
 func (x *DeleteMcpServerRequest) Reset() {
 	*x = DeleteMcpServerRequest{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[62]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4873,7 +4961,7 @@ func (x *DeleteMcpServerRequest) String() string {
 func (*DeleteMcpServerRequest) ProtoMessage() {}
 
 func (x *DeleteMcpServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[62]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4886,7 +4974,7 @@ func (x *DeleteMcpServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMcpServerRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMcpServerRequest) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{62}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *DeleteMcpServerRequest) GetServerId() int64 {
@@ -4912,7 +5000,7 @@ type DeleteMcpServerResponse struct {
 
 func (x *DeleteMcpServerResponse) Reset() {
 	*x = DeleteMcpServerResponse{}
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[63]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4924,7 +5012,7 @@ func (x *DeleteMcpServerResponse) String() string {
 func (*DeleteMcpServerResponse) ProtoMessage() {}
 
 func (x *DeleteMcpServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_aiserver_v1_grokbot_proto_msgTypes[63]
+	mi := &file_aiserver_v1_grokbot_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4937,7 +5025,7 @@ func (x *DeleteMcpServerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMcpServerResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMcpServerResponse) Descriptor() ([]byte, []int) {
-	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{63}
+	return file_aiserver_v1_grokbot_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *DeleteMcpServerResponse) GetSignedOut() bool {
@@ -5043,7 +5131,11 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"\x13replaced_machine_id\x18\x05 \x01(\tH\x02R\x11replacedMachineId\x88\x01\x01B\x18\n" +
 	"\x16_local_tool_permissionB\x13\n" +
 	"\x11_messages_enabledB\x16\n" +
-	"\x14_replaced_machine_id\"\x80\x01\n" +
+	"\x14_replaced_machine_id\"\x19\n" +
+	"\x17ListSandMachinesRequest\"\x88\x01\n" +
+	"\x18ListSandMachinesResponse\x124\n" +
+	"\bmachines\x18\x01 \x03(\v2\x18.aiserver.v1.SandMachineR\bmachines\x126\n" +
+	"\x17current_machine_removed\x18\x02 \x01(\bR\x15currentMachineRemoved\"\x80\x01\n" +
 	"+UpdateSandMachineLocalToolPermissionRequest\x12\x1d\n" +
 	"\n" +
 	"machine_id\x18\x01 \x01(\tR\tmachineId\x122\n" +
@@ -5480,12 +5572,13 @@ const file_aiserver_v1_grokbot_proto_rawDesc = "" +
 	"#WithdrawGrokBotUserComputerPresence\x127.aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest\x1a8.aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse2\xc3\x01\n" +
 	"\x0eMcpToolService\x12S\n" +
 	"\fAddMcpServer\x12 .aiserver.v1.AddMcpServerRequest\x1a!.aiserver.v1.AddMcpServerResponse\x12\\\n" +
-	"\x0fDeleteMcpServer\x12#.aiserver.v1.DeleteMcpServerRequest\x1a$.aiserver.v1.DeleteMcpServerResponse2\x96\x04\n" +
+	"\x0fDeleteMcpServer\x12#.aiserver.v1.DeleteMcpServerRequest\x1a$.aiserver.v1.DeleteMcpServerResponse2\xf7\x04\n" +
 	"\x10DashboardService\x12S\n" +
 	"\fGetMcpConfig\x12 .aiserver.v1.GetMcpConfigRequest\x1a!.aiserver.v1.GetMcpConfigResponse\x12e\n" +
 	"\x12GetUserPrivacyMode\x12&.aiserver.v1.GetUserPrivacyModeRequest\x1a'.aiserver.v1.GetUserPrivacyModeResponse\x12>\n" +
 	"\x05GetMe\x12\x19.aiserver.v1.GetMeRequest\x1a\x1a.aiserver.v1.GetMeResponse\x12h\n" +
-	"\x13RegisterSandMachine\x12'.aiserver.v1.RegisterSandMachineRequest\x1a(.aiserver.v1.RegisterSandMachineResponse\x12\x9b\x01\n" +
+	"\x13RegisterSandMachine\x12'.aiserver.v1.RegisterSandMachineRequest\x1a(.aiserver.v1.RegisterSandMachineResponse\x12_\n" +
+	"\x10ListSandMachines\x12$.aiserver.v1.ListSandMachinesRequest\x1a%.aiserver.v1.ListSandMachinesResponse\x12\x9b\x01\n" +
 	"$UpdateSandMachineLocalToolPermission\x128.aiserver.v1.UpdateSandMachineLocalToolPermissionRequest\x1a9.aiserver.v1.UpdateSandMachineLocalToolPermissionResponseBGZEgithub.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1;aiserverv1b\x06proto3"
 
 var (
@@ -5501,7 +5594,7 @@ func file_aiserver_v1_grokbot_proto_rawDescGZIP() []byte {
 }
 
 var file_aiserver_v1_grokbot_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_aiserver_v1_grokbot_proto_msgTypes = make([]protoimpl.MessageInfo, 68)
+var file_aiserver_v1_grokbot_proto_msgTypes = make([]protoimpl.MessageInfo, 70)
 var file_aiserver_v1_grokbot_proto_goTypes = []any{
 	(GrokBotUserComputerMessagesConsentVerdict)(0), // 0: aiserver.v1.GrokBotUserComputerMessagesConsentVerdict
 	(PrivacyMode)(0),                                      // 1: aiserver.v1.PrivacyMode
@@ -5511,152 +5604,157 @@ var file_aiserver_v1_grokbot_proto_goTypes = []any{
 	(*GetMeRequest)(nil),                                  // 5: aiserver.v1.GetMeRequest
 	(*RegisterSandMachineResponse)(nil),                   // 6: aiserver.v1.RegisterSandMachineResponse
 	(*RegisterSandMachineRequest)(nil),                    // 7: aiserver.v1.RegisterSandMachineRequest
-	(*UpdateSandMachineLocalToolPermissionRequest)(nil),   // 8: aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
-	(*UpdateSandMachineLocalToolPermissionResponse)(nil),  // 9: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
-	(*SandMachine)(nil),                                   // 10: aiserver.v1.SandMachine
-	(*SubmitGrokBotUserComputerResponsesResponse)(nil),    // 11: aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
-	(*SubmitGrokBotUserComputerResponsesRequest)(nil),     // 12: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
-	(*GrokBotUserComputerResponseFrame)(nil),              // 13: aiserver.v1.GrokBotUserComputerResponseFrame
-	(*GrokBotUserComputerDesktopMcpResult)(nil),           // 14: aiserver.v1.GrokBotUserComputerDesktopMcpResult
-	(*GrokBotUserComputerUrlTransfer)(nil),                // 15: aiserver.v1.GrokBotUserComputerUrlTransfer
-	(*GrokBotUserComputerLocalToolPermissionPending)(nil), // 16: aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
-	(*GrokBotUserComputerLocalToolResult)(nil),            // 17: aiserver.v1.GrokBotUserComputerLocalToolResult
-	(*GrokBotUserComputerLocalToolAccepted)(nil),          // 18: aiserver.v1.GrokBotUserComputerLocalToolAccepted
-	(*GrokBotUserComputerMessagesAccepted)(nil),           // 19: aiserver.v1.GrokBotUserComputerMessagesAccepted
-	(*GrokBotUserComputerMessagesConsentResult)(nil),      // 20: aiserver.v1.GrokBotUserComputerMessagesConsentResult
-	(*GrokBotUserComputerMessagesError)(nil),              // 21: aiserver.v1.GrokBotUserComputerMessagesError
-	(*GrokBotUserComputerMessagesResult)(nil),             // 22: aiserver.v1.GrokBotUserComputerMessagesResult
-	(*GrokBotUserComputerFileError)(nil),                  // 23: aiserver.v1.GrokBotUserComputerFileError
-	(*GrokBotUserComputerFile)(nil),                       // 24: aiserver.v1.GrokBotUserComputerFile
-	(*GrokBotUserComputerControlMessage)(nil),             // 25: aiserver.v1.GrokBotUserComputerControlMessage
-	(*GrokBotUserComputerClientMessage)(nil),              // 26: aiserver.v1.GrokBotUserComputerClientMessage
-	(*PollGrokBotUserComputerRequestsResponse)(nil),       // 27: aiserver.v1.PollGrokBotUserComputerRequestsResponse
-	(*GrokBotUserComputerQueuedRequest)(nil),              // 28: aiserver.v1.GrokBotUserComputerQueuedRequest
-	(*GrokBotUserComputerRequestFrame)(nil),               // 29: aiserver.v1.GrokBotUserComputerRequestFrame
-	(*GrokBotUserComputerStopComputerUse)(nil),            // 30: aiserver.v1.GrokBotUserComputerStopComputerUse
-	(*GrokBotUserComputerDesktopMcpOp)(nil),               // 31: aiserver.v1.GrokBotUserComputerDesktopMcpOp
-	(*GrokBotUserComputerGetFileFromUrl)(nil),             // 32: aiserver.v1.GrokBotUserComputerGetFileFromUrl
-	(*GrokBotUserComputerPutFileToUrl)(nil),               // 33: aiserver.v1.GrokBotUserComputerPutFileToUrl
-	(*GrokBotUserComputerDiscoverAiTool)(nil),             // 34: aiserver.v1.GrokBotUserComputerDiscoverAiTool
-	(*GrokBotUserComputerLocalToolCall)(nil),              // 35: aiserver.v1.GrokBotUserComputerLocalToolCall
-	(*GrokBotUserComputerImageUpload)(nil),                // 36: aiserver.v1.GrokBotUserComputerImageUpload
-	(*GrokBotUserComputerMessagesOp)(nil),                 // 37: aiserver.v1.GrokBotUserComputerMessagesOp
-	(*GrokBotUserComputerCancel)(nil),                     // 38: aiserver.v1.GrokBotUserComputerCancel
-	(*GrokBotUserComputerRetireApproval)(nil),             // 39: aiserver.v1.GrokBotUserComputerRetireApproval
-	(*GrokBotUserComputerDownload)(nil),                   // 40: aiserver.v1.GrokBotUserComputerDownload
-	(*GrokBotUserComputerUpload)(nil),                     // 41: aiserver.v1.GrokBotUserComputerUpload
-	(*GrokBotUserComputerExec)(nil),                       // 42: aiserver.v1.GrokBotUserComputerExec
-	(*PollGrokBotUserComputerRequestsRequest)(nil),        // 43: aiserver.v1.PollGrokBotUserComputerRequestsRequest
-	(*WatchGrokBotUserComputerRequestsEvent)(nil),         // 44: aiserver.v1.WatchGrokBotUserComputerRequestsEvent
-	(*WatchGrokBotUserComputerHeartbeat)(nil),             // 45: aiserver.v1.WatchGrokBotUserComputerHeartbeat
-	(*WatchGrokBotUserComputerNotify)(nil),                // 46: aiserver.v1.WatchGrokBotUserComputerNotify
-	(*WatchGrokBotUserComputerConnected)(nil),             // 47: aiserver.v1.WatchGrokBotUserComputerConnected
-	(*WatchGrokBotUserComputerRequestsRequest)(nil),       // 48: aiserver.v1.WatchGrokBotUserComputerRequestsRequest
-	(*GrokBotUserComputerHello)(nil),                      // 49: aiserver.v1.GrokBotUserComputerHello
-	(*GrokBotUserComputerCapabilities)(nil),               // 50: aiserver.v1.GrokBotUserComputerCapabilities
-	(*GrokBotUserComputerLocalTool)(nil),                  // 51: aiserver.v1.GrokBotUserComputerLocalTool
-	(*GrokBotUserComputerLocalToolSetup)(nil),             // 52: aiserver.v1.GrokBotUserComputerLocalToolSetup
-	(*WithdrawGrokBotUserComputerPresenceResponse)(nil),   // 53: aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
-	(*WithdrawGrokBotUserComputerPresenceRequest)(nil),    // 54: aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
-	(*IssueGrokBotUserComputerCredentialResponse)(nil),    // 55: aiserver.v1.IssueGrokBotUserComputerCredentialResponse
-	(*IssueGrokBotUserComputerCredentialRequest)(nil),     // 56: aiserver.v1.IssueGrokBotUserComputerCredentialRequest
-	(*GetUserPrivacyModeRequest)(nil),                     // 57: aiserver.v1.GetUserPrivacyModeRequest
-	(*GetUserPrivacyModeResponse)(nil),                    // 58: aiserver.v1.GetUserPrivacyModeResponse
-	(*GetMcpConfigRequest)(nil),                           // 59: aiserver.v1.GetMcpConfigRequest
-	(*McpServerMetadata)(nil),                             // 60: aiserver.v1.McpServerMetadata
-	(*GetMcpConfigResponse)(nil),                          // 61: aiserver.v1.GetMcpConfigResponse
-	(*AddMcpServerRequest)(nil),                           // 62: aiserver.v1.AddMcpServerRequest
-	(*AddMcpServerAdded)(nil),                             // 63: aiserver.v1.AddMcpServerAdded
-	(*AddMcpServerRefused)(nil),                           // 64: aiserver.v1.AddMcpServerRefused
-	(*AddMcpServerResponse)(nil),                          // 65: aiserver.v1.AddMcpServerResponse
-	(*DeleteMcpServerRequest)(nil),                        // 66: aiserver.v1.DeleteMcpServerRequest
-	(*DeleteMcpServerResponse)(nil),                       // 67: aiserver.v1.DeleteMcpServerResponse
-	nil,                                                   // 68: aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
-	nil,                                                   // 69: aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
-	nil,                                                   // 70: aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
-	nil,                                                   // 71: aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry
+	(*ListSandMachinesRequest)(nil),                       // 8: aiserver.v1.ListSandMachinesRequest
+	(*ListSandMachinesResponse)(nil),                      // 9: aiserver.v1.ListSandMachinesResponse
+	(*UpdateSandMachineLocalToolPermissionRequest)(nil),   // 10: aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
+	(*UpdateSandMachineLocalToolPermissionResponse)(nil),  // 11: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
+	(*SandMachine)(nil),                                   // 12: aiserver.v1.SandMachine
+	(*SubmitGrokBotUserComputerResponsesResponse)(nil),    // 13: aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
+	(*SubmitGrokBotUserComputerResponsesRequest)(nil),     // 14: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
+	(*GrokBotUserComputerResponseFrame)(nil),              // 15: aiserver.v1.GrokBotUserComputerResponseFrame
+	(*GrokBotUserComputerDesktopMcpResult)(nil),           // 16: aiserver.v1.GrokBotUserComputerDesktopMcpResult
+	(*GrokBotUserComputerUrlTransfer)(nil),                // 17: aiserver.v1.GrokBotUserComputerUrlTransfer
+	(*GrokBotUserComputerLocalToolPermissionPending)(nil), // 18: aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
+	(*GrokBotUserComputerLocalToolResult)(nil),            // 19: aiserver.v1.GrokBotUserComputerLocalToolResult
+	(*GrokBotUserComputerLocalToolAccepted)(nil),          // 20: aiserver.v1.GrokBotUserComputerLocalToolAccepted
+	(*GrokBotUserComputerMessagesAccepted)(nil),           // 21: aiserver.v1.GrokBotUserComputerMessagesAccepted
+	(*GrokBotUserComputerMessagesConsentResult)(nil),      // 22: aiserver.v1.GrokBotUserComputerMessagesConsentResult
+	(*GrokBotUserComputerMessagesError)(nil),              // 23: aiserver.v1.GrokBotUserComputerMessagesError
+	(*GrokBotUserComputerMessagesResult)(nil),             // 24: aiserver.v1.GrokBotUserComputerMessagesResult
+	(*GrokBotUserComputerFileError)(nil),                  // 25: aiserver.v1.GrokBotUserComputerFileError
+	(*GrokBotUserComputerFile)(nil),                       // 26: aiserver.v1.GrokBotUserComputerFile
+	(*GrokBotUserComputerControlMessage)(nil),             // 27: aiserver.v1.GrokBotUserComputerControlMessage
+	(*GrokBotUserComputerClientMessage)(nil),              // 28: aiserver.v1.GrokBotUserComputerClientMessage
+	(*PollGrokBotUserComputerRequestsResponse)(nil),       // 29: aiserver.v1.PollGrokBotUserComputerRequestsResponse
+	(*GrokBotUserComputerQueuedRequest)(nil),              // 30: aiserver.v1.GrokBotUserComputerQueuedRequest
+	(*GrokBotUserComputerRequestFrame)(nil),               // 31: aiserver.v1.GrokBotUserComputerRequestFrame
+	(*GrokBotUserComputerStopComputerUse)(nil),            // 32: aiserver.v1.GrokBotUserComputerStopComputerUse
+	(*GrokBotUserComputerDesktopMcpOp)(nil),               // 33: aiserver.v1.GrokBotUserComputerDesktopMcpOp
+	(*GrokBotUserComputerGetFileFromUrl)(nil),             // 34: aiserver.v1.GrokBotUserComputerGetFileFromUrl
+	(*GrokBotUserComputerPutFileToUrl)(nil),               // 35: aiserver.v1.GrokBotUserComputerPutFileToUrl
+	(*GrokBotUserComputerDiscoverAiTool)(nil),             // 36: aiserver.v1.GrokBotUserComputerDiscoverAiTool
+	(*GrokBotUserComputerLocalToolCall)(nil),              // 37: aiserver.v1.GrokBotUserComputerLocalToolCall
+	(*GrokBotUserComputerImageUpload)(nil),                // 38: aiserver.v1.GrokBotUserComputerImageUpload
+	(*GrokBotUserComputerMessagesOp)(nil),                 // 39: aiserver.v1.GrokBotUserComputerMessagesOp
+	(*GrokBotUserComputerCancel)(nil),                     // 40: aiserver.v1.GrokBotUserComputerCancel
+	(*GrokBotUserComputerRetireApproval)(nil),             // 41: aiserver.v1.GrokBotUserComputerRetireApproval
+	(*GrokBotUserComputerDownload)(nil),                   // 42: aiserver.v1.GrokBotUserComputerDownload
+	(*GrokBotUserComputerUpload)(nil),                     // 43: aiserver.v1.GrokBotUserComputerUpload
+	(*GrokBotUserComputerExec)(nil),                       // 44: aiserver.v1.GrokBotUserComputerExec
+	(*PollGrokBotUserComputerRequestsRequest)(nil),        // 45: aiserver.v1.PollGrokBotUserComputerRequestsRequest
+	(*WatchGrokBotUserComputerRequestsEvent)(nil),         // 46: aiserver.v1.WatchGrokBotUserComputerRequestsEvent
+	(*WatchGrokBotUserComputerHeartbeat)(nil),             // 47: aiserver.v1.WatchGrokBotUserComputerHeartbeat
+	(*WatchGrokBotUserComputerNotify)(nil),                // 48: aiserver.v1.WatchGrokBotUserComputerNotify
+	(*WatchGrokBotUserComputerConnected)(nil),             // 49: aiserver.v1.WatchGrokBotUserComputerConnected
+	(*WatchGrokBotUserComputerRequestsRequest)(nil),       // 50: aiserver.v1.WatchGrokBotUserComputerRequestsRequest
+	(*GrokBotUserComputerHello)(nil),                      // 51: aiserver.v1.GrokBotUserComputerHello
+	(*GrokBotUserComputerCapabilities)(nil),               // 52: aiserver.v1.GrokBotUserComputerCapabilities
+	(*GrokBotUserComputerLocalTool)(nil),                  // 53: aiserver.v1.GrokBotUserComputerLocalTool
+	(*GrokBotUserComputerLocalToolSetup)(nil),             // 54: aiserver.v1.GrokBotUserComputerLocalToolSetup
+	(*WithdrawGrokBotUserComputerPresenceResponse)(nil),   // 55: aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
+	(*WithdrawGrokBotUserComputerPresenceRequest)(nil),    // 56: aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
+	(*IssueGrokBotUserComputerCredentialResponse)(nil),    // 57: aiserver.v1.IssueGrokBotUserComputerCredentialResponse
+	(*IssueGrokBotUserComputerCredentialRequest)(nil),     // 58: aiserver.v1.IssueGrokBotUserComputerCredentialRequest
+	(*GetUserPrivacyModeRequest)(nil),                     // 59: aiserver.v1.GetUserPrivacyModeRequest
+	(*GetUserPrivacyModeResponse)(nil),                    // 60: aiserver.v1.GetUserPrivacyModeResponse
+	(*GetMcpConfigRequest)(nil),                           // 61: aiserver.v1.GetMcpConfigRequest
+	(*McpServerMetadata)(nil),                             // 62: aiserver.v1.McpServerMetadata
+	(*GetMcpConfigResponse)(nil),                          // 63: aiserver.v1.GetMcpConfigResponse
+	(*AddMcpServerRequest)(nil),                           // 64: aiserver.v1.AddMcpServerRequest
+	(*AddMcpServerAdded)(nil),                             // 65: aiserver.v1.AddMcpServerAdded
+	(*AddMcpServerRefused)(nil),                           // 66: aiserver.v1.AddMcpServerRefused
+	(*AddMcpServerResponse)(nil),                          // 67: aiserver.v1.AddMcpServerResponse
+	(*DeleteMcpServerRequest)(nil),                        // 68: aiserver.v1.DeleteMcpServerRequest
+	(*DeleteMcpServerResponse)(nil),                       // 69: aiserver.v1.DeleteMcpServerResponse
+	nil,                                                   // 70: aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
+	nil,                                                   // 71: aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
+	nil,                                                   // 72: aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
+	nil,                                                   // 73: aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry
 }
 var file_aiserver_v1_grokbot_proto_depIdxs = []int32{
-	10, // 0: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse.machine:type_name -> aiserver.v1.SandMachine
-	68, // 1: aiserver.v1.SandMachine.desktop_mcp_permissions:type_name -> aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
-	13, // 2: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest.frames:type_name -> aiserver.v1.GrokBotUserComputerResponseFrame
-	26, // 3: aiserver.v1.GrokBotUserComputerResponseFrame.client:type_name -> aiserver.v1.GrokBotUserComputerClientMessage
-	25, // 4: aiserver.v1.GrokBotUserComputerResponseFrame.control:type_name -> aiserver.v1.GrokBotUserComputerControlMessage
-	24, // 5: aiserver.v1.GrokBotUserComputerResponseFrame.file:type_name -> aiserver.v1.GrokBotUserComputerFile
-	23, // 6: aiserver.v1.GrokBotUserComputerResponseFrame.file_error:type_name -> aiserver.v1.GrokBotUserComputerFileError
-	22, // 7: aiserver.v1.GrokBotUserComputerResponseFrame.messages_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesResult
-	21, // 8: aiserver.v1.GrokBotUserComputerResponseFrame.messages_error:type_name -> aiserver.v1.GrokBotUserComputerMessagesError
-	20, // 9: aiserver.v1.GrokBotUserComputerResponseFrame.messages_consent_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentResult
-	19, // 10: aiserver.v1.GrokBotUserComputerResponseFrame.messages_accepted:type_name -> aiserver.v1.GrokBotUserComputerMessagesAccepted
-	18, // 11: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_accepted:type_name -> aiserver.v1.GrokBotUserComputerLocalToolAccepted
-	17, // 12: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_result:type_name -> aiserver.v1.GrokBotUserComputerLocalToolResult
-	16, // 13: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_permission_pending:type_name -> aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
-	15, // 14: aiserver.v1.GrokBotUserComputerResponseFrame.url_transfer:type_name -> aiserver.v1.GrokBotUserComputerUrlTransfer
-	14, // 15: aiserver.v1.GrokBotUserComputerResponseFrame.desktop_mcp_result:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpResult
-	0,  // 16: aiserver.v1.GrokBotUserComputerMessagesConsentResult.verdict:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentVerdict
-	28, // 17: aiserver.v1.PollGrokBotUserComputerRequestsResponse.requests:type_name -> aiserver.v1.GrokBotUserComputerQueuedRequest
-	29, // 18: aiserver.v1.GrokBotUserComputerQueuedRequest.frame:type_name -> aiserver.v1.GrokBotUserComputerRequestFrame
-	42, // 19: aiserver.v1.GrokBotUserComputerRequestFrame.exec:type_name -> aiserver.v1.GrokBotUserComputerExec
-	41, // 20: aiserver.v1.GrokBotUserComputerRequestFrame.upload:type_name -> aiserver.v1.GrokBotUserComputerUpload
-	40, // 21: aiserver.v1.GrokBotUserComputerRequestFrame.download:type_name -> aiserver.v1.GrokBotUserComputerDownload
-	39, // 22: aiserver.v1.GrokBotUserComputerRequestFrame.retire_approval:type_name -> aiserver.v1.GrokBotUserComputerRetireApproval
-	38, // 23: aiserver.v1.GrokBotUserComputerRequestFrame.cancel:type_name -> aiserver.v1.GrokBotUserComputerCancel
-	37, // 24: aiserver.v1.GrokBotUserComputerRequestFrame.messages_op:type_name -> aiserver.v1.GrokBotUserComputerMessagesOp
-	35, // 25: aiserver.v1.GrokBotUserComputerRequestFrame.local_tool:type_name -> aiserver.v1.GrokBotUserComputerLocalToolCall
-	34, // 26: aiserver.v1.GrokBotUserComputerRequestFrame.discover_ai_tool:type_name -> aiserver.v1.GrokBotUserComputerDiscoverAiTool
-	33, // 27: aiserver.v1.GrokBotUserComputerRequestFrame.put_file_to_url:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl
-	32, // 28: aiserver.v1.GrokBotUserComputerRequestFrame.get_file_from_url:type_name -> aiserver.v1.GrokBotUserComputerGetFileFromUrl
-	31, // 29: aiserver.v1.GrokBotUserComputerRequestFrame.desktop_mcp_op:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpOp
-	30, // 30: aiserver.v1.GrokBotUserComputerRequestFrame.stop_computer_use:type_name -> aiserver.v1.GrokBotUserComputerStopComputerUse
-	69, // 31: aiserver.v1.GrokBotUserComputerPutFileToUrl.headers:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
-	36, // 32: aiserver.v1.GrokBotUserComputerLocalToolCall.image_uploads:type_name -> aiserver.v1.GrokBotUserComputerImageUpload
-	70, // 33: aiserver.v1.GrokBotUserComputerImageUpload.headers:type_name -> aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
-	47, // 34: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.connected:type_name -> aiserver.v1.WatchGrokBotUserComputerConnected
-	46, // 35: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.notify:type_name -> aiserver.v1.WatchGrokBotUserComputerNotify
-	45, // 36: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.heartbeat:type_name -> aiserver.v1.WatchGrokBotUserComputerHeartbeat
-	49, // 37: aiserver.v1.WatchGrokBotUserComputerRequestsRequest.hello:type_name -> aiserver.v1.GrokBotUserComputerHello
-	50, // 38: aiserver.v1.GrokBotUserComputerHello.capabilities:type_name -> aiserver.v1.GrokBotUserComputerCapabilities
-	51, // 39: aiserver.v1.GrokBotUserComputerCapabilities.mobile_local_tools:type_name -> aiserver.v1.GrokBotUserComputerLocalTool
-	52, // 40: aiserver.v1.GrokBotUserComputerLocalTool.setup:type_name -> aiserver.v1.GrokBotUserComputerLocalToolSetup
-	1,  // 41: aiserver.v1.GetUserPrivacyModeRequest.inferred_privacy_mode:type_name -> aiserver.v1.PrivacyMode
-	1,  // 42: aiserver.v1.GetUserPrivacyModeResponse.privacy_mode:type_name -> aiserver.v1.PrivacyMode
-	1,  // 43: aiserver.v1.GetUserPrivacyModeResponse.account_privacy_mode:type_name -> aiserver.v1.PrivacyMode
-	71, // 44: aiserver.v1.GetMcpConfigResponse.server_metadata_by_name:type_name -> aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry
-	2,  // 45: aiserver.v1.AddMcpServerRequest.surface:type_name -> aiserver.v1.McpServerSurface
-	3,  // 46: aiserver.v1.AddMcpServerRefused.reason:type_name -> aiserver.v1.AddMcpServerRefusalReason
-	63, // 47: aiserver.v1.AddMcpServerResponse.added:type_name -> aiserver.v1.AddMcpServerAdded
-	64, // 48: aiserver.v1.AddMcpServerResponse.refused:type_name -> aiserver.v1.AddMcpServerRefused
-	2,  // 49: aiserver.v1.DeleteMcpServerRequest.surface:type_name -> aiserver.v1.McpServerSurface
-	60, // 50: aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry.value:type_name -> aiserver.v1.McpServerMetadata
-	56, // 51: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:input_type -> aiserver.v1.IssueGrokBotUserComputerCredentialRequest
-	48, // 52: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:input_type -> aiserver.v1.WatchGrokBotUserComputerRequestsRequest
-	43, // 53: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:input_type -> aiserver.v1.PollGrokBotUserComputerRequestsRequest
-	12, // 54: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:input_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
-	54, // 55: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:input_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
-	62, // 56: aiserver.v1.McpToolService.AddMcpServer:input_type -> aiserver.v1.AddMcpServerRequest
-	66, // 57: aiserver.v1.McpToolService.DeleteMcpServer:input_type -> aiserver.v1.DeleteMcpServerRequest
-	59, // 58: aiserver.v1.DashboardService.GetMcpConfig:input_type -> aiserver.v1.GetMcpConfigRequest
-	57, // 59: aiserver.v1.DashboardService.GetUserPrivacyMode:input_type -> aiserver.v1.GetUserPrivacyModeRequest
-	5,  // 60: aiserver.v1.DashboardService.GetMe:input_type -> aiserver.v1.GetMeRequest
-	7,  // 61: aiserver.v1.DashboardService.RegisterSandMachine:input_type -> aiserver.v1.RegisterSandMachineRequest
-	8,  // 62: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:input_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
-	55, // 63: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:output_type -> aiserver.v1.IssueGrokBotUserComputerCredentialResponse
-	44, // 64: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:output_type -> aiserver.v1.WatchGrokBotUserComputerRequestsEvent
-	27, // 65: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:output_type -> aiserver.v1.PollGrokBotUserComputerRequestsResponse
-	11, // 66: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:output_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
-	53, // 67: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:output_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
-	65, // 68: aiserver.v1.McpToolService.AddMcpServer:output_type -> aiserver.v1.AddMcpServerResponse
-	67, // 69: aiserver.v1.McpToolService.DeleteMcpServer:output_type -> aiserver.v1.DeleteMcpServerResponse
-	61, // 70: aiserver.v1.DashboardService.GetMcpConfig:output_type -> aiserver.v1.GetMcpConfigResponse
-	58, // 71: aiserver.v1.DashboardService.GetUserPrivacyMode:output_type -> aiserver.v1.GetUserPrivacyModeResponse
-	4,  // 72: aiserver.v1.DashboardService.GetMe:output_type -> aiserver.v1.GetMeResponse
-	6,  // 73: aiserver.v1.DashboardService.RegisterSandMachine:output_type -> aiserver.v1.RegisterSandMachineResponse
-	9,  // 74: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:output_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
-	63, // [63:75] is the sub-list for method output_type
-	51, // [51:63] is the sub-list for method input_type
-	51, // [51:51] is the sub-list for extension type_name
-	51, // [51:51] is the sub-list for extension extendee
-	0,  // [0:51] is the sub-list for field type_name
+	12, // 0: aiserver.v1.ListSandMachinesResponse.machines:type_name -> aiserver.v1.SandMachine
+	12, // 1: aiserver.v1.UpdateSandMachineLocalToolPermissionResponse.machine:type_name -> aiserver.v1.SandMachine
+	70, // 2: aiserver.v1.SandMachine.desktop_mcp_permissions:type_name -> aiserver.v1.SandMachine.DesktopMcpPermissionsEntry
+	15, // 3: aiserver.v1.SubmitGrokBotUserComputerResponsesRequest.frames:type_name -> aiserver.v1.GrokBotUserComputerResponseFrame
+	28, // 4: aiserver.v1.GrokBotUserComputerResponseFrame.client:type_name -> aiserver.v1.GrokBotUserComputerClientMessage
+	27, // 5: aiserver.v1.GrokBotUserComputerResponseFrame.control:type_name -> aiserver.v1.GrokBotUserComputerControlMessage
+	26, // 6: aiserver.v1.GrokBotUserComputerResponseFrame.file:type_name -> aiserver.v1.GrokBotUserComputerFile
+	25, // 7: aiserver.v1.GrokBotUserComputerResponseFrame.file_error:type_name -> aiserver.v1.GrokBotUserComputerFileError
+	24, // 8: aiserver.v1.GrokBotUserComputerResponseFrame.messages_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesResult
+	23, // 9: aiserver.v1.GrokBotUserComputerResponseFrame.messages_error:type_name -> aiserver.v1.GrokBotUserComputerMessagesError
+	22, // 10: aiserver.v1.GrokBotUserComputerResponseFrame.messages_consent_result:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentResult
+	21, // 11: aiserver.v1.GrokBotUserComputerResponseFrame.messages_accepted:type_name -> aiserver.v1.GrokBotUserComputerMessagesAccepted
+	20, // 12: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_accepted:type_name -> aiserver.v1.GrokBotUserComputerLocalToolAccepted
+	19, // 13: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_result:type_name -> aiserver.v1.GrokBotUserComputerLocalToolResult
+	18, // 14: aiserver.v1.GrokBotUserComputerResponseFrame.local_tool_permission_pending:type_name -> aiserver.v1.GrokBotUserComputerLocalToolPermissionPending
+	17, // 15: aiserver.v1.GrokBotUserComputerResponseFrame.url_transfer:type_name -> aiserver.v1.GrokBotUserComputerUrlTransfer
+	16, // 16: aiserver.v1.GrokBotUserComputerResponseFrame.desktop_mcp_result:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpResult
+	0,  // 17: aiserver.v1.GrokBotUserComputerMessagesConsentResult.verdict:type_name -> aiserver.v1.GrokBotUserComputerMessagesConsentVerdict
+	30, // 18: aiserver.v1.PollGrokBotUserComputerRequestsResponse.requests:type_name -> aiserver.v1.GrokBotUserComputerQueuedRequest
+	31, // 19: aiserver.v1.GrokBotUserComputerQueuedRequest.frame:type_name -> aiserver.v1.GrokBotUserComputerRequestFrame
+	44, // 20: aiserver.v1.GrokBotUserComputerRequestFrame.exec:type_name -> aiserver.v1.GrokBotUserComputerExec
+	43, // 21: aiserver.v1.GrokBotUserComputerRequestFrame.upload:type_name -> aiserver.v1.GrokBotUserComputerUpload
+	42, // 22: aiserver.v1.GrokBotUserComputerRequestFrame.download:type_name -> aiserver.v1.GrokBotUserComputerDownload
+	41, // 23: aiserver.v1.GrokBotUserComputerRequestFrame.retire_approval:type_name -> aiserver.v1.GrokBotUserComputerRetireApproval
+	40, // 24: aiserver.v1.GrokBotUserComputerRequestFrame.cancel:type_name -> aiserver.v1.GrokBotUserComputerCancel
+	39, // 25: aiserver.v1.GrokBotUserComputerRequestFrame.messages_op:type_name -> aiserver.v1.GrokBotUserComputerMessagesOp
+	37, // 26: aiserver.v1.GrokBotUserComputerRequestFrame.local_tool:type_name -> aiserver.v1.GrokBotUserComputerLocalToolCall
+	36, // 27: aiserver.v1.GrokBotUserComputerRequestFrame.discover_ai_tool:type_name -> aiserver.v1.GrokBotUserComputerDiscoverAiTool
+	35, // 28: aiserver.v1.GrokBotUserComputerRequestFrame.put_file_to_url:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl
+	34, // 29: aiserver.v1.GrokBotUserComputerRequestFrame.get_file_from_url:type_name -> aiserver.v1.GrokBotUserComputerGetFileFromUrl
+	33, // 30: aiserver.v1.GrokBotUserComputerRequestFrame.desktop_mcp_op:type_name -> aiserver.v1.GrokBotUserComputerDesktopMcpOp
+	32, // 31: aiserver.v1.GrokBotUserComputerRequestFrame.stop_computer_use:type_name -> aiserver.v1.GrokBotUserComputerStopComputerUse
+	71, // 32: aiserver.v1.GrokBotUserComputerPutFileToUrl.headers:type_name -> aiserver.v1.GrokBotUserComputerPutFileToUrl.HeadersEntry
+	38, // 33: aiserver.v1.GrokBotUserComputerLocalToolCall.image_uploads:type_name -> aiserver.v1.GrokBotUserComputerImageUpload
+	72, // 34: aiserver.v1.GrokBotUserComputerImageUpload.headers:type_name -> aiserver.v1.GrokBotUserComputerImageUpload.HeadersEntry
+	49, // 35: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.connected:type_name -> aiserver.v1.WatchGrokBotUserComputerConnected
+	48, // 36: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.notify:type_name -> aiserver.v1.WatchGrokBotUserComputerNotify
+	47, // 37: aiserver.v1.WatchGrokBotUserComputerRequestsEvent.heartbeat:type_name -> aiserver.v1.WatchGrokBotUserComputerHeartbeat
+	51, // 38: aiserver.v1.WatchGrokBotUserComputerRequestsRequest.hello:type_name -> aiserver.v1.GrokBotUserComputerHello
+	52, // 39: aiserver.v1.GrokBotUserComputerHello.capabilities:type_name -> aiserver.v1.GrokBotUserComputerCapabilities
+	53, // 40: aiserver.v1.GrokBotUserComputerCapabilities.mobile_local_tools:type_name -> aiserver.v1.GrokBotUserComputerLocalTool
+	54, // 41: aiserver.v1.GrokBotUserComputerLocalTool.setup:type_name -> aiserver.v1.GrokBotUserComputerLocalToolSetup
+	1,  // 42: aiserver.v1.GetUserPrivacyModeRequest.inferred_privacy_mode:type_name -> aiserver.v1.PrivacyMode
+	1,  // 43: aiserver.v1.GetUserPrivacyModeResponse.privacy_mode:type_name -> aiserver.v1.PrivacyMode
+	1,  // 44: aiserver.v1.GetUserPrivacyModeResponse.account_privacy_mode:type_name -> aiserver.v1.PrivacyMode
+	73, // 45: aiserver.v1.GetMcpConfigResponse.server_metadata_by_name:type_name -> aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry
+	2,  // 46: aiserver.v1.AddMcpServerRequest.surface:type_name -> aiserver.v1.McpServerSurface
+	3,  // 47: aiserver.v1.AddMcpServerRefused.reason:type_name -> aiserver.v1.AddMcpServerRefusalReason
+	65, // 48: aiserver.v1.AddMcpServerResponse.added:type_name -> aiserver.v1.AddMcpServerAdded
+	66, // 49: aiserver.v1.AddMcpServerResponse.refused:type_name -> aiserver.v1.AddMcpServerRefused
+	2,  // 50: aiserver.v1.DeleteMcpServerRequest.surface:type_name -> aiserver.v1.McpServerSurface
+	62, // 51: aiserver.v1.GetMcpConfigResponse.ServerMetadataByNameEntry.value:type_name -> aiserver.v1.McpServerMetadata
+	58, // 52: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:input_type -> aiserver.v1.IssueGrokBotUserComputerCredentialRequest
+	50, // 53: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:input_type -> aiserver.v1.WatchGrokBotUserComputerRequestsRequest
+	45, // 54: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:input_type -> aiserver.v1.PollGrokBotUserComputerRequestsRequest
+	14, // 55: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:input_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesRequest
+	56, // 56: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:input_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceRequest
+	64, // 57: aiserver.v1.McpToolService.AddMcpServer:input_type -> aiserver.v1.AddMcpServerRequest
+	68, // 58: aiserver.v1.McpToolService.DeleteMcpServer:input_type -> aiserver.v1.DeleteMcpServerRequest
+	61, // 59: aiserver.v1.DashboardService.GetMcpConfig:input_type -> aiserver.v1.GetMcpConfigRequest
+	59, // 60: aiserver.v1.DashboardService.GetUserPrivacyMode:input_type -> aiserver.v1.GetUserPrivacyModeRequest
+	5,  // 61: aiserver.v1.DashboardService.GetMe:input_type -> aiserver.v1.GetMeRequest
+	7,  // 62: aiserver.v1.DashboardService.RegisterSandMachine:input_type -> aiserver.v1.RegisterSandMachineRequest
+	8,  // 63: aiserver.v1.DashboardService.ListSandMachines:input_type -> aiserver.v1.ListSandMachinesRequest
+	10, // 64: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:input_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionRequest
+	57, // 65: aiserver.v1.GrokBotService.IssueGrokBotUserComputerCredential:output_type -> aiserver.v1.IssueGrokBotUserComputerCredentialResponse
+	46, // 66: aiserver.v1.GrokBotService.WatchGrokBotUserComputerRequests:output_type -> aiserver.v1.WatchGrokBotUserComputerRequestsEvent
+	29, // 67: aiserver.v1.GrokBotService.PollGrokBotUserComputerRequests:output_type -> aiserver.v1.PollGrokBotUserComputerRequestsResponse
+	13, // 68: aiserver.v1.GrokBotService.SubmitGrokBotUserComputerResponses:output_type -> aiserver.v1.SubmitGrokBotUserComputerResponsesResponse
+	55, // 69: aiserver.v1.GrokBotService.WithdrawGrokBotUserComputerPresence:output_type -> aiserver.v1.WithdrawGrokBotUserComputerPresenceResponse
+	67, // 70: aiserver.v1.McpToolService.AddMcpServer:output_type -> aiserver.v1.AddMcpServerResponse
+	69, // 71: aiserver.v1.McpToolService.DeleteMcpServer:output_type -> aiserver.v1.DeleteMcpServerResponse
+	63, // 72: aiserver.v1.DashboardService.GetMcpConfig:output_type -> aiserver.v1.GetMcpConfigResponse
+	60, // 73: aiserver.v1.DashboardService.GetUserPrivacyMode:output_type -> aiserver.v1.GetUserPrivacyModeResponse
+	4,  // 74: aiserver.v1.DashboardService.GetMe:output_type -> aiserver.v1.GetMeResponse
+	6,  // 75: aiserver.v1.DashboardService.RegisterSandMachine:output_type -> aiserver.v1.RegisterSandMachineResponse
+	9,  // 76: aiserver.v1.DashboardService.ListSandMachines:output_type -> aiserver.v1.ListSandMachinesResponse
+	11, // 77: aiserver.v1.DashboardService.UpdateSandMachineLocalToolPermission:output_type -> aiserver.v1.UpdateSandMachineLocalToolPermissionResponse
+	65, // [65:78] is the sub-list for method output_type
+	52, // [52:65] is the sub-list for method input_type
+	52, // [52:52] is the sub-list for extension type_name
+	52, // [52:52] is the sub-list for extension extendee
+	0,  // [0:52] is the sub-list for field type_name
 }
 
 func init() { file_aiserver_v1_grokbot_proto_init() }
@@ -5667,8 +5765,8 @@ func file_aiserver_v1_grokbot_proto_init() {
 	file_aiserver_v1_grokbot_proto_msgTypes[0].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[1].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[3].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[6].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[9].OneofWrappers = []any{
+	file_aiserver_v1_grokbot_proto_msgTypes[8].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[11].OneofWrappers = []any{
 		(*GrokBotUserComputerResponseFrame_Client)(nil),
 		(*GrokBotUserComputerResponseFrame_Control)(nil),
 		(*GrokBotUserComputerResponseFrame_File)(nil),
@@ -5683,11 +5781,11 @@ func file_aiserver_v1_grokbot_proto_init() {
 		(*GrokBotUserComputerResponseFrame_UrlTransfer)(nil),
 		(*GrokBotUserComputerResponseFrame_DesktopMcpResult)(nil),
 	}
-	file_aiserver_v1_grokbot_proto_msgTypes[16].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[17].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[18].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[21].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[25].OneofWrappers = []any{
+	file_aiserver_v1_grokbot_proto_msgTypes[19].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[20].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[23].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[27].OneofWrappers = []any{
 		(*GrokBotUserComputerRequestFrame_Exec)(nil),
 		(*GrokBotUserComputerRequestFrame_Upload)(nil),
 		(*GrokBotUserComputerRequestFrame_Download)(nil),
@@ -5701,28 +5799,28 @@ func file_aiserver_v1_grokbot_proto_init() {
 		(*GrokBotUserComputerRequestFrame_DesktopMcpOp)(nil),
 		(*GrokBotUserComputerRequestFrame_StopComputerUse)(nil),
 	}
-	file_aiserver_v1_grokbot_proto_msgTypes[27].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[28].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[29].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[30].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[31].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[32].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[33].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[36].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[37].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[35].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[38].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[40].OneofWrappers = []any{
+	file_aiserver_v1_grokbot_proto_msgTypes[39].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[40].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[42].OneofWrappers = []any{
 		(*WatchGrokBotUserComputerRequestsEvent_Connected)(nil),
 		(*WatchGrokBotUserComputerRequestsEvent_Notify)(nil),
 		(*WatchGrokBotUserComputerRequestsEvent_Heartbeat)(nil),
 	}
-	file_aiserver_v1_grokbot_proto_msgTypes[43].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[45].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[46].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[47].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[53].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[54].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[48].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[49].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[55].OneofWrappers = []any{}
 	file_aiserver_v1_grokbot_proto_msgTypes[56].OneofWrappers = []any{}
-	file_aiserver_v1_grokbot_proto_msgTypes[61].OneofWrappers = []any{
+	file_aiserver_v1_grokbot_proto_msgTypes[58].OneofWrappers = []any{}
+	file_aiserver_v1_grokbot_proto_msgTypes[63].OneofWrappers = []any{
 		(*AddMcpServerResponse_Added)(nil),
 		(*AddMcpServerResponse_Refused)(nil),
 	}
@@ -5732,7 +5830,7 @@ func file_aiserver_v1_grokbot_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_aiserver_v1_grokbot_proto_rawDesc), len(file_aiserver_v1_grokbot_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   68,
+			NumMessages:   70,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

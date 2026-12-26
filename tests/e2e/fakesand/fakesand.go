@@ -65,6 +65,8 @@ type Server struct {
 	hello   *aiserverv1.GrokBotUserComputerHello
 	// permissions are the modes set with UpdateSandMachineLocalToolPermission.
 	permissions []string
+	// chosen is the permission Grok Bot keeps for the computer.
+	chosen string
 	// unknown are the paths of requests no handler serves.
 	unknown []string
 	// intents are the DPoP key thumbprints of login intents, by login.
@@ -276,7 +278,42 @@ func (s *Server) RegisterSandMachine(
 	if r.Header().Get("X-Cursor-Checksum") == "" {
 		s.t.Error("fakesand: registration checksum missing")
 	}
+	s.mu.Lock()
+	if s.chosen == "" { // later registrations do not change it
+		s.chosen = r.Msg.GetLocalToolPermission()
+	}
+	s.mu.Unlock()
 	return connect.NewResponse(&aiserverv1.RegisterSandMachineResponse{}), nil
+}
+
+// ChoosePermission sets the computer's permission as the user does in Grok
+// Bot's settings.
+func (s *Server) ChoosePermission(mode string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.chosen = mode
+}
+
+// ListSandMachines lists the calling computer, by the ID in its checksum,
+// and another one.
+func (s *Server) ListSandMachines(
+	_ context.Context, r *connect.Request[aiserverv1.ListSandMachinesRequest],
+) (*connect.Response[aiserverv1.ListSandMachinesResponse], error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.failure(ListMachines); err != nil {
+		return nil, err
+	}
+	const stamp = 8 // characters of the time before the ID
+	checksum := r.Header().Get("X-Cursor-Checksum")
+	if len(checksum) <= stamp {
+		return nil, connect.NewError(connect.CodeInvalidArgument, nil)
+	}
+	other, chosen := "always", s.chosen
+	return connect.NewResponse(&aiserverv1.ListSandMachinesResponse{Machines: []*aiserverv1.SandMachine{
+		{MachineId: "another-computer", LocalToolPermission: &other},
+		{MachineId: checksum[stamp:], LocalToolPermission: &chosen},
+	}}), nil
 }
 
 func (s *Server) UpdateSandMachineLocalToolPermission(
@@ -287,6 +324,7 @@ func (s *Server) UpdateSandMachineLocalToolPermission(
 	}
 	s.mu.Lock()
 	s.permissions = append(s.permissions, r.Msg.GetLocalToolPermission())
+	s.chosen = r.Msg.GetLocalToolPermission()
 	s.mu.Unlock()
 	mode := r.Msg.GetLocalToolPermission()
 	return connect.NewResponse(&aiserverv1.UpdateSandMachineLocalToolPermissionResponse{

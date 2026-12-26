@@ -20,7 +20,7 @@ import (
 // Options configure Install: the connect flags of the service, and how it
 // is installed.
 type Options struct {
-	Permission    string // required
+	Permission    string // "" leaves the choice to Grok Bot's settings
 	Root          string
 	Label         string
 	Debug         bool
@@ -28,13 +28,6 @@ type Options struct {
 	AutoUpdate    bool   // install the daily update timer
 	Version       string // version of this binary
 }
-
-// errPermissionRequired explains the choice instead of defaulting to "ask",
-// which refuses nearly everything without a terminal, or to "always".
-var errPermissionRequired = errors.New("--permission is required: " +
-	"\"always\" runs every action the agent requests; " +
-	"\"ask\" runs only actions approved in Grok Bot, since a service has no terminal to ask in; " +
-	"\"never\" refuses all actions, unless Grok Bot manages permissions itself")
 
 // networkEnv lists the variables through which install's environment
 // reaches the server: Go's ProxyFromEnvironment reads the proxies (but not
@@ -94,7 +87,11 @@ func Install(ctx context.Context, opts Options, out io.Writer) error {
 	if err = keepEnv(&c, store, out); err != nil {
 		return err
 	}
-	if opts.Permission == string(entity.ModeAsk) {
+	switch opts.Permission {
+	case "":
+		fmt.Fprintln(out, "What the agent may do is set in Grok Bot, in the settings of this computer. "+
+			"A new computer starts with \"ask\": approve each action in Grok Bot.")
+	case string(entity.ModeAsk):
 		fmt.Fprintln(out, "Note: with --permission ask the service has no terminal to ask in, "+
 			"so it runs only actions approved in Grok Bot and refuses the rest.")
 	}
@@ -172,13 +169,13 @@ func maskProxy(k, v string) string {
 // connectArgs validates the connect flags and renders them for ExecStart.
 func (o Options) connectArgs() ([]string, error) {
 	c := o
-	if c.Permission == "" {
-		return nil, errPermissionRequired
+	var args []string
+	if c.Permission != "" {
+		if _, err := entity.ParseMode(c.Permission); err != nil {
+			return nil, fmt.Errorf("invalid permission %q", c.Permission)
+		}
+		args = append(args, "--permission", c.Permission)
 	}
-	if _, err := entity.ParseMode(c.Permission); err != nil {
-		return nil, fmt.Errorf("invalid permission %q", c.Permission)
-	}
-	args := []string{"--permission", c.Permission}
 	if c.Root != "" {
 		root, err := filepath.Abs(c.Root)
 		if err != nil {

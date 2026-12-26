@@ -169,7 +169,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-func TestSystemScope(t *testing.T) { testLifecycle(t, newScope(t, ""), true) }
+func TestSystemScope(t *testing.T) { testLifecycle(t, newScope(t, ""), "always") }
 
 func TestUserScope(t *testing.T) {
 	// The user manager runs without a session only with lingering, which
@@ -181,12 +181,15 @@ func TestUserScope(t *testing.T) {
 		_, err := os.Stat("/run/user/" + s.user.Uid + "/systemd/private")
 		return err == nil
 	}, 30*time.Second, 100*time.Millisecond, "user manager did not start")
-	testLifecycle(t, s, false)
+	testLifecycle(t, s, "")
 }
 
 // testLifecycle logs in, installs the service, checks that it serves,
-// updates it to a new release, which restarts it, and uninstalls it.
-func testLifecycle(t *testing.T, s *scope, autoUpdate bool) {
+// updates it to a new release, which restarts it, and uninstalls it. With a
+// permission every start sets it in Grok Bot; without one, every start
+// follows what is chosen there.
+func testLifecycle(t *testing.T, s *scope, permission string) {
+	autoUpdate := permission != ""
 	cloud := fakesand.New(t)
 	env := append(cloud.Env(), "GROKBOT_TUNNEL_RELEASES_URL="+releases(t))
 	// The service keeps the proxy of install, a proxy with credentials in
@@ -195,7 +198,14 @@ func testLifecycle(t *testing.T, s *scope, autoUpdate bool) {
 	s.installBinary(t, "GROK_BIN")
 
 	assert.Contains(t, s.run(t, env, s.bin, "login", "--no-browser"), "Logged in as "+fakesand.Email)
-	args := []string{"install", "--permission", "always"}
+	args := []string{"install"}
+	var starts []string // the permissions set after each start
+	if permission != "" {
+		args = append(args, "--permission", permission)
+		starts = []string{permission, permission}
+	} else {
+		cloud.ChoosePermission("always")
+	}
 	if !autoUpdate {
 		args = append(args, "--no-auto-update")
 	}
@@ -228,6 +238,7 @@ func testLifecycle(t *testing.T, s *scope, autoUpdate bool) {
 	}, 30*time.Second, 200*time.Millisecond, "service not restarted")
 	assert.Contains(t, s.run(t, nil, s.bin, "--version"), newVersion)
 	shell(t, cloud, "after", "printf after", "after")
+	assert.Equal(t, starts, cloud.Permissions())
 
 	assert.Contains(t, s.run(t, env, s.bin, "uninstall"), "Uninstalled the service")
 	state, _ = s.systemctl("is-active", unit)

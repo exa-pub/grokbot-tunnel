@@ -75,6 +75,9 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	var serverPermission entity.Mode
 	if opts.PermissionSet {
 		serverPermission = setServerPermission(ctx, u, e.machine.MachineID, entity.Mode(opts.Permission))
+	} else {
+		policy.Mode = chosenPermission(ctx, u, e.machine.MachineID, policy.Mode)
+		opts.Permission = string(policy.Mode)
 	}
 	log.Printf("root=%s permission=%s", ex.Root, opts.Permission)
 	servers, stopServers := startMcp(ctx, e, u, ex, opts)
@@ -201,6 +204,20 @@ func notify(n *systemd.Notifier, state string) {
 	if err := n.Notify(state); err != nil {
 		log.Printf("notify systemd: %v", err)
 	}
+}
+
+// chosenPermission returns the permission chosen for this computer in Grok
+// Bot's settings, which applies when --permission is not given; def if there
+// is none or it cannot be read.
+func chosenPermission(ctx context.Context, u *user, machineID string, def entity.Mode) entity.Mode {
+	mode, err := registration.Permission(ctx, u.dashboard, machineID)
+	if err != nil && ctx.Err() == nil {
+		log.Printf("%v; using %s", err, def)
+	}
+	if mode == "" {
+		return def
+	}
+	return mode
 }
 
 // setServerPermission sets mode, given with --permission, as the permission

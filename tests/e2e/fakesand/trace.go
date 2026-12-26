@@ -15,6 +15,9 @@ const (
 	Withdraw = "Withdraw"
 )
 
+// ListMachines is the method of the computers' list, for Fail.
+const ListMachines = "ListSandMachines"
+
 // Call is one call of the user-computer channel as the backend saw it.
 type Call struct {
 	RPC     string

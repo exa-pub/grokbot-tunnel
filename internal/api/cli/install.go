@@ -33,8 +33,7 @@ restarts the service. Run install again to change the flags.`,
 			return a.Install(cmd.Context(), opts, cmd.OutOrStdout())
 		},
 	}
-	connectFlags(cmd.Flags(), &opts.Root, &opts.Permission, &opts.Label, &opts.Debug, "")
-	cmd.Flags().Lookup("permission").Usage = "ask, always, or never (required)"
+	connectFlags(cmd.Flags(), &opts.Root, &opts.Permission, &opts.Label, &opts.Debug)
 	cmd.Flags().BoolVar(&noAutoUpdate, "no-auto-update", false, "do not update grokbot-tunnel daily")
 	return cmd
 }

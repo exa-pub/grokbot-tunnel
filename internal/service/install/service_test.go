@@ -24,8 +24,11 @@ func TestConnectArgs(t *testing.T) {
 	if args, err = (Options{Permission: "ask"}).connectArgs(); err != nil || len(args) != 2 {
 		t.Fatal(args, err)
 	}
+	// Not given, it must not reach connect, which would set it in Grok Bot.
+	if args, err = (Options{}).connectArgs(); err != nil || len(args) != 0 {
+		t.Fatal(args, err)
+	}
 	for _, c := range []Options{
-		{},
 		{Permission: "sometimes"},
 		{Permission: "always", Root: filepath.Join(root, "missing")},
 	} {
