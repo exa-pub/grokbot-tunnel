@@ -9,7 +9,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/api/cli"
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/login"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
 )
 
 // Login signs the user in through the browser; see login.Login.

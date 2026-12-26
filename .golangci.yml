@@ -116,312 +116,377 @@ linters:
               desc: services depend only on lower layers
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/app"
               desc: services depend only on lower layers
-        service-computer:
+        # The three parts of the tunnel do not know each other: account (the user's tokens),
+        # channel (the computer credential) and execution (what runs on this computer).
+        service-account:
           files:
-            - "**/internal/service/computer/**"
+            - "**/internal/service/account/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/permission"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/login"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
-              desc: a service does not import another service; declare an interface at the consumer
-        service-localexec:
+        service-channel:
           files:
-            - "**/internal/service/localexec/**"
+            - "**/internal/service/channel/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/permission"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/login"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
-              desc: a service does not import another service; declare an interface at the consumer
-        service-permission:
+        service-execution:
           files:
-            - "**/internal/service/permission/**"
+            - "**/internal/service/execution/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/login"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
-              desc: a service does not import another service; declare an interface at the consumer
-        service-login:
-          files:
-            - "**/internal/service/login/**"
-            - "!$test"
-          deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/permission"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
               desc: a service does not import another service; declare an interface at the consumer
         service-install:
           files:
             - "**/internal/service/install/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/permission"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/login"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
               desc: a service does not import another service; declare an interface at the consumer
         service-selfupdate:
           files:
             - "**/internal/service/selfupdate/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/permission"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/login"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution"
               desc: a service does not import another service; declare an interface at the consumer
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
               desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
-              desc: a service does not import another service; declare an interface at the consumer
-        service-tokens:
+        account-connectors:
           files:
-            - "**/internal/service/tokens/**"
+            - "**/internal/service/account/connectors/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/permission"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/login"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/install"
-              desc: a service does not import another service; declare an interface at the consumer
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
-              desc: a service does not import another service; declare an interface at the consumer
-        computer-admission:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+              desc: the parts of the account do not import each other
+        account-credentials:
           files:
-            - "**/internal/service/computer/admission/**"
+            - "**/internal/service/account/credentials/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+              desc: the parts of the account do not import each other
+        account-login:
+          files:
+            - "**/internal/service/account/login/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+              desc: the parts of the account do not import each other
+        account-privacy:
+          files:
+            - "**/internal/service/account/privacy/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+              desc: the parts of the account do not import each other
+        account-registration:
+          files:
+            - "**/internal/service/account/registration/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+              desc: the parts of the account do not import each other
+        account-tokens:
+          files:
+            - "**/internal/service/account/tokens/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+              desc: the parts of the account do not import each other
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+              desc: the parts of the account do not import each other
+        execution-localexec:
+          files:
+            - "**/internal/service/execution/localexec/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/mcphost"
+              desc: the parts of the execution do not import each other; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
+              desc: the parts of the execution do not import each other; declare an interface at the consumer
+        execution-mcphost:
+          files:
+            - "**/internal/service/execution/mcphost/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec"
+              desc: the parts of the execution do not import each other; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
+              desc: the parts of the execution do not import each other; declare an interface at the consumer
+        execution-permission:
+          files:
+            - "**/internal/service/execution/permission/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec"
+              desc: the parts of the execution do not import each other; declare an interface at the consumer
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/mcphost"
+              desc: the parts of the execution do not import each other; declare an interface at the consumer
+        channel-admission:
+          files:
+            - "**/internal/service/channel/admission/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel$"
               desc: state machines do not know the session
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/credential"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/credential"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/replies"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/replies"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/watch"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/watch"
               desc: state machines do not know each other
-        computer-credential:
+        channel-credential:
           files:
-            - "**/internal/service/computer/credential/**"
+            - "**/internal/service/channel/credential/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel$"
               desc: state machines do not know the session
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/admission"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/admission"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/replies"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/replies"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/watch"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/watch"
               desc: state machines do not know each other
-        computer-replies:
+        channel-replies:
           files:
-            - "**/internal/service/computer/replies/**"
+            - "**/internal/service/channel/replies/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel$"
               desc: state machines do not know the session
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/admission"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/admission"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/credential"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/credential"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/watch"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/watch"
               desc: state machines do not know each other
-        computer-watch:
+        channel-watch:
           files:
-            - "**/internal/service/computer/watch/**"
+            - "**/internal/service/channel/watch/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel$"
               desc: state machines do not know the session
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/admission"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/admission"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/credential"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/credential"
               desc: state machines do not know each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/computer/replies"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/channel/replies"
               desc: state machines do not know each other
         localexec-execstream:
           files:
-            - "**/internal/service/localexec/execstream/**"
+            - "**/internal/service/execution/localexec/execstream/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: localexec modules do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool"
               desc: localexec modules do not know the tools
         localexec-pathroot:
           files:
-            - "**/internal/service/localexec/pathroot/**"
+            - "**/internal/service/execution/localexec/pathroot/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: localexec modules do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool"
               desc: localexec modules do not know the tools
         localexec-shellsession:
           files:
-            - "**/internal/service/localexec/shellsession/**"
+            - "**/internal/service/execution/localexec/shellsession/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: localexec modules do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool"
               desc: localexec modules do not know the tools
         localexec-terminalfile:
           files:
-            - "**/internal/service/localexec/terminalfile/**"
+            - "**/internal/service/execution/localexec/terminalfile/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: localexec modules do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool"
               desc: localexec modules do not know the tools
         tool-shell:
           files:
-            - "**/internal/service/localexec/tool/shell/**"
+            - "**/internal/service/execution/localexec/tool/shell/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: tools do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/read"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/read"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/ls"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/ls"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/transfer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/transfer"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/discovery"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/discovery"
               desc: tools do not import each other, except shell -> background
         tool-background:
           files:
-            - "**/internal/service/localexec/tool/background/**"
+            - "**/internal/service/execution/localexec/tool/background/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: tools do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/shell"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/shell"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/read"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/read"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/ls"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/ls"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/transfer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/transfer"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/discovery"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/discovery"
               desc: tools do not import each other, except shell -> background
         tool-read:
           files:
-            - "**/internal/service/localexec/tool/read/**"
+            - "**/internal/service/execution/localexec/tool/read/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: tools do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/shell"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/shell"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/background"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/background"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/ls"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/ls"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/transfer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/transfer"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/discovery"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/discovery"
               desc: tools do not import each other, except shell -> background
         tool-ls:
           files:
-            - "**/internal/service/localexec/tool/ls/**"
+            - "**/internal/service/execution/localexec/tool/ls/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: tools do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/shell"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/shell"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/background"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/background"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/read"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/read"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/transfer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/transfer"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/discovery"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/discovery"
               desc: tools do not import each other, except shell -> background
         tool-transfer:
           files:
-            - "**/internal/service/localexec/tool/transfer/**"
+            - "**/internal/service/execution/localexec/tool/transfer/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: tools do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/shell"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/shell"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/background"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/background"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/read"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/read"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/ls"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/ls"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/discovery"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/discovery"
               desc: tools do not import each other, except shell -> background
         tool-discovery:
           files:
-            - "**/internal/service/localexec/tool/discovery/**"
+            - "**/internal/service/execution/localexec/tool/discovery/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec$"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec$"
               desc: tools do not know the dispatcher
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/shell"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/shell"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/background"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/background"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/read"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/read"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/ls"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/ls"
               desc: tools do not import each other, except shell -> background
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/localexec/tool/transfer"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/tool/transfer"
               desc: tools do not import each other, except shell -> background
         api:
           files:

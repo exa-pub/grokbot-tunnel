@@ -25,20 +25,30 @@ or lower ones. `golangci-lint` enforces this with `depguard` (see
 | 1 | `entity`, `gen` | domain values without I/O (identity, machine, credential, permission mode); generated protobuf code |
 | 2 | `pkg/*` | code without business logic: `frames` (user-computer frames), `textcodec`, `proc`, `atomicfile`, `nodeerr` (Node-style errno texts), `uuid`, `envvar` |
 | 3 | `adapter/*`, `repository/*` | the outside world: `sandapi` (transport profiles, headers), `oauth`, `githubrelease`, `systemd`, `tty`; `staterepo` (`~/.grok/bot-tunnel`), `instancelock` |
-| 4 | `service/*` | the logic: `computer`, `localexec`, `permission`, `tokens`, `login`, `install`, `selfupdate` |
+| 4 | `service/*` | the logic: `account/*`, `channel`, `execution/*` (see below), and `install`, `selfupdate` |
 | 5 | `api/cli` | cobra commands: flags become the options of one call |
 | 6 | `app` | assembly: reads the environment, builds clients and services, runs the command line |
+
+The tunnel itself has three parts, which do not import each other; `app`
+connects them:
+
+| Part | Knows | Packages under `service/` |
+|---|---|---|
+| Account | the user's tokens | `account/login`, `account/tokens`, `account/privacy`, `account/registration` (this computer in Grok Bot and its permission), `account/credentials` (issues and caches the computer credential) |
+| Channel | the computer credential only | `channel`: receives requests and submits answers |
+| Execution | neither | `execution/localexec` (shell and files), `execution/permission` |
 
 Further rules:
 
 - A service does not import another service; the consumer declares an
-  interface (`computer.Handler`, `localexec.Gate`, `sandapi.TokenSource`).
+  interface (`channel.Credentials`, `channel.Handler`, `localexec.Gate`,
+  `sandapi.TokenSource`).
 - The protocol is the domain: `aiserverv1`/`agentv1` messages pass through the
   services as they are.
-- `service/computer` is a session loop around synchronous state machines
+- `service/channel` is a session loop around synchronous state machines
   (`credential`, `watch`, `admission`, `replies`): they take an event and the
   time and return what to do; goroutines and RPCs stay in the session.
-- `service/localexec` mirrors the desktop's local-exec daemon: a dispatcher,
+- `service/execution/localexec` mirrors the desktop's local-exec daemon: a dispatcher,
   `execstream` (exec IDs, heartbeats, the final frame), `pathroot` (the root
   check), `credstore` (the credential files reads refuse), `shellsession`
   (the shared shell state) and one module per tool under

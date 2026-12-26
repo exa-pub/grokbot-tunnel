@@ -16,10 +16,12 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/instancelock"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/channel"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/install"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/localexec"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/permission"
 )
 
 // Validate checks the options without touching the system.
@@ -61,7 +63,7 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	// On every way out, e.g. Register timing out while its refresh is still
 	// waiting for the server's answer, or a stop in the middle of a refresh.
 	defer awaitRefresh(ctx, u.tokens)
-	registered, err := computer.Register(ctx, u.dashboard, e.machine.Label, entity.Mode(opts.Permission), identity.TeamID)
+	registered, err := registration.Register(ctx, u.dashboard, e.machine.Label, entity.Mode(opts.Permission), identity.TeamID)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil // stopped while starting, e.g. by systemctl stop
@@ -78,10 +80,12 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	log.Printf("root=%s permission=%s", ex.Root, opts.Permission)
 	stopNotify := context.AfterFunc(ctx, func() { notify(notifier, "STOPPING=1") })
 	defer stopNotify()
-	pv := computer.Provider{
-		User:             u.grokbot,
+	pv := channel.Provider{
+		Credentials: &credentials.Issuer{
+			User: u.grokbot, Store: e.store, MachineID: e.machine.MachineID,
+			Backend: e.base, AccountScope: u.tokens.Snapshot().AccountScope(),
+		},
 		Channel:          e.computerChannel(),
-		Store:            e.store,
 		Machine:          e.machine,
 		Handler:          ex,
 		LocalRoot:        ex.Root,
@@ -89,8 +93,6 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 		TerminalsFolder:  ex.TerminalsFolder(),
 		Standing:         policy.Standing,
 		Debug:            opts.Debug,
-		Backend:          e.base,
-		AccountScope:     u.tokens.Snapshot().AccountScope(),
 		// The service is up once the server accepts the computer, so that
 		// install does not report a connection that fails afterwards.
 		OnConnected: func() { notify(notifier, "READY=1") },
@@ -203,7 +205,7 @@ func notify(n *systemd.Notifier, state string) {
 // permissions itself, and returns the mode Grok Bot keeps; "" if that failed,
 // which does not stop the tunnel: the mode then stays what Grok Bot had.
 func setServerPermission(ctx context.Context, u *user, machineID string, mode entity.Mode) entity.Mode {
-	kept, err := computer.SetPermission(ctx, u.dashboard, machineID, mode)
+	kept, err := registration.SetPermission(ctx, u.dashboard, machineID, mode)
 	switch {
 	case err != nil:
 		if ctx.Err() == nil {

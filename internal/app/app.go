@@ -21,10 +21,11 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	rpc "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1/aiserverv1connect"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/computer"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/channel"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/install"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/selfupdate"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/tokens"
 )
 
 const (
@@ -50,7 +51,7 @@ func Run(ctx context.Context, args []string) error {
 // from the account exits like a revoked login, so that systemd does not
 // restart the service, which would register the computer again.
 func ExitCode(err error) int {
-	if errors.Is(err, computer.ErrRemoved) {
+	if errors.Is(err, channel.ErrRemoved) {
 		return install.ExitLogin
 	}
 	return cli.ExitCode(err)
@@ -90,7 +91,7 @@ type env struct {
 	computer *http.Client // Connect RPC authenticated by the computer credential
 	rpc      *http.Client // Connect RPC authenticated as the user
 	lookup   *http.Client // privacy-mode lookups, as the user but always private
-	privacy  *sandapi.Privacy
+	privacy  *privacy.Mode
 }
 
 func newEnv(clientVersion string) (*env, error) {
@@ -108,13 +109,13 @@ func newEnv(clientVersion string) (*env, error) {
 	}
 	// Like the desktop's clients, all of them speak HTTP/1.1 only.
 	http1 := sandapi.HTTP1(defaultTransport)
-	privacy := &sandapi.Privacy{}
+	mode := &privacy.Mode{}
 	userRPC := sandapi.Transport{
 		Base:    http1,
 		Machine: machine.MachineID,
 		Version: clientVersion,
 		Profile: sandapi.UserRPC,
-		Privacy: privacy,
+		Privacy: mode,
 	}
 	return &env{
 		store:   store,
@@ -132,8 +133,8 @@ func newEnv(clientVersion string) (*env, error) {
 			Profile: sandapi.ComputerRPC,
 		}},
 		rpc:     &http.Client{Transport: userRPC},
-		lookup:  sandapi.PrivacyHTTP(userRPC),
-		privacy: privacy,
+		lookup:  privacy.HTTP(userRPC),
+		privacy: mode,
 	}, nil
 }
 
