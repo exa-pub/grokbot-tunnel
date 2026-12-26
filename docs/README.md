@@ -16,7 +16,7 @@ These pages explain the key concepts. For installation and all options see the
 | [On the machine](on-the-machine.md) | What does it install, which files does it keep, what can the agent reach? |
 | [Authentication](authentication.md) | How do sign-in and access to Grok Bot work? |
 | [Local MCP servers](mcp.md) | How does Grok Bot use MCP servers of this machine? |
-| [Tests](tests.md) | What do the tests check, and when do they run? |
+| [Tests](tests.md) | How is each module tested, and what is not? |
 
 New to the code? Read Architecture first, then
 [CONTRIBUTING.md](../CONTRIBUTING.md) for the rules and tests.

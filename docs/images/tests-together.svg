@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>How the modules are tested together</title>
+<desc>Tests of the whole tunnel against the fake Grok Bot</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="1000" height="590" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">How the modules are tested together</text>
+<text x="40" y="74" font-size="14" class="m">The modules are all real here. Only Grok Bot and GitHub are fake.</text>
+<rect x="40" y="110" width="200" height="170" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="138" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">fakesand</text>
+<text x="54" y="160" font-size="13" class="m">the fake Grok Bot:</text>
+<text x="54" y="180" font-size="13" class="m">signs the tunnel in,</text>
+<text x="54" y="200" font-size="13" class="m">sends requests,</text>
+<text x="54" y="220" font-size="13" class="m">checks the calls and</text>
+<text x="54" y="240" font-size="13" class="m">the responses</text>
+<rect x="350" y="110" width="300" height="170" rx="10" class="f" stroke-width="1.5"/>
+<text x="364" y="134" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">grokbot-tunnel</text>
+<rect x="364" y="148" width="130" height="34" rx="6" class="a" stroke-width="1.5"/>
+<text x="429.0" y="170" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">account</text>
+<rect x="506" y="148" width="130" height="34" rx="6" class="c" stroke-width="1.5"/>
+<text x="571.0" y="170" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">channel</text>
+<rect x="364" y="190" width="272" height="34" rx="6" class="e" stroke-width="1.5"/>
+<text x="500.0" y="212" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">execution</text>
+<rect x="364" y="232" width="130" height="34" rx="6" class="n" stroke-width="1.5"/>
+<text x="429.0" y="254" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcpsync</text>
+<rect x="506" y="232" width="130" height="34" rx="6" class="e" stroke-width="1.5"/>
+<text x="571.0" y="254" font-size="13.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcphost</text>
+<rect x="760" y="110" width="200" height="74" rx="8" class="n" stroke-width="1.5"/>
+<text x="774" y="142" font-size="14" font-weight="700">real shell and files</text>
+<text x="774" y="162" font-size="13" class="m">in a temporary directory</text>
+<rect x="760" y="206" width="200" height="74" rx="8" class="n" stroke-width="1.5"/>
+<text x="774" y="238" font-size="14" font-weight="700">small MCP server</text>
+<text x="774" y="258" font-size="13" class="m">a real process</text>
+<path d="M240 175 L350 175" class="l" marker-end="url(#h)"/>
+<text x="295" y="166" font-size="13" font-weight="500" text-anchor="middle">requests</text>
+<path d="M350 225 L240 225" class="l" marker-end="url(#h)"/>
+<text x="295" y="216" font-size="13" font-weight="500" text-anchor="middle">responses</text>
+<path d="M636 207 L700 207 L700 147 L760 147" class="l" marker-end="url(#h)"/>
+<path d="M636 249 L760 249" class="l" marker-end="url(#h)"/>
+<text x="40" y="326" font-size="14" font-weight="700" class="m">Command</text>
+<text x="270" y="326" font-size="14" font-weight="700" class="m">What is added</text>
+<text x="610" y="326" font-size="14" font-weight="700" class="m">The test fails if</text>
+<rect x="40" y="340" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
+<text x="54" y="368" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make test</text>
+<text x="270" y="368" font-size="13.5">the app inside the test process</text>
+<text x="610" y="368" font-size="13.5">modules do not fit together</text>
+<rect x="40" y="396" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
+<text x="54" y="424" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make e2e</text>
+<text x="270" y="424" font-size="13.5">the built binary, started like a user does</text>
+<text x="610" y="424" font-size="13.5">login, connect, mcp, status or update breaks</text>
+<rect x="40" y="452" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
+<text x="54" y="480" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make systemd-test</text>
+<text x="270" y="480" font-size="13.5">systemd in a container</text>
+<text x="610" y="480" font-size="13.5">the service does not start, update or uninstall</text>
+<rect x="40" y="508" width="920" height="46" rx="6" class="f" stroke-width="1.5"/>
+<text x="54" y="536" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make compare-golden</text>
+<text x="270" y="536" font-size="13.5">recorded answers of the desktop app</text>
+<text x="610" y="536" font-size="13.5">an answer differs from the desktop app</text>
+</svg>

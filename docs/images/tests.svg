@@ -1,75 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
-<title>How the tests work</title>
-<desc>Test commands, what each one runs and what stands in for the cloud</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 884" width="1000" height="884" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>How each module is tested</title>
+<desc>For each module: what replaces its neighbors, and which faults its tests catch</desc>
 <style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
 .bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
 @media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
 <defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
-<rect width="1200" height="800" class="bg"/>
-<text x="40" y="48" font-size="24" font-weight="700">How the tests work</text>
-<text x="40" y="74" font-size="14" class="m">Every command runs the tunnel against a fake Grok Bot cloud, never the real one.</text>
-<text x="40" y="116" font-size="14" font-weight="700" class="m">Command</text>
-<text x="400" y="116" font-size="14" font-weight="700" class="m">What runs</text>
-<text x="860" y="116" font-size="14" font-weight="700" class="m">Stands in for Grok Bot</text>
-<rect x="40" y="132" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
-<text x="54" y="166.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make test</text>
-<text x="54" y="185.5" font-size="13" class="m">on every change</text>
-<path d="M290 170 L400 170" class="l" marker-end="url(#h)"/>
-<rect x="400" y="132" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
-<text x="414" y="166.5" font-size="14" font-weight="700">the code, package by package</text>
-<text x="414" y="185.5" font-size="13" class="m">then the whole app inside the test process</text>
-<path d="M740 170 L860 170" class="l" marker-end="url(#h)"/>
-<rect x="40" y="232" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
-<text x="54" y="266.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make e2e</text>
-<text x="54" y="285.5" font-size="13" class="m">the program as you start it</text>
-<path d="M290 270 L400 270" class="l" marker-end="url(#h)"/>
-<rect x="400" y="232" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
-<text x="414" y="266.5" font-size="14" font-weight="700">the built binary</text>
-<text x="414" y="285.5" font-size="13" class="m">login, connect, MCP, update</text>
-<path d="M740 270 L860 270" class="l" marker-end="url(#h)"/>
-<rect x="40" y="332" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
-<text x="54" y="366.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make systemd-test</text>
-<text x="54" y="385.5" font-size="13" class="m">needs docker</text>
-<path d="M290 370 L400 370" class="l" marker-end="url(#h)"/>
-<rect x="400" y="332" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
-<text x="414" y="366.5" font-size="14" font-weight="700">the binary as a service</text>
-<text x="414" y="385.5" font-size="13" class="m">systemd in a container: install, update, uninstall</text>
-<path d="M740 370 L860 370" class="l" marker-end="url(#h)"/>
-<rect x="40" y="432" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
-<text x="54" y="466.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make compare-golden</text>
-<text x="54" y="485.5" font-size="13" class="m">needs docker</text>
-<path d="M290 470 L400 470" class="l" marker-end="url(#h)"/>
-<rect x="400" y="432" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
-<text x="414" y="457.5" font-size="14" font-weight="700">the built binary</text>
-<text x="414" y="476.5" font-size="13" class="m">container without network; the same requests</text>
-<text x="414" y="494.5" font-size="13" class="m">that the desktop app once answered</text>
-<path d="M740 470 L860 470" class="l" marker-end="url(#h)"/>
-<text x="345" y="161" font-size="13" font-weight="500" text-anchor="middle">runs</text>
-<text x="800" y="161" font-size="13" font-weight="500" text-anchor="middle">connects to</text>
-<rect x="860" y="132" width="300" height="376" rx="8" class="x" stroke-width="1.5"/>
-<text x="876" y="160" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">fakesand</text>
-<text x="876" y="184" font-size="13" class="m">a fake Grok Bot cloud:</text>
-<text x="876" y="204" font-size="13" class="m">sign-in, account and channel</text>
-<text x="876" y="244" font-size="13" class="m">gives the tunnel requests and</text>
-<text x="876" y="264" font-size="13" class="m">collects its responses</text>
-<text x="876" y="304" font-size="13" class="m">checks the headers of the calls</text>
-<rect x="860" y="540" width="300" height="66" rx="8" class="y" stroke-width="1.5"/>
-<text x="876" y="568" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">testdata/compat</text>
-<text x="876" y="589" font-size="13" class="m">recorded answers of the desktop app</text>
-<path d="M570 508 L570 573 L860 573" class="l" marker-end="url(#h)"/>
-<text x="715" y="564" font-size="13" font-weight="500" text-anchor="middle">must match</text>
-<rect x="20" y="640" width="1160" height="130" rx="10" class="f" stroke-width="1.5"/>
-<text x="40" y="668" font-size="15" font-weight="700">CI</text>
-<text x="70" y="668" font-size="13" class="m">on every pull request and every push to main</text>
-<rect x="40" y="684" width="250" height="66" rx="8" class="n" stroke-width="1.5"/>
-<text x="54" y="712" font-size="14" font-weight="700">all four, in parallel</text>
-<text x="54" y="732" font-size="13" class="m">on GitHub Actions</text>
-<rect x="400" y="684" width="340" height="66" rx="8" class="n" stroke-width="1.5"/>
-<text x="414" y="712" font-size="14" font-weight="700">and lint, fuzz, proto-check</text>
-<text x="414" y="732" font-size="13" class="m">style, random input, generated code</text>
-<rect x="860" y="684" width="300" height="66" rx="8" class="e" stroke-width="1.5"/>
-<text x="874" y="712" font-size="14" font-weight="700">release</text>
-<text x="874" y="732" font-size="13" class="m">only from main, only if all passed</text>
-<path d="M740 717 L860 717" class="l" marker-end="url(#h)"/>
-<text x="345" y="722" font-size="18" font-weight="700" text-anchor="middle">+</text>
+<rect width="1000" height="884" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">How each module is tested</text>
+<text x="40" y="74" font-size="14" class="m">make test first runs each module alone, with its neighbors replaced.</text>
+<text x="40" y="116" font-size="14" font-weight="700" class="m">Replaced in the test</text>
+<text x="350" y="116" font-size="14" font-weight="700" class="m">Real module</text>
+<text x="640" y="116" font-size="14" font-weight="700" class="m">The test fails if</text>
+<rect x="40" y="142" width="240" height="90" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="183.0" font-size="13.5">test server or fakesand</text>
+<text x="54" y="201.0" font-size="13.5">answers for Grok Bot</text>
+<path d="M280 187.0 L350 187.0" class="l"/>
+<rect x="350" y="142" width="240" height="90" rx="8" class="a" stroke-width="1.5"/>
+<text x="364" y="183.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">account</text>
+<text x="364" y="202.5" font-size="13" class="m">sign-in, tokens, registration</text>
+<circle cx="646" cy="154.0" r="2.5" class="h"/>
+<text x="658" y="159.0" font-size="13.5">two refreshes use up the same token</text>
+<circle cx="646" cy="176.0" r="2.5" class="h"/>
+<text x="658" y="181.0" font-size="13.5">a renewed token is lost on exit</text>
+<circle cx="646" cy="198.0" r="2.5" class="h"/>
+<text x="658" y="203.0" font-size="13.5">a credential of another account is used</text>
+<circle cx="646" cy="220.0" r="2.5" class="h"/>
+<text x="658" y="225.0" font-size="13.5">sync touches connectors of other computers</text>
+<path d="M40 249 L960 249" class="t"/>
+<rect x="40" y="266" width="240" height="90" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="298.0" font-size="13.5">test server: fails, hangs or</text>
+<text x="54" y="316.0" font-size="13.5">rejects on demand</text>
+<text x="54" y="334.0" font-size="13.5">a stand-in for execution</text>
+<path d="M280 311.0 L350 311.0" class="l"/>
+<rect x="350" y="266" width="240" height="90" rx="8" class="c" stroke-width="1.5"/>
+<text x="364" y="307.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">channel</text>
+<text x="364" y="326.5" font-size="13" class="m">also runs in compare-golden</text>
+<circle cx="646" cy="278.0" r="2.5" class="h"/>
+<text x="658" y="283.0" font-size="13.5">a request runs twice, or after its cancel</text>
+<circle cx="646" cy="300.0" r="2.5" class="h"/>
+<text x="658" y="305.0" font-size="13.5">more than 8 requests run at once</text>
+<circle cx="646" cy="322.0" r="2.5" class="h"/>
+<text x="658" y="327.0" font-size="13.5">the final answer is lost after a failed submit</text>
+<circle cx="646" cy="344.0" r="2.5" class="h"/>
+<text x="658" y="349.0" font-size="13.5">a silent stream is never replaced</text>
+<path d="M40 373 L960 373" class="t"/>
+<rect x="40" y="390" width="240" height="90" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="431.0" font-size="13.5">test sends the request itself</text>
+<text x="54" y="449.0" font-size="13.5">and answers the prompt</text>
+<path d="M280 435.0 L350 435.0" class="l"/>
+<rect x="350" y="390" width="240" height="90" rx="8" class="e" stroke-width="1.5"/>
+<text x="364" y="422.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">execution</text>
+<text x="364" y="441.5" font-size="13" class="m">localexec and permission;</text>
+<text x="364" y="459.5" font-size="13" class="m">also in compare-golden</text>
+<circle cx="646" cy="402.0" r="2.5" class="h"/>
+<text x="658" y="407.0" font-size="13.5">an action runs without permission</text>
+<circle cx="646" cy="424.0" r="2.5" class="h"/>
+<text x="658" y="429.0" font-size="13.5">a file operation leaves the root</text>
+<circle cx="646" cy="446.0" r="2.5" class="h"/>
+<text x="658" y="451.0" font-size="13.5">a canceled command keeps running</text>
+<circle cx="646" cy="468.0" r="2.5" class="h"/>
+<text x="658" y="473.0" font-size="13.5">keys typed earlier approve a prompt</text>
+<path d="M40 497 L960 497" class="t"/>
+<rect x="40" y="514" width="240" height="90" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="555.0" font-size="13.5">small MCP server:</text>
+<text x="54" y="573.0" font-size="13.5">a process or on HTTP</text>
+<path d="M280 559.0 L350 559.0" class="l"/>
+<rect x="350" y="514" width="240" height="90" rx="8" class="e" stroke-width="1.5"/>
+<text x="364" y="555.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcphost</text>
+<text x="364" y="574.5" font-size="13" class="m">also runs in e2e</text>
+<circle cx="646" cy="526.0" r="2.5" class="h"/>
+<text x="658" y="531.0" font-size="13.5">a crashed server stays down</text>
+<circle cx="646" cy="548.0" r="2.5" class="h"/>
+<text x="658" y="553.0" font-size="13.5">a slow server holds up the agent</text>
+<circle cx="646" cy="570.0" r="2.5" class="h"/>
+<text x="658" y="575.0" font-size="13.5">a server outlives the tunnel</text>
+<circle cx="646" cy="592.0" r="2.5" class="h"/>
+<text x="658" y="597.0" font-size="13.5">an error text or a redirect leaks a secret</text>
+<path d="M40 621 L960 621" class="t"/>
+<rect x="40" y="638" width="240" height="90" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="679.0" font-size="13.5">fake mcp.json, account</text>
+<text x="54" y="697.0" font-size="13.5">and mcphost; simulated clock</text>
+<path d="M280 683.0 L350 683.0" class="l"/>
+<rect x="350" y="638" width="240" height="90" rx="8" class="n" stroke-width="1.5"/>
+<text x="364" y="679.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcpsync</text>
+<text x="364" y="698.5" font-size="13" class="m">also runs in e2e</text>
+<circle cx="646" cy="661.0" r="2.5" class="h"/>
+<text x="658" y="666.0" font-size="13.5">a changed mcp.json needs a restart</text>
+<circle cx="646" cy="683.0" r="2.5" class="h"/>
+<text x="658" y="688.0" font-size="13.5">a half-written file removes servers</text>
+<circle cx="646" cy="705.0" r="2.5" class="h"/>
+<text x="658" y="710.0" font-size="13.5">a failed account update is not retried</text>
+<path d="M40 745 L960 745" class="t"/>
+<rect x="40" y="762" width="240" height="90" rx="8" class="x" stroke-width="1.5"/>
+<text x="54" y="803.0" font-size="13.5">recorded systemctl calls</text>
+<text x="54" y="821.0" font-size="13.5">fake GitHub</text>
+<path d="M280 807.0 L350 807.0" class="l"/>
+<rect x="350" y="762" width="240" height="90" rx="8" class="n" stroke-width="1.5"/>
+<text x="364" y="803.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">install, selfupdate</text>
+<text x="364" y="822.5" font-size="13" class="m">also in systemd-test</text>
+<circle cx="646" cy="785.0" r="2.5" class="h"/>
+<text x="658" y="790.0" font-size="13.5">a special character breaks the unit file</text>
+<circle cx="646" cy="807.0" r="2.5" class="h"/>
+<text x="658" y="812.0" font-size="13.5">a proxy password is shown or put in a unit</text>
+<circle cx="646" cy="829.0" r="2.5" class="h"/>
+<text x="658" y="834.0" font-size="13.5">a broken download replaces the binary</text>
 </svg>

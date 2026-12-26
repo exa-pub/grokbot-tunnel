@@ -1,47 +1,53 @@
 # Tests
 
-![How the tests work](images/tests.svg)
+Tests come in two steps: each module alone, with its neighbors replaced, then
+the whole tunnel against a fake Grok Bot. No test needs an account or talks to
+the real cloud.
 
-No test needs a Grok Bot account or talks to the real cloud. The tests start
-`fakesand` instead, a small server that plays Grok Bot: it signs the tunnel in,
-gives it requests and collects the responses.
+## Each module alone
 
-## What each command checks
+![How each module is tested](images/tests.svg)
 
-| Command | Question it answers |
-|---|---|
-| `make test` | Does each package do its job, and do they work together? Does `install.sh` work? |
-| `make e2e` | Does the built program work, from `login` to running a request and `update`? |
-| `make systemd-test` | Does the service install, restart, update and uninstall, for root and for a regular user? |
-| `make compare-golden` | Does the tunnel answer like the desktop app? |
+- **Account and channel** talk to a test server that can refuse, hang or lose
+  the connection. Most of their tests are about such failures. The channel's
+  rules (what to run, what to send, when to retry) are tested without a network,
+  with times the test sets.
+- **Execution** is tested for real: it starts shells and processes and reads and
+  writes files, in temporary directories.
+- **mcphost** starts a real process too, a small MCP server that can crash or
+  hang when the test asks for it.
+- **mcpsync** only coordinates others, so all of its neighbors are fakes.
+- **install and selfupdate** write real files, but the `systemctl` calls are
+  only recorded and compared.
 
-Updates come from a fake GitHub, and MCP tests use a small MCP server of their
-own. Commands, files and processes are real: the tests run them in temporary
-directories.
+## All modules together
 
-## Comparison with the desktop app
+![How the modules are tested together](images/tests-together.svg)
 
-The agent expects the answers of the desktop app, so the tunnel has to give the
-same ones. This takes two steps:
+`fakesand` plays Grok Bot for all of these commands. The last two need docker.
 
-1. **Record**: `make compare-record` sends a set of requests to the real desktop
-   app and saves its answers in `testdata/compat/`. This needs the app's
-   AppImage and is done for a new Grok Bot release or a new scenario.
-2. **Compare**: `make compare-golden` sends the same requests to the tunnel. Any
-   difference fails the test, unless it is listed with a reason in
-   `known-diffs.json`. This does not need the app.
+The agent expects the answers of the desktop app. `make compare-record` once
+sent a set of requests to the real app and saved its answers in
+`testdata/compat/`; `make compare-golden` sends the same requests to the tunnel.
+Any difference fails, unless `known-diffs.json` lists it with a reason. See the
+[comparison README](../tests/compare/README.md).
 
-`make test` also checks single functions against recorded results. Details are
-in the [comparison README](../tests/compare/README.md).
+## What is not tested
 
-## When to run them
+- **The real Grok Bot.** `fakesand` is our model of it. If the cloud changes, the
+  tests still pass.
+- **Failures of the service under systemd.** The container test covers install,
+  update and uninstall. A restart after a crash, a start at boot and staying
+  stopped after a revoked login are not tried there.
+- **`ask` in the whole program.** The prompt is tested in a terminal, but only in
+  the permission module, not in a running tunnel.
 
-- **While you work**: `make test`, and `make lint` before you commit.
-- **After changing commands, the service or answers to the agent**: also the
-  matching command from the table. The last two need docker.
-- **In CI**: everything runs on each pull request and each push to `main`,
-  together with the linters, `make fuzz` (random input for the parsers) and
-  `make proto-check` (generated code is up to date). On `main`, a new version is
-  released only if all of it passes.
+## When they run
+
+Run `make test` while you work and the matching command after a larger change.
+CI runs everything on each pull request and each push to `main`, together with
+the linters, `make fuzz` (random input for the parsers) and `make proto-check`
+(generated code is up to date). A new version is released only if all of it
+passes.
 
 The rules for writing tests are in [CONTRIBUTING.md](../CONTRIBUTING.md#tests).
