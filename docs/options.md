@@ -12,7 +12,8 @@ run `install` again with the new ones; those not given keep their value.
 | `--no-auto-update` | `install` only: no daily update |
 | `--reset` | `install` only: forget the options of the installed service |
 
-`login --team ID` selects a team.
+`login --team ID` selects a team. `login --no-browser` only prints the link and does
+not try to open a browser.
 
 ## Permission
 

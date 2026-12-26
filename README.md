@@ -24,7 +24,7 @@ the user the agent should work as:
 curl -fsSL https://raw.githubusercontent.com/exa-pub/grokbot-tunnel/main/install.sh | bash
 
 # 2. Sign in: open the printed link on any device
-grokbot-tunnel login --no-browser
+grokbot-tunnel login
 
 # 3. Start the service, now and at every boot
 grokbot-tunnel install
