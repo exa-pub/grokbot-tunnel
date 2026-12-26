@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 372" width="840" height="372" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>What the agent can reach</title>
+<desc>Every request passes the permission; commands reach everything your user can, file operations only the root, MCP calls only servers you added</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.y{fill:#fff4dc;stroke:#b7791f}.g{fill:#2f855a}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.y{fill:#3a2c10;stroke:#d9a441}.g{fill:#56b37f}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="840" height="372" class="bg"/>
+<rect x="16" y="146" width="160" height="80" rx="10" class="n" stroke-width="1.5"/>
+<text x="96" y="181" font-size="19" font-weight="700" text-anchor="middle">Request</text>
+<text x="96" y="206" font-size="16" class="m" text-anchor="middle">from the agent</text>
+<rect x="236" y="106" width="180" height="160" rx="10" class="y" stroke-width="1.5"/>
+<text x="326" y="138" font-size="19" font-weight="700" text-anchor="middle">Permission</text>
+<text x="252" y="172" font-size="16" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">always</text>
+<text x="322" y="172" font-size="16">run it</text>
+<text x="252" y="204" font-size="16" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">ask</text>
+<text x="322" y="204" font-size="16">you decide</text>
+<text x="252" y="236" font-size="16" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">never</text>
+<text x="322" y="236" font-size="16">refuse</text>
+<path d="M176 186 L234 186" class="l" marker-end="url(#h)"/>
+<rect x="496" y="16" width="328" height="100" rx="10" class="c" stroke-width="1.5"/>
+<text x="514" y="48" font-size="19" font-weight="700">Commands</text>
+<text x="514" y="75" font-size="16.5">everything your user can access,</text>
+<text x="514" y="98" font-size="16.5">also outside --root</text>
+<rect x="496" y="136" width="328" height="100" rx="10" class="e" stroke-width="1.5"/>
+<text x="514" y="168" font-size="19" font-weight="700">File operations</text>
+<text x="514" y="195" font-size="16.5">only below --root,</text>
+<text x="514" y="218" font-size="16.5">your home directory by default</text>
+<rect x="496" y="256" width="328" height="100" rx="10" class="a" stroke-width="1.5"/>
+<text x="514" y="288" font-size="19" font-weight="700">MCP servers</text>
+<text x="514" y="315" font-size="16.5">only those you added with</text>
+<text x="514" y="338" font-size="16.5">grokbot-tunnel mcp add</text>
+<path d="M416 186 L494 186" class="l" marker-end="url(#h)"/>
+<path d="M446 186 L446 66 L494 66" class="l" marker-end="url(#h)"/>
+<path d="M446 186 L446 306 L494 306" class="l" marker-end="url(#h)"/>
+</svg>

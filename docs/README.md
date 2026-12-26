@@ -5,18 +5,25 @@ Grok Bot agent can then run commands, work with files and use local MCP servers
 on it. The tunnel takes the place of the Grok Bot desktop app on machines
 without a desktop.
 
-These pages explain the key concepts. For installation and all options see the
-[main README](../README.md); for the details, read the code.
+To install it, see the [main README](../README.md).
 
-## Pages
+## Using it
 
 | Page | Answers |
 |---|---|
 | [Commands](commands.md) | Which commands are there, and when do I use which? |
-| [Architecture](architecture.md) | What parts is the program made of, and how do they work together? |
-| [On the machine](on-the-machine.md) | What does it install, which files does it keep, what can the agent reach? |
-| [Authentication](authentication.md) | How do sign-in and access to Grok Bot work? |
+| [Options](options.md) | What can I set, and how does the permission work? |
+| [The service](service.md) | How do I manage and update it, and what if it stops? |
 | [Local MCP servers](mcp.md) | How does Grok Bot use MCP servers of this machine? |
+| [Security](security.md) | What can the agent do here, and what not? |
+
+## How it works
+
+| Page | Answers |
+|---|---|
+| [Architecture](architecture.md) | What parts is the program made of, and how do they work together? |
+| [On the machine](on-the-machine.md) | What does it install, which files does it keep, how does the shell behave? |
+| [Authentication](authentication.md) | How do sign-in and access to Grok Bot work? |
 | [Tests](tests.md) | How is each module tested, and what is not? |
 
 New to the code? Read Architecture first, then

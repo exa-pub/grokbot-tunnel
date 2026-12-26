@@ -45,6 +45,16 @@ The tunnel also writes output of background commands to
 `<root>/terminals/<number>.txt` and keeps temporary shell state in
 `/tmp/grok-shell-*`.
 
+## Shell and files
+
+- The shell is persistent: each command continues from the working directory,
+  variables, options, functions and aliases the previous one left. It is bash, or
+  zsh if `$SHELL` points to it. Aliases of your shell profile are not used: an
+  `rm -i` made for people would keep the agent's files.
+- Uploads and downloads are limited to 100 MiB. Paths may start with `~` or be
+  `file://` URLs.
+- If `rg` (ripgrep) is installed, directory listings respect `.gitignore`.
+
 ## Registration in Grok Bot
 
 At every start the tunnel registers the machine in your account under its ID and
@@ -53,10 +63,4 @@ the tunnel stops; starting it again adds it back. An account whose privacy mode
 forbids storing data is the exception: there the tunnel skips registration, and
 Grok Bot may refuse the computer.
 
-## What the agent can reach
-
-- Commands run as the user the tunnel runs as, without a sandbox.
-- `--root` limits file operations, not commands.
-- The permission decides which actions run at all.
-
-See [Security](../README.md#security) for the details.
+What the agent can do here is described in [Security](security.md).

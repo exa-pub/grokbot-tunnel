@@ -2,9 +2,27 @@
 
 ![How a local MCP server reaches Grok Bot](images/mcp.svg)
 
-Grok Bot can use MCP servers that run on this machine. The commands are in the
-[main README](../README.md#local-mcp-servers); this page explains what happens
-behind them.
+Grok Bot can use MCP servers that run on this machine, like the local connectors
+of the desktop app. The commands work like `claude mcp`:
+
+```sh
+# a server the tunnel starts with a command
+grokbot-tunnel mcp add files -- npx -y @modelcontextprotocol/server-filesystem ~/docs
+
+# with a secret; "-e NAME" alone takes the value from your shell
+grokbot-tunnel mcp add github -e GITHUB_TOKEN -- github-mcp-server stdio
+
+# a server that already listens on this machine
+grokbot-tunnel mcp add notes http://localhost:3000/mcp -H "Authorization: Bearer TOKEN"
+
+grokbot-tunnel mcp list
+grokbot-tunnel mcp get files
+grokbot-tunnel mcp remove files
+```
+
+Servers run while the tunnel runs, in `--root` and with its environment, and are
+started again when they end. A URL must be on this machine; add remote servers in
+Grok Bot itself.
 
 ## Three places
 
@@ -19,7 +37,8 @@ A server is known in three places, which have to agree:
 
 `mcp add` and `mcp remove` change the first two. The running tunnel watches the
 files and follows, without a restart; if the account could not be changed, it
-tries again later. You can also edit `mcp.json` by hand.
+tries again later. You can also edit `mcp.json` by hand; it has the `mcpServers`
+format of other MCP clients.
 
 In the code this is the job of `mcpsync`.
 

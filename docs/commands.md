@@ -15,6 +15,10 @@ Both run the same tunnel with the same options, and only one can run per user.
 | Asks you about actions | in Grok Bot | in the terminal, with `--permission ask` |
 | Use it | on a server | to try it out, or without systemd |
 
+`connect` stops when you press Ctrl-C or close the terminal or SSH session. That
+stops running commands, but background commands keep running. If the service is
+running, stop it first: `systemctl --user stop grokbot-tunnel`.
+
 A repeated `install` keeps the options of the installed service and prints them,
 so give only what you want to change:
 
@@ -44,7 +48,7 @@ Grok Bot; with it, it sets that choice at every start.
 connection and change nothing.
 
 There are no commands for the log or for a pause: use `journalctl` and
-`systemctl`, see [Managing the service](../README.md#managing-the-service).
+`systemctl`, see [The service](service.md).
 
-All options are explained in the [main README](../README.md#options) and by
+All options are explained in [Options](options.md) and by
 `grokbot-tunnel <command> --help`.

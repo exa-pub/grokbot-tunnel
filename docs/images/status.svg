@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340" width="840" height="340" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>grokbot-tunnel status</title>
+<desc>Output of grokbot-tunnel status on a connected server</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.y{fill:#fff4dc;stroke:#b7791f}.g{fill:#2f855a}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.y{fill:#3a2c10;stroke:#d9a441}.g{fill:#56b37f}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="840" height="340" class="bg"/>
+<rect x="16" y="16" width="808" height="308" rx="12" class="f" stroke-width="1.5"/>
+<text x="420" y="46" font-size="16" class="m" text-anchor="middle">my-server</text>
+<text x="40" y="86" font-size="18" class="g" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">$</text>
+<text x="62" y="86" font-size="18" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">grokbot-tunnel status</text>
+<text x="40" y="120" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">Account:    you@example.com</text>
+<text x="40" y="150" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">Computer:   my-server (a4342292-75bd-45f0-bcd0-a26dfc2ea214)</text>
+<text x="40" y="180" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">Service:    installed, active</text>
+<text x="40" y="210" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">Tunnel:     connected since 2026-12-26 20:40:28 (pid 184)</text>
+<text x="40" y="240" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">Root:       /home/alex</text>
+<text x="40" y="270" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">Permission: ask</text>
+<text x="40" y="300" font-size="17.5" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace" xml:space="preserve">MCP:        no servers</text>
+</svg>

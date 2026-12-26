@@ -54,4 +54,4 @@ the same computer with the same options. To leave nothing behind, run
 ## Permission is separate
 
 Being signed in does not allow the agent to do anything. Each action is checked
-against the [permission](../README.md#options) of the computer.
+against the [permission](options.md#permission) of the computer.
