@@ -227,3 +227,17 @@ func TestPermissionFromGrokBot(t *testing.T) {
 	assert.Contains(t, connected("flag", "--permission", "never"), "never: ")
 	assert.Equal(t, []string{"never"}, cloud.Permissions())
 }
+
+// With a privacy mode without storage the computer is not registered, which
+// the fake backend checks, but serves all the same.
+func TestNoStorageIsNotRegistered(t *testing.T) {
+	cloud := loggedIn(t)
+	cloud.NoStorage = true
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- Connect(ctx, cli.ConnectOptions{Root: t.TempDir(), Permission: "always"}) }()
+	cloud.WaitWatching(5 * time.Second)
+	cancel()
+	require.NoError(t, <-done)
+}

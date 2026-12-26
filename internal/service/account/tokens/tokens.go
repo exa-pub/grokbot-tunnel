@@ -328,7 +328,7 @@ func (s *TokenSource) refresh(ctx context.Context, f *flight) (string, error) {
 	s.Identity = id
 	s.mu.Unlock()
 	if persist {
-		if err := s.Store.Save("auth", id); err != nil {
+		if err := s.Store.Save(document, id); err != nil {
 			log.Printf("save refreshed tokens: %v", err)
 		}
 	}
@@ -350,7 +350,7 @@ func (s *TokenSource) logout(f *flight, onDisk bool, err error) error {
 	if keep || !onDisk {
 		return err
 	}
-	if saveErr := s.Store.Save("auth", entity.Identity{}); saveErr != nil {
+	if saveErr := s.Store.Save(document, entity.Identity{}); saveErr != nil {
 		return saveErr
 	}
 	return err
@@ -400,7 +400,7 @@ func (s *TokenSource) lock(ctx context.Context) (func(), error) {
 // The caller holds the store lock and s.mu.
 func (s *TokenSource) reload() (onDisk string, persist bool) {
 	var disk entity.Identity
-	if err := s.Store.Load("auth", &disk); err != nil || disk.RefreshToken == "" {
+	if err := s.Store.Load(document, &disk); err != nil || disk.RefreshToken == "" {
 		return "", true
 	}
 	if !sameAccount(s.Identity, disk) {

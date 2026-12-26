@@ -213,7 +213,7 @@ linters:
             - "**/internal/service/account/connectors/**"
             - "!$test"
           deny:
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
               desc: the parts of the account do not import each other
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
               desc: the parts of the account do not import each other
@@ -223,9 +223,9 @@ linters:
               desc: the parts of the account do not import each other
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/tokens"
               desc: the parts of the account do not import each other
-        account-credentials:
+        account-issuer:
           files:
-            - "**/internal/service/account/credentials/**"
+            - "**/internal/service/account/issuer/**"
             - "!$test"
           deny:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
@@ -245,7 +245,7 @@ linters:
           deny:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
               desc: the parts of the account do not import each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
               desc: the parts of the account do not import each other
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
               desc: the parts of the account do not import each other
@@ -260,7 +260,7 @@ linters:
           deny:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
               desc: the parts of the account do not import each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
               desc: the parts of the account do not import each other
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
               desc: the parts of the account do not import each other
@@ -275,7 +275,7 @@ linters:
           deny:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
               desc: the parts of the account do not import each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
               desc: the parts of the account do not import each other
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
               desc: the parts of the account do not import each other
@@ -290,7 +290,7 @@ linters:
           deny:
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/connectors"
               desc: the parts of the account do not import each other
-            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+            - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
               desc: the parts of the account do not import each other
             - pkg: "github.com/exa-pub/grokbot-tunnel/internal/service/account/login"
               desc: the parts of the account do not import each other

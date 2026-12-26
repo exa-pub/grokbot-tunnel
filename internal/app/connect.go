@@ -16,7 +16,8 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/instancelock"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/privacy"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/account/registration"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/channel"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec"
@@ -62,7 +63,7 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	// On every way out, e.g. Register timing out while its refresh is still
 	// waiting for the server's answer, or a stop in the middle of a refresh.
 	defer awaitRefresh(ctx, u.tokens)
-	registered, err := registration.Register(ctx, u.dashboard, e.machine.Label, entity.Mode(opts.Permission), identity.TeamID)
+	registered, err := register(ctx, u, e.machine.Label, entity.Mode(opts.Permission), identity.TeamID)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil // stopped while starting, e.g. by systemctl stop
@@ -85,7 +86,7 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	stopNotify := context.AfterFunc(ctx, func() { notify(notifier, "STOPPING=1") })
 	defer stopNotify()
 	pv := channel.Provider{
-		Credentials: &credentials.Issuer{
+		Credentials: &issuer.Issuer{
 			User: u.grokbot, Store: e.store, MachineID: e.machine.MachineID,
 			Backend: e.base, AccountScope: u.tokens.Snapshot().AccountScope(),
 		},
@@ -204,6 +205,19 @@ func notify(n *systemd.Notifier, state string) {
 	if err := n.Notify(state); err != nil {
 		log.Printf("notify systemd: %v", err)
 	}
+}
+
+// register registers this computer with Grok Bot and reports whether it did:
+// like the desktop ("Machine privacy check"), only if the privacy mode of the
+// selected team, team, lets Grok Bot keep data. A computer that is not
+// registered is left to the server to accept or refuse.
+func register(ctx context.Context, u *user, label string, mode entity.Mode, team string) (bool, error) {
+	allowed, err := privacy.StorageAllowed(ctx, u.dashboard, team)
+	if err != nil || !allowed {
+		return false, err
+	}
+	err = registration.Register(ctx, u.dashboard, label, mode)
+	return err == nil, err
 }
 
 // chosenPermission returns the permission chosen for this computer in Grok

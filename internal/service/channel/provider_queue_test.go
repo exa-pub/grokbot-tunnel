@@ -19,7 +19,7 @@ import (
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
 	rpc "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1/aiserverv1connect"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
 )
@@ -131,7 +131,7 @@ func TestQueueAckDedupCredentialRecoveryAndShutdown(t *testing.T) {
 			return next(ctx, r)
 		}
 	})
-	pv := &Provider{Credentials: &credentials.Issuer{User: rpc.NewGrokBotServiceClient(server.Client(), server.URL, connect.WithInterceptors(userInterceptor)), Store: &staterepo.Store{Dir: t.TempDir()}, MachineID: "m"}, Channel: rpc.NewGrokBotServiceClient(server.Client(), server.URL), Machine: entity.Machine{MachineID: "m", Label: "test"}, Handler: ex, LocalRoot: ex.Root, TerminalsFolder: ex.TerminalsFolder(), Standing: policy.Standing}
+	pv := &Provider{Credentials: &issuer.Issuer{User: rpc.NewGrokBotServiceClient(server.Client(), server.URL, connect.WithInterceptors(userInterceptor)), Store: &staterepo.Store{Dir: t.TempDir()}, MachineID: "m"}, Channel: rpc.NewGrokBotServiceClient(server.Client(), server.URL), Machine: entity.Machine{MachineID: "m", Label: "test"}, Handler: ex, LocalRoot: ex.Root, TerminalsFolder: ex.TerminalsFolder(), Standing: policy.Standing}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)

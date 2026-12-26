@@ -55,6 +55,9 @@ type Server struct {
 	// ServerAuthoritative, if set before the CLI starts, is what issued
 	// credentials say about who decides on permissions.
 	ServerAuthoritative bool
+	// NoStorage, if set before the CLI starts, is a privacy mode that keeps
+	// Grok Bot from storing anything, such as a registered computer.
+	NoStorage bool
 
 	t       testing.TB
 	mu      sync.Mutex
@@ -269,7 +272,11 @@ func (s *Server) GetMe(
 func (s *Server) GetUserPrivacyMode(
 	context.Context, *connect.Request[aiserverv1.GetUserPrivacyModeRequest],
 ) (*connect.Response[aiserverv1.GetUserPrivacyModeResponse], error) {
-	return connect.NewResponse(&aiserverv1.GetUserPrivacyModeResponse{PrivacyMode: aiserverv1.PrivacyMode_PRIVACY_MODE_NO_TRAINING}), nil
+	mode := aiserverv1.PrivacyMode_PRIVACY_MODE_NO_TRAINING
+	if s.NoStorage {
+		mode = aiserverv1.PrivacyMode_PRIVACY_MODE_NO_STORAGE
+	}
+	return connect.NewResponse(&aiserverv1.GetUserPrivacyModeResponse{PrivacyMode: mode}), nil
 }
 
 func (s *Server) RegisterSandMachine(
@@ -277,6 +284,9 @@ func (s *Server) RegisterSandMachine(
 ) (*connect.Response[aiserverv1.RegisterSandMachineResponse], error) {
 	if r.Header().Get("X-Cursor-Checksum") == "" {
 		s.t.Error("fakesand: registration checksum missing")
+	}
+	if s.NoStorage {
+		s.t.Error("fakesand: computer registered against the privacy mode")
 	}
 	s.mu.Lock()
 	if s.chosen == "" { // later registrations do not change it

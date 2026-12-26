@@ -1,7 +1,7 @@
-// Package credentials issues the credential of this computer for the
+// Package issuer issues the credential of this computer for the
 // user-computer channel with the user's account and caches it across
 // restarts. The channel gets the credential only, never the user's tokens.
-package credentials
+package issuer
 
 import (
 	"context"
@@ -88,7 +88,11 @@ func (i *Issuer) Forget(rejected string) {
 	if err := i.Store.Load(document, &cached); err != nil || cached.Credential != rejected {
 		return
 	}
-	if err := i.Store.Save(document, entity.Credential{}); err != nil {
+	if err := Clear(i.Store); err != nil {
 		log.Printf("forget computer credential: %v", err)
 	}
 }
+
+// Clear removes the cached credential, which belongs to the previous account
+// after a new login. The caller holds the store lock.
+func Clear(store *staterepo.Store) error { return store.Save(document, entity.Credential{}) }

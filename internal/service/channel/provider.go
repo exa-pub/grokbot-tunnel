@@ -51,7 +51,7 @@ type Handler interface {
 }
 
 // Credentials issues credentials of this computer and keeps them across
-// restarts; account/credentials.Issuer implements it.
+// restarts; account/issuer.Issuer implements it.
 type Credentials interface {
 	// Issue asks the server for a new credential.
 	Issue(ctx context.Context) (entity.Credential, error)

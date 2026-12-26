@@ -34,7 +34,7 @@ connects them:
 
 | Part | Knows | Packages under `service/` |
 |---|---|---|
-| Account | the user's tokens | `account/login`, `account/tokens`, `account/privacy`, `account/registration` (this computer in Grok Bot and its permission), `account/credentials` (issues and caches the computer credential), `account/connectors` (the connectors of this computer's MCP servers) |
+| Account | the user's tokens | `account/login` (the sign-in), `account/tokens` (the only writer of `auth.json`), `account/privacy` (the only one to ask for the privacy mode), `account/registration` (this computer in Grok Bot and its permission), `account/issuer` (issues and caches the computer credential, whose life `channel/credential` follows), `account/connectors` (the connectors of this computer's MCP servers) |
 | Channel | the computer credential only | `channel`: receives requests and submits answers |
 | Execution | neither | `execution/localexec` (shell and files), `execution/mcphost` (local MCP servers), `execution/permission` |
 

@@ -23,7 +23,7 @@ import (
 	rpc "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1/aiserverv1connect"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/channel/admission"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/channel/replies"
 )
@@ -62,7 +62,7 @@ func testSession(t *testing.T) *session {
 	t.Cleanup(func() { close(end) })
 	pv := &Provider{
 		Handler:     testHandler{end: end},
-		Credentials: &credentials.Issuer{Store: &staterepo.Store{Dir: t.TempDir()}},
+		Credentials: &issuer.Issuer{Store: &staterepo.Store{Dir: t.TempDir()}},
 		Standing:    func() entity.Mode { return entity.ModeAlways },
 		Now:         func() time.Time { return time.Unix(1000, 0) },
 		Jitter:      func(time.Duration) time.Duration { return 0 },
@@ -282,8 +282,8 @@ func stubServer(t *testing.T, c *stubCloud) *httptest.Server {
 	return srv
 }
 
-// issuer returns the issuer of a session made by testSession.
-func issuer(s *session) *credentials.Issuer { return s.pv.Credentials.(*credentials.Issuer) } //nolint:errcheck,forcetypeassert // set by testSession
+// issuerOf returns the issuer of a session made by testSession.
+func issuerOf(s *session) *issuer.Issuer { return s.pv.Credentials.(*issuer.Issuer) } //nolint:errcheck,forcetypeassert // set by testSession
 
 // stubSession returns a session talking to c whose clock is controlled by *now.
 func stubSession(t *testing.T, c *stubCloud, now *time.Time) *session {
@@ -293,7 +293,7 @@ func stubSession(t *testing.T, c *stubCloud, now *time.Time) *session {
 	*now = time.Now()
 	s.pv.Now = func() time.Time { return *now }
 	cl := rpc.NewGrokBotServiceClient(srv.Client(), srv.URL)
-	issuer(s).User, s.pv.Channel = cl, cl
+	issuerOf(s).User, s.pv.Channel = cl, cl
 	return s
 }
 
@@ -361,7 +361,7 @@ func TestCredentialCacheScopeAndInvalidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, scope := range []string{"account", "other"} {
-		pv := &Provider{Credentials: &credentials.Issuer{Store: store, AccountScope: scope, Backend: valid.Backend, MachineID: valid.MachineID}}
+		pv := &Provider{Credentials: &issuer.Issuer{Store: store, AccountScope: scope, Backend: valid.Backend, MachineID: valid.MachineID}}
 		s := newSession(context.Background(), pv)
 		if (s.cred.Current().Credential != "") != (scope == "account") {
 			t.Fatal("cross-account cache use")
@@ -380,7 +380,7 @@ func TestCredentialCacheScopeAndInvalidation(t *testing.T) {
 	legacy := valid
 	legacy.AccountScope = ""
 	store.Save("computer", legacy)
-	s := newSession(context.Background(), &Provider{Credentials: &credentials.Issuer{Store: store, AccountScope: "account", Backend: valid.Backend, MachineID: valid.MachineID}})
+	s := newSession(context.Background(), &Provider{Credentials: &issuer.Issuer{Store: store, AccountScope: "account", Backend: valid.Backend, MachineID: valid.MachineID}})
 	defer s.close()
 	if s.cred.Current().Credential != "" {
 		t.Fatal("legacy cache accepted")
@@ -1038,15 +1038,15 @@ func TestRejectKeepsNewerCachedCredential(t *testing.T) {
 	s := testSession(t)
 	withCredential(s, "old", false)
 	newer := entity.Credential{Credential: "newer", ExpiresAtMS: s.pv.now().Add(time.Hour).UnixMilli()}
-	require.NoError(t, issuer(s).Store.Save("computer", newer))
+	require.NoError(t, issuerOf(s).Store.Save("computer", newer))
 	s.invalidate("", connect.NewError(connect.CodeUnauthenticated, errors.New("expired")))
 	var cached entity.Credential
-	require.NoError(t, issuer(s).Store.Load("computer", &cached))
+	require.NoError(t, issuerOf(s).Store.Load("computer", &cached))
 	assert.Equal(t, "newer", cached.Credential)
 
 	withCredential(s, "newer", false)
 	s.invalidate("", connect.NewError(connect.CodeUnauthenticated, errors.New("expired")))
-	require.NoError(t, issuer(s).Store.Load("computer", &cached))
+	require.NoError(t, issuerOf(s).Store.Load("computer", &cached))
 	assert.Empty(t, cached.Credential)
 }
 

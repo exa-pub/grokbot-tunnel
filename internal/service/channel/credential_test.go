@@ -45,7 +45,7 @@ func TestLogoutEndsRun(t *testing.T) {
 		logout := connect.UnaryInterceptorFunc(func(connect.UnaryFunc) connect.UnaryFunc {
 			return func(context.Context, connect.AnyRequest) (connect.AnyResponse, error) { return nil, want }
 		})
-		issuer(s).User = rpc.NewGrokBotServiceClient(srv.Client(), srv.URL, connect.WithInterceptors(logout))
+		issuerOf(s).User = rpc.NewGrokBotServiceClient(srv.Client(), srv.URL, connect.WithInterceptors(logout))
 		if err := tick(t, s); !errors.Is(err, want) {
 			t.Fatalf("got %v, want %v", err, want)
 		}
@@ -135,7 +135,7 @@ func TestUnwritableStoreKeepsCredential(t *testing.T) {
 	}
 	var now time.Time
 	s := stubSession(t, &stubCloud{ttl: time.Hour}, &now)
-	dir := issuer(s).Store.Dir
+	dir := issuerOf(s).Store.Dir
 	if err := os.Chmod(dir, 0o500); err != nil {
 		t.Fatal(err)
 	}

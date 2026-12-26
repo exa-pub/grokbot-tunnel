@@ -16,7 +16,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/computername"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
-	"github.com/exa-pub/grokbot-tunnel/internal/service/account/credentials"
+	"github.com/exa-pub/grokbot-tunnel/internal/service/account/issuer"
 )
 
 var connectedEvent = &aiserverv1.WatchGrokBotUserComputerRequestsEvent{
@@ -178,7 +178,7 @@ func TestFatalErrorWithdrawsPresence(t *testing.T) {
 	end := make(chan struct{})
 	defer close(end)
 	pv := &Provider{
-		Credentials: &credentials.Issuer{User: cl, Store: &staterepo.Store{Dir: t.TempDir()}, MachineID: "m"}, Channel: cl,
+		Credentials: &issuer.Issuer{User: cl, Store: &staterepo.Store{Dir: t.TempDir()}, MachineID: "m"}, Channel: cl,
 		Machine:  entity.Machine{MachineID: "m"},
 		Handler:  testHandler{end: end},
 		Standing: func() entity.Mode { return entity.ModeAlways },

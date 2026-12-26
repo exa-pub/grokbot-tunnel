@@ -44,12 +44,21 @@ func (o Options) Validate() error {
 	return nil
 }
 
+// Session saves the login; account/tokens.Session implements it.
+type Session interface {
+	// Replace saves identity as a new login and returns the previous one.
+	Replace(ctx context.Context, identity entity.Identity) (previous entity.Identity, err error)
+	// Update saves identity, the new login with the user's profile.
+	Update(ctx context.Context, identity entity.Identity) error
+}
+
 // Login signs the user in against one backend.
 type Login struct {
-	Store   *staterepo.Store
-	HTTP    *http.Client // login polling
-	Base    string       // backend URL
-	Website string       // site with the login page
+	Session Session
+	Store   *staterepo.Store // to look for a running connect
+	HTTP    *http.Client     // login polling
+	Base    string           // backend URL
+	Website string           // site with the login page
 	// DPoP binds the login to a key. The desktop does for its production
 	// OAuth client only: other clients take its development flow
 	// (usesDevAuthFlow).
@@ -84,11 +93,8 @@ func (l Login) Run(ctx context.Context, opts Options, out io.Writer) error {
 	if opts.TeamID != "" {
 		identity.TeamID = opts.TeamID
 	}
-	var previous entity.Identity
-	if l.Store.Load("auth", &previous) != nil {
-		previous = entity.Identity{}
-	}
-	if err = saveLogin(ctx, l.Store, identity); err != nil {
+	previous, err := l.Session.Replace(ctx, identity)
+	if err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(ctx, profileTimeout)
@@ -96,12 +102,7 @@ func (l Login) Run(ctx context.Context, opts Options, out io.Writer) error {
 	if identity, err = l.Profile(ctx, identity); err != nil {
 		return fmt.Errorf("tokens saved; profile verification failed: %w", err)
 	}
-	unlock, err := l.Store.Lock(ctx)
-	if err != nil {
-		return err
-	}
-	defer unlock()
-	if err = l.Store.Save("auth", identity); err != nil {
+	if err = l.Session.Update(ctx, identity); err != nil {
 		return err
 	}
 	fmt.Fprintf(out, "Logged in as %s\n", identity.Email)
@@ -147,21 +148,6 @@ func warnStaleConnect(store *staterepo.Store, previous, current entity.Identity,
 		account = "the previous account"
 	}
 	fmt.Fprintf(out, "Note: grokbot-tunnel connect (pid %d) keeps serving %s until it is restarted\n", h.PID, account)
-}
-
-// saveLogin replaces the saved identity. It holds the store lock so that a
-// concurrent token refresh in another process cannot overwrite the new login.
-func saveLogin(ctx context.Context, store *staterepo.Store, identity entity.Identity) error {
-	unlock, err := store.Lock(ctx)
-	if err != nil {
-		return err
-	}
-	defer unlock()
-	if err = store.Save("auth", identity); err != nil {
-		return err
-	}
-	// Computer credentials belong to the previous account.
-	return store.Save("computer", entity.Credential{})
 }
 
 // openBrowser opens url in the desktop browser without waiting for it.
