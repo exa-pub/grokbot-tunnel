@@ -97,7 +97,7 @@ func ListMcp(out io.Writer) error {
 		return err
 	}
 	for _, c := range list {
-		fmt.Fprintf(out, "%s: %s - %s\n", c.Name, target(c), describeState(status, running, c.Name))
+		fmt.Fprintf(out, "%s: %s - %s\n", c.Name, target(c), describeState(status, running, c))
 	}
 	if invalid != nil {
 		fmt.Fprintf(out, "Left out:\n%v\n", invalid)
@@ -119,7 +119,7 @@ func GetMcp(name string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "%s:\n  Status: %s\n  Type: %s\n", c.Name, describeState(status, running, c.Name), c.Transport)
+	fmt.Fprintf(out, "%s:\n  Status: %s\n  Type: %s\n", c.Name, describeState(status, running, c), c.Transport)
 	if c.Transport == entity.TransportStdio {
 		fmt.Fprintf(out, "  Command: %s\n", target(c))
 	} else {
@@ -142,12 +142,15 @@ func target(c entity.Connector) string {
 	return strings.Join(append([]string{c.Command}, c.Args...), " ")
 }
 
-func describeState(status entity.TunnelStatus, running bool, name string) string {
+func describeState(status entity.TunnelStatus, running bool, c entity.Connector) string {
+	if c.Problem != "" {
+		return entity.ConnectorError + ": " + c.Problem
+	}
 	if !running {
 		return "not running: the tunnel is stopped"
 	}
 	for _, s := range status.Connectors {
-		if s.Name != name {
+		if s.Name != c.Name {
 			continue
 		}
 		switch {
@@ -206,6 +209,11 @@ func (s *mcpServers) watch(connected, serverManaged bool) {
 		}
 		st.ServerManaged = serverManaged
 	})
+}
+
+// permission records the local permission mode.
+func (s *mcpServers) permission(mode entity.Mode) {
+	s.update(func(st *entity.TunnelStatus) { st.Permission = mode })
 }
 
 // changed records the servers' states.

@@ -115,5 +115,6 @@ func (s *session) invalidate(credential string, err error) {
 	}
 	s.pv.Credentials.Forget(rejected)
 	s.stopWatch()
+	s.pv.watchChanged(false, s.serverAuthority)
 	s.stream.DelayDial(s.pv.now(), channelRetry)
 }

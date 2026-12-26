@@ -156,3 +156,18 @@ func TestPromptExplainsAllowAll(t *testing.T) {
 		t.Fatal(err, f.questions, p.Standing())
 	}
 }
+
+// A new choice applies; the old one read again does not undo "a".
+func TestChoose(t *testing.T) {
+	p := &Policy{Mode: entity.ModeAsk}
+	p.Choose(entity.ModeAsk)
+	p.setStanding(entity.ModeAlways)
+	p.Choose(entity.ModeAsk)
+	if p.Standing() != entity.ModeAlways {
+		t.Fatal("the same choice undid the user's answer")
+	}
+	p.Choose(entity.ModeNever)
+	if p.Standing() != entity.ModeNever {
+		t.Fatal("a new choice was ignored")
+	}
+}

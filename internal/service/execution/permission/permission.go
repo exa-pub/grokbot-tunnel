@@ -44,10 +44,21 @@ type Prompter interface {
 // Policy holds the standing permission mode and the terminal used for
 // prompts, like the desktop's local-use permission check (isLocalUseBlocked).
 type Policy struct {
-	mu       sync.Mutex    // guards Mode and prompt
+	mu       sync.Mutex    // guards Mode, chosen and prompt
 	prompt   chan struct{} // one-slot semaphore serializing terminal prompts
 	Mode     entity.Mode
-	Prompter Prompter // nil: never ask
+	chosen   entity.Mode // by Choose
+	Prompter Prompter    // nil: never ask
+}
+
+// Choose sets the mode to the one chosen in Grok Bot. A choice that did not
+// change since the last call leaves an "always" given in the terminal.
+func (p *Policy) Choose(mode entity.Mode) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if mode != p.chosen {
+		p.Mode, p.chosen = mode, mode
+	}
 }
 
 // Standing returns the current permission mode.

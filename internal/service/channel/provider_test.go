@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -228,6 +229,9 @@ func TestOnWatch(t *testing.T) {
 	s.onEvent(watched{generation: gen, event: connectedEvent})
 	s.onEvent(watched{generation: gen - 1, err: errors.New("lost")})
 	assert.Equal(t, "connected=true managed=true", calls[len(calls)-1])
+	// A poll or submit that finds the credential rejected ends the stream too.
+	s.invalidate("c", connect.NewError(connect.CodeUnauthenticated, errors.New("expired")))
+	assert.Equal(t, "connected=false managed=true", calls[len(calls)-1])
 }
 
 // The hello announces local MCP servers only with a host for them, and never

@@ -136,7 +136,7 @@ func mcpStatus(
 	}
 	line("MCP", "%d configured", len(list))
 	for _, c := range list {
-		fmt.Fprintf(out, "  %s: %s\n", c.Name, describeState(status, running, c.Name))
+		fmt.Fprintf(out, "  %s: %s\n", c.Name, describeState(status, running, c))
 	}
 	if invalid != nil {
 		fmt.Fprintf(out, "  Left out: %v\n", invalid)

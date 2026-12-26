@@ -181,8 +181,8 @@ func TestStaleStatus(t *testing.T) {
 	assert.NotContains(t, out, "/old")
 }
 
-// Without --permission the tunnel runs with what is chosen in Grok Bot, at
-// every start anew, and never changes it; a new computer starts with "ask",
+// Without --permission the tunnel runs with what is chosen in Grok Bot and
+// never changes it; a new computer starts with "ask",
 // which refuses without a terminal. With it, the choice is overwritten.
 func TestPermissionFromGrokBot(t *testing.T) {
 	cloud := loggedIn(t)
@@ -221,11 +221,85 @@ func TestPermissionFromGrokBot(t *testing.T) {
 	cloud.ChoosePermission("never")
 	assert.Contains(t, connected("never"), "never: Local tools are turned off")
 	cloud.ChoosePermission("always")
-	cloud.Fail(fakesand.ListMachines, 1, connect.CodeUnavailable)
-	assert.Contains(t, connected("unknown"), "ask: ", "the choice cannot be read")
+	cloud.Fail(fakesand.ListMachines, 2, connect.CodeUnavailable)
+	assert.Contains(t, connected("unknown"), "never: ", "the last choice, as the new one cannot be read")
 	assert.Empty(t, cloud.Permissions(), "the choice was overwritten")
 	assert.Contains(t, connected("flag", "--permission", "never"), "never: ")
 	assert.Equal(t, []string{"never"}, cloud.Permissions())
+}
+
+// A choice made while the tunnel is connected applies without a restart, and
+// so does one that could not be read at the start.
+func TestPermissionFollowsGrokBot(t *testing.T) {
+	interval := choiceInterval
+	choiceInterval = 50 * time.Millisecond
+	t.Cleanup(func() { choiceInterval = interval })
+	cloud := loggedIn(t)
+	store, err := staterepo.Default()
+	require.NoError(t, err)
+	cloud.ChoosePermission("always")
+	cloud.Fail(fakesand.ListMachines, 1, connect.CodeUnavailable)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- cli.Execute(ctx, []string{"connect", "--root", t.TempDir()}, App{}) }()
+	for _, mode := range []string{"always", "never", "ask"} {
+		cloud.ChoosePermission(mode)
+		// The status is what the policy has; the hello is announced anew.
+		require.Eventually(t, func() bool {
+			status, running, err := runningTunnel(store)
+			return err == nil && running && string(status.Permission) == mode && cloud.Hello().GetStanding() == mode
+		}, 5*time.Second, 10*time.Millisecond, mode)
+	}
+	cancel()
+	require.NoError(t, <-done)
+}
+
+// Where Grok Bot decides itself, the choice is not asked for again.
+func TestManagedPermissionIsNotFollowed(t *testing.T) {
+	interval := choiceInterval
+	choiceInterval = 10 * time.Millisecond
+	t.Cleanup(func() { choiceInterval = interval })
+	cloud := loggedIn(t)
+	cloud.ServerAuthoritative = true
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- cli.Execute(ctx, []string{"connect", "--root", t.TempDir()}, App{}) }()
+	cloud.WaitWatching(5 * time.Second)
+	cloud.ChoosePermission("never")
+	time.Sleep(200 * time.Millisecond)
+	store, err := staterepo.Default()
+	require.NoError(t, err)
+	status, _, err := runningTunnel(store)
+	require.NoError(t, err)
+	assert.Equal(t, entity.ModeAsk, status.Permission)
+	cancel()
+	require.NoError(t, <-done)
+}
+
+// An entry that cannot run gets no connector; one that only lacks a secret
+// does, and says so.
+func TestInvalidMcpEntries(t *testing.T) {
+	cloud := loggedIn(t)
+	store, err := staterepo.Default()
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(store.Dir, "mcp.json"), []byte(`{"mcpServers": {
+		"a/b": {"command": "x"}, "far": {"url": "https://example.com/mcp"}, "none": {}, "odd": {"type": "tcp", "command": "x"},
+		"inject": {"command": "x", "env": {"LD_PRELOAD": "/x.so"}}, "lost": {"command": "x", "envSecretKeys": ["KEY"]}}}`), 0o600))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- Connect(ctx, cli.ConnectOptions{Root: t.TempDir(), Permission: "always"}) }()
+	cloud.WaitWatching(5 * time.Second)
+	require.Eventually(t, func() bool { return cloud.Connectors()["lost"] != "" }, 5*time.Second, 10*time.Millisecond)
+	assert.Len(t, cloud.Connectors(), 1)
+	assert.Contains(t, mcpResult(t, cloud, "1", `{"kind":"call_tool","serverIdentifier":"user-lost","server":{"command":"x"},"toolName":"t","args":{}}`),
+		"the saved value of KEY is missing")
+	out := output(t, func(out *bytes.Buffer) error { return ListMcp(out) })
+	assert.Contains(t, out, "lost: x - error: the saved value of KEY is missing")
+	cancel()
+	require.NoError(t, <-done)
 }
 
 // With a privacy mode without storage the computer is not registered, which

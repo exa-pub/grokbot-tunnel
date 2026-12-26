@@ -73,16 +73,16 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 	if !registered {
 		log.Print("the account's privacy mode does not allow storage: this computer is not registered with Grok Bot, which may refuse it")
 	}
-	var serverPermission entity.Mode
-	if opts.PermissionSet {
-		serverPermission = setServerPermission(ctx, u, e.machine.MachineID, entity.Mode(opts.Permission))
-	} else {
-		policy.Mode = chosenPermission(ctx, u, e.machine.MachineID, policy.Mode)
-		opts.Permission = string(policy.Mode)
-	}
+	chosen, serverPermission := startPermission(ctx, e, u, policy, opts.PermissionSet)
+	opts.Permission = string(policy.Standing())
 	log.Printf("root=%s permission=%s", ex.Root, opts.Permission)
 	servers, stopServers := startMcp(ctx, e, u, ex, opts)
 	defer stopServers()
+	onWatch := servers.watch
+	if !opts.PermissionSet {
+		defer chosen.follow(ctx, servers)()
+		onWatch = chosen.watch
+	}
 	stopNotify := context.AfterFunc(ctx, func() { notify(notifier, "STOPPING=1") })
 	defer stopNotify()
 	pv := channel.Provider{
@@ -101,7 +101,7 @@ func Connect(ctx context.Context, opts cli.ConnectOptions) error {
 		// The service is up once the server accepts the computer, so that
 		// install does not report a connection that fails afterwards.
 		OnConnected: func() { notify(notifier, "READY=1") },
-		OnWatch:     servers.watch,
+		OnWatch:     onWatch,
 		DesktopMcp:  true,
 		CloseIdle:   closeIdle(e.computer),
 	}
@@ -220,18 +220,18 @@ func register(ctx context.Context, u *user, label string, mode entity.Mode, team
 	return err == nil, err
 }
 
-// chosenPermission returns the permission chosen for this computer in Grok
-// Bot's settings, which applies when --permission is not given; def if there
-// is none or it cannot be read.
-func chosenPermission(ctx context.Context, u *user, machineID string, def entity.Mode) entity.Mode {
-	mode, err := registration.Permission(ctx, u.dashboard, machineID)
-	if err != nil && ctx.Err() == nil {
-		log.Printf("%v; using %s", err, def)
+// startPermission makes policy and Grok Bot agree: Grok Bot gets the mode of
+// policy if it was given with --permission, else policy gets the one chosen
+// there. serverPermission is as in channel.Provider.
+func startPermission(
+	ctx context.Context, e *env, u *user, policy *permission.Policy, given bool,
+) (chosen *choice, serverPermission entity.Mode) {
+	chosen = newChoice(e, u, policy)
+	if given {
+		return chosen, setServerPermission(ctx, u, e.machine.MachineID, policy.Mode)
 	}
-	if mode == "" {
-		return def
-	}
-	return mode
+	chosen.start(ctx)
+	return chosen, ""
 }
 
 // setServerPermission sets mode, given with --permission, as the permission
