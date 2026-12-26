@@ -35,10 +35,44 @@ var ErrExists = errors.New("already exists")
 // Repo reads and changes the MCP servers of a store.
 type Repo struct{ Store *staterepo.Store }
 
-// file is mcp.json. Servers keep their raw JSON, so that a change of one
-// leaves what the user wrote about the others.
+// serversKey is the field of mcp.json with the servers.
+const serversKey = "mcpServers"
+
+// file is mcp.json. Servers and the other fields keep their raw JSON, so that
+// a change of one server leaves everything else the user wrote.
 type file struct {
-	Servers map[string]json.RawMessage `json:"mcpServers"`
+	Servers map[string]json.RawMessage
+	Other   map[string]json.RawMessage // fields the tunnel does not know
+}
+
+func (f *file) UnmarshalJSON(b []byte) error {
+	var known struct {
+		Servers map[string]json.RawMessage `json:"mcpServers"`
+	}
+	if err := json.Unmarshal(b, &known); err != nil {
+		return err
+	}
+	var other map[string]json.RawMessage
+	if err := json.Unmarshal(b, &other); err != nil {
+		return err
+	}
+	// The servers are found whatever the case of their key; keep no second copy.
+	maps.DeleteFunc(other, func(key string, _ json.RawMessage) bool { return strings.EqualFold(key, serversKey) })
+	f.Servers, f.Other = known.Servers, other
+	return nil
+}
+
+func (f file) MarshalJSON() ([]byte, error) {
+	out := maps.Clone(f.Other)
+	if out == nil {
+		out = map[string]json.RawMessage{}
+	}
+	servers, err := json.Marshal(f.Servers)
+	if err != nil {
+		return nil, err
+	}
+	out[serversKey] = servers
+	return json.Marshal(out)
 }
 
 // server is an entry of mcp.json.

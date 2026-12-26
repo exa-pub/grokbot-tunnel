@@ -107,6 +107,39 @@ func TestHandWrittenFile(t *testing.T) {
 	assert.Contains(t, string(b), `"note": "mine"`)
 }
 
+// add and remove leave what the tunnel does not know: fields next to the
+// servers and fields of servers they do not change.
+func TestForeignFieldsKept(t *testing.T) {
+	t.Parallel()
+	ctx, r := context.Background(), newRepo(t)
+	const before = `{
+		"$schema": "https://example.com/mcp.json",
+		"inputs": [{"id": "key", "password": true}],
+		"big": 12345678901234567890,
+		"mcpServers": {
+			"mine": {"command": "x", "disabled": true, "meta": {"a": [1, null]}},
+			"broken": {"command": 5, "note": "kept"}%s
+		}
+	}`
+	r.write(t, fmt.Sprintf(before, ""))
+	content := func() string {
+		b, err := os.ReadFile(r.Path())
+		require.NoError(t, err)
+		return string(b)
+	}
+	require.NoError(t, r.Add(ctx, stdio("new")))
+	assert.JSONEq(t, fmt.Sprintf(before, `, "new": {"type": "stdio", "command": "run", "args": ["-x"]}`), content())
+	assert.Contains(t, content(), "12345678901234567890", "the digits of a number")
+	require.NoError(t, r.Remove(ctx, "new"))
+	assert.JSONEq(t, fmt.Sprintf(before, ""), content())
+
+	// The servers are read under a key of another case and written once.
+	r.write(t, `{"mcpservers": {"mine": {"command": "x"}}, "other": 1}`)
+	require.NoError(t, r.Add(ctx, stdio("new")))
+	assert.JSONEq(t, `{"other": 1, "mcpServers": {"mine": {"command": "x"},
+		"new": {"type": "stdio", "command": "run", "args": ["-x"]}}}`, content())
+}
+
 // A file being edited is an error, not an empty list, and is never
 // overwritten.
 func TestBrokenFile(t *testing.T) {
