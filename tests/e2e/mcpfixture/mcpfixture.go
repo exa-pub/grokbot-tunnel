@@ -31,7 +31,9 @@ func Main() {
 		fmt.Fprintln(os.Stderr, "fixture: cannot start with", os.Getenv("FIXTURE_TOKEN"))
 		os.Exit(3)
 	case "hang":
-		select {}
+		for { // select {} is a deadlock without cgo, which the runtime ends
+			time.Sleep(time.Hour)
+		}
 	case "child":
 		child := exec.CommandContext(context.Background(), "sleep", "60")
 		child.Stderr = os.Stderr // holds the pipe open
