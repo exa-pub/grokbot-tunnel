@@ -12,6 +12,7 @@ These pages explain the key concepts. For installation and all options see the
 
 | Page | Answers |
 |---|---|
+| [Commands](commands.md) | Which commands are there, and when do I use which? |
 | [Architecture](architecture.md) | What parts is the program made of, and how do they work together? |
 | [On the machine](on-the-machine.md) | What does it install, which files does it keep, what can the agent reach? |
 | [Authentication](authentication.md) | How do sign-in and access to Grok Bot work? |
