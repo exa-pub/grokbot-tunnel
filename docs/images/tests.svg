@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,'DejaVu Sans',sans-serif">
+<title>How the tests work</title>
+<desc>Test commands, what each one runs and what stands in for the cloud</desc>
+<style>text{fill:#1f2430}.m{fill:#59636e}.l{fill:none;stroke:#7b8598;stroke-width:2}.t{fill:none;stroke:#b3bac6;stroke-width:1.5}.h{fill:#7b8598}
+.bg{fill:#fff}.f{fill:#f6f8fa;stroke:#d1d9e0}.n{fill:#fff;stroke:#aab3bf}.a{fill:#e4ecff;stroke:#3d63c9}.c{fill:#f3eafb;stroke:#8050b0}.e{fill:#e3f4ea;stroke:#2f855a}.x{fill:#eef0f3;stroke:#8a93a5}.y{fill:#fff4dc;stroke:#b7791f}
+@media(prefers-color-scheme:dark){text{fill:#f0f3f6}.m{fill:#aab4c0}.l{stroke:#9aa5b4}.t{stroke:#4b5563}.h{fill:#9aa5b4}.bg{fill:#0d1117}.f{fill:#151b23;stroke:#3d444d}.n{fill:#1c232c;stroke:#59636e}.a{fill:#17264d;stroke:#6f93f0}.c{fill:#2c1d40;stroke:#b48ae0}.e{fill:#14301f;stroke:#56b37f}.x{fill:#262c36;stroke:#7d8795}.y{fill:#3a2c10;stroke:#d9a441}}</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="h"/></marker></defs>
+<rect width="1200" height="800" class="bg"/>
+<text x="40" y="48" font-size="24" font-weight="700">How the tests work</text>
+<text x="40" y="74" font-size="14" class="m">Every command runs the tunnel against a fake Grok Bot cloud, never the real one.</text>
+<text x="40" y="116" font-size="14" font-weight="700" class="m">Command</text>
+<text x="400" y="116" font-size="14" font-weight="700" class="m">What runs</text>
+<text x="860" y="116" font-size="14" font-weight="700" class="m">Stands in for Grok Bot</text>
+<rect x="40" y="132" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="166.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make test</text>
+<text x="54" y="185.5" font-size="13" class="m">on every change</text>
+<path d="M290 170 L400 170" class="l" marker-end="url(#h)"/>
+<rect x="400" y="132" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
+<text x="414" y="166.5" font-size="14" font-weight="700">the code, package by package</text>
+<text x="414" y="185.5" font-size="13" class="m">then the whole app inside the test process</text>
+<path d="M740 170 L860 170" class="l" marker-end="url(#h)"/>
+<rect x="40" y="232" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="266.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make e2e</text>
+<text x="54" y="285.5" font-size="13" class="m">the program as you start it</text>
+<path d="M290 270 L400 270" class="l" marker-end="url(#h)"/>
+<rect x="400" y="232" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
+<text x="414" y="266.5" font-size="14" font-weight="700">the built binary</text>
+<text x="414" y="285.5" font-size="13" class="m">login, connect, MCP, update</text>
+<path d="M740 270 L860 270" class="l" marker-end="url(#h)"/>
+<rect x="40" y="332" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="366.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make systemd-test</text>
+<text x="54" y="385.5" font-size="13" class="m">needs docker</text>
+<path d="M290 370 L400 370" class="l" marker-end="url(#h)"/>
+<rect x="400" y="332" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
+<text x="414" y="366.5" font-size="14" font-weight="700">the binary as a service</text>
+<text x="414" y="385.5" font-size="13" class="m">systemd in a container: install, update, uninstall</text>
+<path d="M740 370 L860 370" class="l" marker-end="url(#h)"/>
+<rect x="40" y="432" width="250" height="76" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="466.5" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">make compare-golden</text>
+<text x="54" y="485.5" font-size="13" class="m">needs docker</text>
+<path d="M290 470 L400 470" class="l" marker-end="url(#h)"/>
+<rect x="400" y="432" width="340" height="76" rx="8" class="c" stroke-width="1.5"/>
+<text x="414" y="457.5" font-size="14" font-weight="700">the built binary</text>
+<text x="414" y="476.5" font-size="13" class="m">container without network; the same requests</text>
+<text x="414" y="494.5" font-size="13" class="m">that the desktop app once answered</text>
+<path d="M740 470 L860 470" class="l" marker-end="url(#h)"/>
+<text x="345" y="161" font-size="13" font-weight="500" text-anchor="middle">runs</text>
+<text x="800" y="161" font-size="13" font-weight="500" text-anchor="middle">connects to</text>
+<rect x="860" y="132" width="300" height="376" rx="8" class="x" stroke-width="1.5"/>
+<text x="876" y="160" font-size="15" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">fakesand</text>
+<text x="876" y="184" font-size="13" class="m">a fake Grok Bot cloud:</text>
+<text x="876" y="204" font-size="13" class="m">sign-in, account and channel</text>
+<text x="876" y="244" font-size="13" class="m">gives the tunnel requests and</text>
+<text x="876" y="264" font-size="13" class="m">collects its responses</text>
+<text x="876" y="304" font-size="13" class="m">checks the headers of the calls</text>
+<rect x="860" y="540" width="300" height="66" rx="8" class="y" stroke-width="1.5"/>
+<text x="876" y="568" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">testdata/compat</text>
+<text x="876" y="589" font-size="13" class="m">recorded answers of the desktop app</text>
+<path d="M570 508 L570 573 L860 573" class="l" marker-end="url(#h)"/>
+<text x="715" y="564" font-size="13" font-weight="500" text-anchor="middle">must match</text>
+<rect x="20" y="640" width="1160" height="130" rx="10" class="f" stroke-width="1.5"/>
+<text x="40" y="668" font-size="15" font-weight="700">CI</text>
+<text x="70" y="668" font-size="13" class="m">on every pull request and every push to main</text>
+<rect x="40" y="684" width="250" height="66" rx="8" class="n" stroke-width="1.5"/>
+<text x="54" y="712" font-size="14" font-weight="700">all four, in parallel</text>
+<text x="54" y="732" font-size="13" class="m">on GitHub Actions</text>
+<rect x="400" y="684" width="340" height="66" rx="8" class="n" stroke-width="1.5"/>
+<text x="414" y="712" font-size="14" font-weight="700">and lint, fuzz, proto-check</text>
+<text x="414" y="732" font-size="13" class="m">style, random input, generated code</text>
+<rect x="860" y="684" width="300" height="66" rx="8" class="e" stroke-width="1.5"/>
+<text x="874" y="712" font-size="14" font-weight="700">release</text>
+<text x="874" y="732" font-size="13" class="m">only from main, only if all passed</text>
+<path d="M740 717 L860 717" class="l" marker-end="url(#h)"/>
+<text x="345" y="722" font-size="18" font-weight="700" text-anchor="middle">+</text>
+</svg>

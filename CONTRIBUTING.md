@@ -72,6 +72,8 @@ Further rules:
 
 ## Tests
 
+For an overview with a diagram, see [docs/tests.md](docs/tests.md).
+
 - `make test`, `make test-race`, `make e2e`, `make compare-golden`,
   `make lint`. CI installs zsh and ripgrep so that their code paths run.
 - Unit tests of a module live next to it, in the `<module>_test` package when
