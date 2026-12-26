@@ -57,13 +57,11 @@ func testRecovery(t *testing.T, s *scope) {
 	t.Cleanup(func() { s.run(t, env, s.bin, "uninstall") })
 	shell(t, cloud, "installed", "pwd", "/usr/share\n")
 
-	pid := s.property(t, "MainPID")
 	out, err := s.systemctl("kill", "--signal=KILL", "--kill-whom=main", unit)
 	require.NoError(t, err, out)
 	require.Eventually(t, func() bool {
-		return s.property(t, "ActiveState") == "active" && s.property(t, "MainPID") != pid
+		return s.property(t, "NRestarts") == "1" && s.property(t, "ActiveState") == "active"
 	}, restartWait, 100*time.Millisecond, "service not restarted after a crash")
-	assert.Equal(t, "1", s.property(t, "NRestarts"))
 	shell(t, cloud, "restarted", "pwd", "/usr/share\n")
 
 	cloud.Revoke()
