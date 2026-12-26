@@ -82,10 +82,15 @@ func accountStatus(store *staterepo.Store, line func(name, format string, args .
 		line("Account", "not logged in; run grokbot-tunnel login")
 	case err != nil:
 		return err
-	case identity.TeamID != "":
-		line("Account", "%s, team %s", identity.Email, identity.TeamID)
 	default:
-		line("Account", "%s", identity.Email)
+		account := identity.Email
+		if account == "" { // login saved the tokens, then failed
+			account = "logged in, profile not loaded"
+		}
+		if identity.TeamID != "" {
+			account += ", team " + identity.TeamID
+		}
+		line("Account", "%s", account)
 	}
 	// Machine creates the identity it does not find; a status must not.
 	if _, err := os.Stat(filepath.Join(store.Dir, "machine.json")); errors.Is(err, fs.ErrNotExist) {

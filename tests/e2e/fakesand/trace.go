@@ -60,6 +60,9 @@ func (s *Server) enter(rpc string, header http.Header, request proto.Message) er
 	defer s.mu.Unlock()
 	s.calls = append(s.calls, Call{RPC: rpc, Header: header.Clone(), Request: proto.Clone(request)})
 	s.signal()
+	if s.revoked { // the credentials end with the login that issued them
+		return connect.NewError(connect.CodeUnauthenticated, nil)
+	}
 	return s.failure(rpc)
 }
 

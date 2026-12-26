@@ -29,6 +29,7 @@ var packager = ""
 // App runs the commands; app.App implements it.
 type App interface {
 	Login(ctx context.Context, opts LoginOptions, out io.Writer) error
+	Logout(ctx context.Context, clientVersion string, out io.Writer) error
 	Connect(ctx context.Context, opts ConnectOptions) error
 	Install(ctx context.Context, opts install.Options, out io.Writer) error
 	Uninstall(ctx context.Context, out io.Writer) error
@@ -96,6 +97,7 @@ func NewRoot(a App) *cobra.Command {
 		envvar.Get("SAND_CLIENT_APP_VERSION", sandapi.Version), "Sand client version header")
 	root.AddCommand(
 		newLoginCommand(a, &clientVersion),
+		newLogoutCommand(a, &clientVersion),
 		newConnectCommand(a, &clientVersion),
 		newInstallCommand(a, &clientVersion),
 		newUninstallCommand(a),

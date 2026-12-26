@@ -166,6 +166,61 @@ func quoteEnv(kv string) (string, error) {
 	return quote(strings.ReplaceAll(kv, "%", "%%")), nil
 }
 
+// splitSetting reads back the words of a setting rendered by quoteExec, with
+// vars set, or quoteEnv, as systemd does: specifiers (%%), then words split
+// on whitespace, double quotes and C escapes, and with vars $$ as a literal
+// $. It rejects what those never produce, such as a lone % or an escape other
+// than \\ and \".
+func splitSetting(line string, vars bool) ([]string, error) {
+	if !utf8.ValidString(line) {
+		return nil, errInvalidUTF8
+	}
+	var words []string
+	for line = strings.TrimLeft(line, blank); line != ""; line = strings.TrimLeft(line, blank) {
+		word, rest, err := cutWord(line, vars)
+		if err != nil {
+			return nil, err
+		}
+		if rest != "" && !strings.Contains(blank, rest[:1]) { // after a quote
+			return nil, errSyntax
+		}
+		words, line = append(words, word), rest
+	}
+	return words, nil
+}
+
+// cutWord cuts the first word off line, which starts with it.
+func cutWord(line string, vars bool) (word, rest string, err error) {
+	line, quoted := strings.CutPrefix(line, `"`)
+	ends := blank
+	if quoted {
+		ends = `"`
+	}
+	var w strings.Builder
+	for line != "" && !strings.Contains(ends, line[:1]) {
+		n, ch := 1, line[0]
+		switch {
+		case ch == '%', ch == '$' && vars, ch == '\\' && quoted:
+			// Doubled, or an escaped quote.
+			if n = 2; len(line) < n || line[1] != ch && line[:2] != `\"` {
+				return "", "", errSyntax
+			}
+			ch = line[1]
+		case !quoted && strings.Contains(`"'\;`, line[:1]):
+			return "", "", errSyntax
+		}
+		w.WriteByte(ch)
+		line = line[n:]
+	}
+	if !quoted {
+		return w.String(), line, nil
+	}
+	if line == "" {
+		return "", "", errSyntax
+	}
+	return w.String(), line[1:], nil
+}
+
 // envFileEscaper escapes the characters a backslash escapes in a
 // double-quoted value of an environment file.
 var envFileEscaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "`", "\\`", "$", `\$`)
@@ -207,7 +262,11 @@ func checkValue(s string) error {
 	return nil
 }
 
+// blank separates the words of a setting.
+const blank = " \t"
+
 var (
+	errSyntax      = errors.New("not written by grokbot-tunnel install")
 	errControl     = errors.New("control characters are not allowed in service settings")
 	errInvalidUTF8 = errors.New("service settings must be valid UTF-8")
 )

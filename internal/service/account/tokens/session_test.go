@@ -59,3 +59,20 @@ func TestSessionReplace(t *testing.T) {
 	_, err = s.Replace(ctx, old)
 	require.ErrorContains(t, err, "disk full")
 }
+
+// A tunnel that still runs after a logout must not bring the login back with
+// its next refresh.
+func TestRefreshAfterLogout(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	store := &staterepo.Store{Dir: t.TempDir()}
+	id := entity.Identity{RefreshToken: "r", AuthID: "a"}
+	require.NoError(t, store.Save(document, id))
+	running := &TokenSource{Store: store, Base: "http://unused.invalid", Identity: id}
+	_, err := Session{Store: store}.Replace(ctx, entity.Identity{})
+	require.NoError(t, err)
+	_, err = running.Token(ctx, false)
+	require.ErrorIs(t, err, entity.ErrNotLoggedIn)
+	_, err = store.Identity()
+	require.ErrorIs(t, err, entity.ErrNotLoggedIn)
+}

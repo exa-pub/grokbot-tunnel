@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -85,11 +86,25 @@ type Server struct {
 	// server ID given.
 	connectors map[string]connector
 	lastID     int64
+	// revoked is set while the login is not valid, ended are the access
+	// tokens whose sessions were ended by a logout.
+	revoked bool
+	ended   []string
 }
 
 // New starts a fake backend that stops when the test ends.
 func New(t testing.TB) *Server {
 	t.Helper()
+	return Listen(t, "127.0.0.1:0")
+}
+
+// Listen is New at addr, for a CLI that already knows its backend.
+func Listen(t testing.TB, addr string) *Server {
+	t.Helper()
+	l, err := new(net.ListenConfig).Listen(context.Background(), "tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
 	s := &Server{t: t, changed: make(chan struct{}), drop: make(chan struct{})}
 	mux := http.NewServeMux()
 	path, handler := rpc.NewDashboardServiceHandler(s)
@@ -100,8 +115,13 @@ func New(t testing.TB) *Server {
 	mux.Handle(path, handler)
 	mux.HandleFunc("/auth/login_intent", s.loginIntent)
 	mux.HandleFunc("/auth/poll", s.authPoll)
+	mux.HandleFunc("/auth/logout", s.logout)
+	mux.HandleFunc("/oauth/token", s.refresh)
 	mux.HandleFunc("/", s.notFound)
-	srv := httptest.NewServer(mux)
+	srv := httptest.NewUnstartedServer(mux)
+	srv.Listener.Close()
+	srv.Listener = l
+	srv.Start()
 	t.Cleanup(srv.Close)
 	s.URL = srv.URL
 	return s
@@ -265,6 +285,9 @@ func (s *Server) GetMe(
 	if !strings.HasPrefix(r.Header().Get("Authorization"), "Bearer ") {
 		s.t.Error("fakesand: profile bearer missing")
 	}
+	if err := s.userFailure(Profile); err != nil {
+		return nil, err
+	}
 	email := Email
 	return connect.NewResponse(&aiserverv1.GetMeResponse{AuthId: AccountID, Email: &email}), nil
 }
@@ -272,6 +295,9 @@ func (s *Server) GetMe(
 func (s *Server) GetUserPrivacyMode(
 	context.Context, *connect.Request[aiserverv1.GetUserPrivacyModeRequest],
 ) (*connect.Response[aiserverv1.GetUserPrivacyModeResponse], error) {
+	if err := s.userFailure(Privacy); err != nil {
+		return nil, err
+	}
 	mode := aiserverv1.PrivacyMode_PRIVACY_MODE_NO_TRAINING
 	if s.NoStorage {
 		mode = aiserverv1.PrivacyMode_PRIVACY_MODE_NO_STORAGE
@@ -352,6 +378,9 @@ func (s *Server) Permissions() []string {
 func (s *Server) IssueGrokBotUserComputerCredential(
 	context.Context, *connect.Request[aiserverv1.IssueGrokBotUserComputerCredentialRequest],
 ) (*connect.Response[aiserverv1.IssueGrokBotUserComputerCredentialResponse], error) {
+	if err := s.userFailure(Issue); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(&aiserverv1.IssueGrokBotUserComputerCredentialResponse{
 		Credential: Credential, ExpiresAtMs: time.Now().Add(time.Hour).UnixMilli(),
 		ServerAuthoritative: s.ServerAuthoritative,
@@ -529,6 +558,9 @@ func (s *Server) authPoll(w http.ResponseWriter, r *http.Request) {
 		}
 		refresh = "session_rt_fixture"
 	}
+	s.mu.Lock()
+	s.revoked = false
+	s.mu.Unlock()
 	claims := fmt.Sprintf(`{"exp":%d,"sub":%q}`, time.Now().Add(time.Hour).Unix(), AccountID)
 	token := "fixture." + base64.RawURLEncoding.EncodeToString([]byte(claims)) + ".signature"
 	if err := json.NewEncoder(w).Encode(map[string]string{

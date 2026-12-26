@@ -308,7 +308,7 @@ func (s *TokenSource) refresh(ctx context.Context, f *flight) (string, error) {
 	if adopted && fresh(id) {
 		return id.AccessToken, nil
 	}
-	if id.RefreshToken == "" {
+	if id.RefreshToken == "" { // also after a logout by another process
 		return "", entity.ErrNotLoggedIn
 	}
 	httpCtx, cancelHTTP := context.WithTimeout(ctx, refreshTimeout)
@@ -400,8 +400,14 @@ func (s *TokenSource) lock(ctx context.Context) (func(), error) {
 // The caller holds the store lock and s.mu.
 func (s *TokenSource) reload() (onDisk string, persist bool) {
 	var disk entity.Identity
-	if err := s.Store.Load(document, &disk); err != nil || disk.RefreshToken == "" {
+	if err := s.Store.Load(document, &disk); err != nil {
 		return "", true
+	}
+	if disk.RefreshToken == "" {
+		// The user logged out, or another process was refused: saving a
+		// refresh of the tokens in memory would undo that.
+		s.Identity = entity.Identity{}
+		return "", false
 	}
 	if !sameAccount(s.Identity, disk) {
 		return disk.RefreshToken, false

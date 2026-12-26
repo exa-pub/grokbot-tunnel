@@ -67,14 +67,15 @@ e.g. in a Docker container, run `connect` instead (see below).
 ## Options
 
 `install` and `connect` take the same flags. To change them for the service,
-run `install` again with the new ones.
+run `install` again with the new ones; those not given keep their value.
 
 | Flag | Meaning |
 |------|---------|
-| `--permission` | `always` allows everything; `never` refuses everything; `ask` asks before each action. Without it, the choice in Grok Bot applies; a new computer starts with `ask`. |
+| `--permission` | `always` allows everything; `never` refuses everything; `ask` asks before each action; `app`, the default, follows the choice in Grok Bot, where a new computer starts with `ask`. |
 | `--root` | Directory for file operations and commands. Defaults to the home directory. |
 | `--label` | Computer name in Grok Bot, at most 100 characters. Saved for later runs; defaults to the current host name. |
 | `--no-auto-update` | `install` only: do not update grokbot-tunnel daily. |
+| `--reset` | `install` only: do not keep the options of the installed service. |
 
 With `ask`, the service runs only actions approved in Grok Bot, and `connect`
 in a terminal asks there: `y` allows the action, `a` allows all actions until
@@ -87,7 +88,7 @@ computer in Grok Bot and never changes it; restarts and updates keep it.
 With `--permission`, the tunnel also sets it in Grok Bot at every start, so
 a change made there lasts until the next start; a team policy may keep a
 lower one, which the log then says. To go back to the choice in Grok Bot, run
-`install` again without the flag. If Grok Bot manages permissions
+`install --permission app`. If Grok Bot manages permissions
 itself, the tunnel never asks and runs exactly the actions Grok Bot approved,
 by that setting; its log then says so. Otherwise the tunnel reads the setting
 when it starts. To refuse all actions, start it
@@ -111,7 +112,10 @@ with `--permission never` or stop it (`grokbot-tunnel uninstall`, or stop
 - Stopping or restarting the service also stops background commands the agent
   started.
 - After the login is revoked the service stops; run `grokbot-tunnel login`
-  and then `install` again.
+  and then `install` again, which keeps its options.
+- `grokbot-tunnel logout` ends the login and stops the service. The service
+  stays installed and the computer stays in Grok Bot, so `login` and `install`
+  bring both back; run `uninstall` too if you do not want that.
 - If the computer is removed in Grok Bot while the tunnel runs, the tunnel
   stops and systemd does not restart it; run `install` (or `connect`) again to
   add it back. The service is still enabled, so the computer comes back the

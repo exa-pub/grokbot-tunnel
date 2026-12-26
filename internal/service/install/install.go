@@ -103,6 +103,20 @@ func writeUnit(m *systemd.Manager, name, content string) error {
 	return nil
 }
 
+// stopUnit stops the tunnel if it runs or waits for a restart, and reports
+// whether it is installed.
+func stopUnit(ctx context.Context, m *systemd.Manager) (installed bool, err error) {
+	found, err := m.Existing(TunnelUnit)
+	if err != nil || len(found) == 0 {
+		return false, err
+	}
+	if !m.Active(ctx, TunnelUnit) {
+		return true, nil
+	}
+	_, err = m.Systemctl(ctx, "stop", TunnelUnit)
+	return true, err
+}
+
 // removeUnits disables, removes and stops the units that exist, and removes
 // their environment file envFile with them. It reports whether there were
 // any units. Stopping comes last: run from inside the service, e.g. by the

@@ -23,6 +23,10 @@ type recorder struct {
 
 func (r *recorder) Login(context.Context, LoginOptions, io.Writer) error { return nil }
 
+func (r *recorder) Logout(_ context.Context, version string, _ io.Writer) error {
+	return r.called("logout " + version)
+}
+
 func (r *recorder) Connect(_ context.Context, opts ConnectOptions) error {
 	r.connect = opts
 	return nil
@@ -78,6 +82,34 @@ func TestLabelNormalized(t *testing.T) {
 		if got := r.connect.Label + r.install.Label; got != want {
 			t.Errorf("%v: got %q, want %q", args, got, want)
 		}
+	}
+}
+
+// --permission app is the way back to the choice in Grok Bot: connect takes
+// it like no flag at all, install as a flag given, so that it does not keep
+// the permission of the installed service.
+func TestPermissionApp(t *testing.T) {
+	r := &recorder{}
+	for _, args := range [][]string{{"connect"}, {"connect", "--permission", "app"}} {
+		if err := Execute(context.Background(), args, r); err != nil || r.connect.PermissionSet || r.connect.Permission != "ask" {
+			t.Errorf("%v: %+v, %v", args, r.connect, err)
+		}
+	}
+	for args, given := range map[string]bool{"install": false, "install --permission app": true, "install --reset": false} {
+		r := &recorder{}
+		if err := Execute(context.Background(), strings.Fields(args), r); err != nil {
+			t.Fatal(err)
+		}
+		if r.install.Permission != "" || r.install.Given("permission") != given || r.install.Reset != strings.Contains(args, "--reset") {
+			t.Errorf("%s: %+v", args, r.install)
+		}
+	}
+}
+
+func TestLogoutCommand(t *testing.T) {
+	r := &recorder{}
+	if err := Execute(context.Background(), []string{"logout", "--client-version", "1.2.3"}, r); err != nil || r.calls[0] != "logout 1.2.3" {
+		t.Fatal(r.calls, err)
 	}
 }
 

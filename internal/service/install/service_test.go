@@ -15,20 +15,20 @@ import (
 func TestConnectArgs(t *testing.T) {
 	root := t.TempDir()
 	t.Chdir(filepath.Dir(root))
-	opts := Options{Root: filepath.Base(root), Permission: "always", Label: "my box", Debug: true, ClientVersion: "0.1.0"}
+	opts := Settings{Root: filepath.Base(root), Permission: "always", Label: "my box", Debug: true, ClientVersion: "0.1.0"}
 	args, err := opts.connectArgs()
 	want := []string{"--permission", "always", "--root", root, "--label", "my box", "--debug", "--client-version", "0.1.0"}
 	if err != nil || !slices.Equal(args, want) {
 		t.Fatal(args, err)
 	}
-	if args, err = (Options{Permission: "ask"}).connectArgs(); err != nil || len(args) != 2 {
+	if args, err = (Settings{Permission: "ask"}).connectArgs(); err != nil || len(args) != 2 {
 		t.Fatal(args, err)
 	}
 	// Not given, it must not reach connect, which would set it in Grok Bot.
-	if args, err = (Options{}).connectArgs(); err != nil || len(args) != 0 {
+	if args, err = (Settings{}).connectArgs(); err != nil || len(args) != 0 {
 		t.Fatal(args, err)
 	}
-	for _, c := range []Options{
+	for _, c := range []Settings{
 		{Permission: "sometimes"},
 		{Permission: "always", Root: filepath.Join(root, "missing")},
 	} {

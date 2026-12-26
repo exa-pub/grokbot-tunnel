@@ -17,18 +17,6 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/repository/staterepo"
 )
 
-// Options configure Install: the connect flags of the service, and how it
-// is installed.
-type Options struct {
-	Permission    string // "" leaves the choice to Grok Bot's settings
-	Root          string
-	Label         string
-	Debug         bool
-	ClientVersion string // set only if the user chose one
-	AutoUpdate    bool   // install the daily update timer
-	Version       string // version of this binary
-}
-
 // networkEnv lists the variables through which install's environment
 // reaches the server: Go's ProxyFromEnvironment reads the proxies (but not
 // ALL_PROXY) and crypto/x509 the CA certificates. The desktop has proxy
@@ -61,8 +49,7 @@ const EnvFile = "service.env"
 
 // Install runs connect as a systemd service that starts at boot.
 func Install(ctx context.Context, opts Options, out io.Writer) error {
-	args, err := opts.connectArgs()
-	if err != nil {
+	if _, err := opts.connectArgs(); err != nil {
 		return err
 	}
 	if systemd.UnderSudo() {
@@ -83,11 +70,19 @@ func Install(ctx context.Context, opts Options, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	c := Config{Exe: exe, Args: args, Version: opts.Version, AutoUpdate: opts.AutoUpdate}
+	settings, err := opts.settings(m.Scope.Dir, out)
+	if err != nil {
+		return err
+	}
+	args, err := settings.connectArgs()
+	if err != nil {
+		return err
+	}
+	c := Config{Exe: exe, Args: args, Version: opts.Version, AutoUpdate: settings.AutoUpdate}
 	if err = keepEnv(&c, store, out); err != nil {
 		return err
 	}
-	switch opts.Permission {
+	switch settings.Permission {
 	case "":
 		fmt.Fprintln(out, "What the agent may do is set in Grok Bot, in the settings of this computer. "+
 			"A new computer starts with \"ask\": approve each action in Grok Bot.")
@@ -102,7 +97,7 @@ func Install(ctx context.Context, opts Options, out io.Writer) error {
 	fmt.Fprintf(out, "\nThe service is connected and starts at boot.\n"+
 		"    systemctl %sstatus %s\n    journalctl %s-u %s -f\n    grokbot-tunnel uninstall\n",
 		flag, Name, flag, Name)
-	if opts.AutoUpdate {
+	if settings.AutoUpdate {
 		fmt.Fprintln(out, "It updates grokbot-tunnel daily; re-run install with --no-auto-update to turn that off.")
 	}
 	return nil
@@ -166,38 +161,6 @@ func maskProxy(k, v string) string {
 	return v[:start] + user + ":***" + v[at:]
 }
 
-// connectArgs validates the connect flags and renders them for ExecStart.
-func (o Options) connectArgs() ([]string, error) {
-	c := o
-	var args []string
-	if c.Permission != "" {
-		if _, err := entity.ParseMode(c.Permission); err != nil {
-			return nil, fmt.Errorf("invalid permission %q", c.Permission)
-		}
-		args = append(args, "--permission", c.Permission)
-	}
-	if c.Root != "" {
-		root, err := filepath.Abs(c.Root)
-		if err != nil {
-			return nil, err
-		}
-		if st, err := os.Stat(root); err != nil || !st.IsDir() {
-			return nil, fmt.Errorf("--root %s is not a directory", root)
-		}
-		args = append(args, "--root", root)
-	}
-	if c.Label != "" {
-		args = append(args, "--label", c.Label)
-	}
-	if c.Debug {
-		args = append(args, "--debug")
-	}
-	if c.ClientVersion != "" {
-		args = append(args, "--client-version", c.ClientVersion)
-	}
-	return args, nil
-}
-
 // serviceManager returns the manager for the current user's scope after
 // checking that systemd is there to talk to.
 func serviceManager(ctx context.Context, out io.Writer) (*systemd.Manager, error) {
@@ -220,12 +183,18 @@ func checkInstallable(store *staterepo.Store) error {
 	} else if err != nil {
 		return err
 	}
+	return CheckNoConnect(store)
+}
+
+// CheckNoConnect fails if a connect outside the service runs. The service
+// itself is fine: the commands that need it gone restart or stop it.
+func CheckNoConnect(store *staterepo.Store) error {
 	h, held, err := instancelock.Probe(store.Dir, "connect")
 	if err != nil || !held {
 		return err
 	}
 	if _, ok := systemd.Owner(h.PID, TunnelUnit); ok {
-		return nil // the service itself; installing restarts it
+		return nil
 	}
 	return fmt.Errorf("grokbot-tunnel connect is already running (pid %d); stop it first, since only one can run per user", h.PID)
 }
@@ -242,6 +211,21 @@ func serviceExecutable() (string, error) {
 		return "", fmt.Errorf("%s is a temporary build; install grokbot-tunnel and run install from the installed binary", exe)
 	}
 	return exe, nil
+}
+
+// Stop stops the service if it runs, and reports whether it is installed. It
+// stays installed, and without a login it does not come back at boot either:
+// connect then exits with ExitLogin. Called from inside the service, e.g. by
+// the agent, it ends this process too.
+func Stop(ctx context.Context, out io.Writer) (installed bool, err error) {
+	if booted := systemd.Booted() == nil; !booted {
+		return false, nil
+	}
+	scope, err := systemd.DetectScope()
+	if err != nil {
+		return false, err
+	}
+	return stopUnit(ctx, systemd.New(scope, out))
 }
 
 // Uninstall stops and removes the service. The binary and the login stay.

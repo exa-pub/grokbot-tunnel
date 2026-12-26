@@ -62,6 +62,11 @@ func (App) Login(ctx context.Context, opts cli.LoginOptions, out io.Writer) erro
 	return Login(ctx, opts, out)
 }
 
+// Logout signs the user out; see Logout.
+func (App) Logout(ctx context.Context, clientVersion string, out io.Writer) error {
+	return Logout(ctx, clientVersion, out)
+}
+
 // Connect serves requests; see Connect.
 func (App) Connect(ctx context.Context, opts cli.ConnectOptions) error { return Connect(ctx, opts) }
 
