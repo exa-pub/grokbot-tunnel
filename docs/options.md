@@ -24,8 +24,9 @@ not try to open a browser.
 | `always` | allows everything |
 | `never` | refuses everything |
 
-**Without `--permission`** the tunnel reads the choice made in Grok Bot when it
-starts and never changes it. Restarts and updates keep it.
+**Without `--permission`** the tunnel follows the choice made in Grok Bot and never
+changes it. It reads the choice when it connects and every minute after that, so a
+change needs no restart. While the choice cannot be read, the last one applies.
 
 **With `--permission`** the tunnel also sets it in Grok Bot at every start. A
 change made there lasts until the next start. A team policy may keep a lower

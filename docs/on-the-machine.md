@@ -32,6 +32,7 @@ mode `0700` and its files `0600`. Tokens and secrets are not encrypted.
 | `auth.json` | account and [tokens](authentication.md); empty after `logout` |
 | `machine.json` | ID of this computer in Grok Bot and its name, if you chose one |
 | `computer.json` | cached computer credential |
+| `permission.json` | permission last read from Grok Bot, for a start that cannot read it |
 | `mcp.json`, `mcp-secrets.json` | [local MCP servers](mcp.md) and their secret values |
 | `service.env` | proxy settings of the service, only if they contain a password |
 | `status.json` | state of the running tunnel, for `grokbot-tunnel status` |

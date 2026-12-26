@@ -40,6 +40,15 @@ files and follows, without a restart; if the account could not be changed, it
 tries again later. You can also edit `mcp.json` by hand; it has the `mcpServers`
 format of other MCP clients.
 
+An entry that cannot work, such as one without a command or with the URL of another
+machine, is left out: it gets no connector, and the log and `mcp list` say why. If it
+worked before, its connector stays until you remove the entry. An entry whose secret
+value is missing keeps its connector, and Grok Bot is told which value is missing.
+
+As in the desktop app, a server cannot be given environment variables that inject
+code or redirect its connections, such as `LD_PRELOAD`, `NODE_OPTIONS` or
+`HTTPS_PROXY`.
+
 In the code this is the job of `mcpsync`.
 
 ## A tool call
@@ -52,7 +61,9 @@ tool and sends back the answer.
 
 Grok Bot gets the names of the servers, their tools and the answers. The
 command, its arguments and the secrets stay here. The connector in the account
-therefore has a placeholder URL that nothing listens on.
+therefore has a placeholder URL that nothing listens on. If a server fails, Grok Bot
+also gets the error with the end of the server's output, without the secrets and
+without the path of its URL.
 
 It also works the other way: a command or URL that comes with a request is
 ignored. Only servers you configured on this machine can run.

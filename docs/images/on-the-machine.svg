@@ -51,8 +51,8 @@
 <text x="868" y="227" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">machine.json</text>
 <text x="868" y="244" font-size="12.5" class="m">ID and name of this computer</text>
 <rect x="856" y="256" width="288" height="42" rx="6" class="a" stroke-width="1.5"/>
-<text x="868" y="274" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">computer.json</text>
-<text x="868" y="291" font-size="12.5" class="m">cached computer credential</text>
+<text x="868" y="274" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">computer.json, permission.json</text>
+<text x="868" y="291" font-size="12.5" class="m">cached credential and permission</text>
 <rect x="856" y="303" width="288" height="42" rx="6" class="e" stroke-width="1.5"/>
 <text x="868" y="321" font-size="13.5" font-weight="700" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">mcp.json</text>
 <text x="868" y="338" font-size="12.5" class="m">local MCP servers</text>
