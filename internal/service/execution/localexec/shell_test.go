@@ -24,17 +24,21 @@ func TestShellTimeoutAndCancel(t *testing.T) {
 			e := setup(t)
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			if canceled {
-				time.AfterFunc(100*time.Millisecond, cancel)
+			timeout := 500
+			if canceled { // once the output is there
+				timeout = 20_000
 			}
 			var mu sync.Mutex
 			var output strings.Builder
 			start := time.Now()
-			err := e.Handle(ctx, execFrame(`{"id":8,"shellStreamArgs":{"command":"printf hello; printf problem >&2; sleep 20","timeout":200}}`), false, func(f *aiserverv1.GrokBotUserComputerResponseFrame) error {
+			err := e.Handle(ctx, execFrame(fmt.Sprintf(`{"id":8,"shellStreamArgs":{"command":"printf hello; printf problem >&2; sleep 20","timeout":%d}}`, timeout)), false, func(f *aiserverv1.GrokBotUserComputerResponseFrame) error {
 				mu.Lock()
 				defer mu.Unlock()
 				if f.GetClient() != nil {
 					output.WriteString(f.GetClient().MessageJson)
+				}
+				if s := output.String(); canceled && strings.Contains(s, "hello") && strings.Contains(s, "problem") {
+					cancel()
 				}
 				return nil
 			})
