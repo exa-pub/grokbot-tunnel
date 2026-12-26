@@ -45,6 +45,7 @@ const (
 // leaves it alone, even in another pid namespace that shares /tmp. A
 // directory that disappears anyway is created again by file.
 type tempDir struct {
+	tmp  string     // the temporary directory it is in
 	mu   sync.Mutex // guards the fields below
 	path string
 	// lock is the directory, open with a shared flock.
@@ -52,24 +53,24 @@ type tempDir struct {
 	closed bool
 }
 
-// newTempDir creates the private directory of a session, after removing the
+// newTempDir creates the private directory of a session in tmp, after removing the
 // ones that no process uses any more.
-func newTempDir() (*tempDir, error) {
-	tmp := os.TempDir()
+func newTempDir(tmp string) (*tempDir, error) {
 	removeStale(tmp)
-	d := &tempDir{}
-	if err := d.create(tmp); err != nil {
+	d := &tempDir{tmp: tmp}
+	if err := d.create(); err != nil {
 		return nil, err
 	}
 	return d, nil
 }
 
-// create makes a new private directory in tmp, locks it and makes it the
+// create makes a new private directory in d.tmp, locks it and makes it the
 // current one. removeStale keeps a directory younger than staleAge, so it
 // does not remove one between its creation and the lock; should it happen
 // anyway, say after the clock jumped, the lock is refused or the directory is
 // gone from its path once locked, and a new one is created.
-func (d *tempDir) create(tmp string) error {
+func (d *tempDir) create() error {
+	tmp := d.tmp
 	for range createAttempts {
 		path, err := os.MkdirTemp(tmp, tempPrefix+strconv.Itoa(os.Getpid())+"-")
 		if err != nil {
@@ -124,7 +125,7 @@ func (d *tempDir) renew(old string, cause error) (string, error) {
 	log.Printf("shell temporary directory %s is gone; creating another", old)
 	proc.CloseLogged(d.lock)
 	d.lock = nil
-	if err := d.create(os.TempDir()); err != nil {
+	if err := d.create(); err != nil {
 		return "", err
 	}
 	return d.path, nil

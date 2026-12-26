@@ -62,6 +62,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/proc"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/pathroot"
 )
@@ -104,7 +105,7 @@ type Session struct {
 // it. Private directories that no session holds locked and fallback files
 // that no process has open are removed first.
 func New(root *pathroot.Root) (*Session, error) {
-	dir, err := newTempDir()
+	dir, err := newTempDir(environ.TempDir(root.Env()))
 	if err != nil {
 		return nil, err
 	}
@@ -261,7 +262,7 @@ func (s *Session) profileState() (State, error) {
 		return State{}, err
 	}
 	defer proc.CloseLogged(snapshot)
-	sh := userShell()
+	sh := userShell(s.root.Env())
 	c := newCmd(sh, State{}, s.root.Dir(), nil, sh.args("-ilc", sh.initScript(), "grokbot-init")...)
 	// A new session keeps the interactive shell away from the CLI's terminal.
 	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}

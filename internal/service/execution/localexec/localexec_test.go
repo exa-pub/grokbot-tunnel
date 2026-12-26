@@ -3,10 +3,13 @@ package localexec
 import (
 	"context"
 	"encoding/json"
+	"flag"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -18,6 +21,7 @@ import (
 	"github.com/exa-pub/grokbot-tunnel/internal/entity"
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
 	aiserverv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/aiserver/v1"
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/frames"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/terminalfile"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/permission"
@@ -25,6 +29,53 @@ import (
 
 // gate returns the Gate of a policy with mode that never asks.
 func gate(mode entity.Mode) Gate { return (&permission.Policy{Mode: mode}).Allow }
+
+// TestMain runs more tests at once than there are processors: these tests
+// mostly wait for the shells they started.
+func TestMain(m *testing.M) {
+	flag.Parse()
+	explicit := false
+	flag.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "test.parallel" })
+	if !explicit {
+		if err := flag.Set("test.parallel", strconv.Itoa(max(16, 3*runtime.GOMAXPROCS(0)))); err != nil {
+			panic(err)
+		}
+	}
+	m.Run()
+}
+
+// envs holds the environments of the running tests by name.
+var envs sync.Map
+
+// testEnv returns the environment of t's executors: the process's with the
+// variables that t and its parents set with setenv. Unlike t.Setenv, it does
+// not keep tests from running in parallel.
+func testEnv(t *testing.T) *environ.Overlay {
+	t.Helper()
+	if env, ok := envs.Load(t.Name()); ok {
+		return env.(*environ.Overlay) //nolint:errcheck,forcetypeassert // stored below
+	}
+	env := &environ.Overlay{Base: environ.Process{}}
+	for name := t.Name(); ; {
+		i := strings.LastIndexByte(name, '/')
+		if i < 0 {
+			break
+		}
+		name = name[:i]
+		if parent, ok := envs.Load(name); ok {
+			env.Base = parent.(*environ.Overlay) //nolint:errcheck,forcetypeassert // stored below
+			break
+		}
+	}
+	envs.Store(t.Name(), env)
+	t.Cleanup(func() { envs.Delete(t.Name()) })
+	return env
+}
+
+func setenv(t *testing.T, key, value string) {
+	t.Helper()
+	testEnv(t).Set(key, value)
+}
 
 func setup(t *testing.T) *Executor {
 	t.Helper()
@@ -35,9 +86,9 @@ func setup(t *testing.T) *Executor {
 // home.
 func setupHome(t *testing.T, home string) *Executor {
 	t.Helper()
-	t.Setenv("HOME", home)
-	t.Setenv("ZDOTDIR", home)
-	e, err := New(t.TempDir(), gate(entity.ModeAlways))
+	setenv(t, "HOME", home)
+	setenv(t, "ZDOTDIR", home)
+	e, err := NewEnv(t.TempDir(), gate(entity.ModeAlways), testEnv(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,6 +108,7 @@ func collect(t *testing.T, e *Executor, f *aiserverv1.GrokBotUserComputerRequest
 	return frames
 }
 func TestRootConfinement(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	outside := t.TempDir()
 	secret := filepath.Join(outside, "secret")
@@ -83,6 +135,7 @@ func TestRootConfinement(t *testing.T) {
 	}
 }
 func TestReadRangeAndDigest(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	os.WriteFile(filepath.Join(e.Root, "f"), []byte("one\ntwo\nthree\n"), 0600)
 	frames := collect(t, e, execFrame(`{"id":42,"readArgs":{"path":"f","offset":2,"limit":1}}`))
@@ -108,6 +161,7 @@ func TestReadRangeAndDigest(t *testing.T) {
 	}
 }
 func TestUploadDownload(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	data := []byte(strings.Repeat("x", (1<<20)+19))
 	collect(t, e, &aiserverv1.GrokBotUserComputerRequestFrame{RequestId: "u", Frame: &aiserverv1.GrokBotUserComputerRequestFrame_Upload{Upload: &aiserverv1.GrokBotUserComputerUpload{Path: "new", Data: data}}})
@@ -124,6 +178,7 @@ func TestUploadDownload(t *testing.T) {
 	}
 }
 func TestAskWithoutTTYAndServerAuthorization(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	e.gate = gate("ask")
 	f := execFrame(`{"id":9,"readArgs":{"path":"missing"}}`)
@@ -140,6 +195,7 @@ func TestAskWithoutTTYAndServerAuthorization(t *testing.T) {
 }
 
 func TestListAndUnsupported(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	if err := os.Mkdir(filepath.Join(e.Root, "child"), 0700); err != nil {
 		t.Fatal(err)
@@ -160,6 +216,7 @@ func TestListAndUnsupported(t *testing.T) {
 	}
 }
 func TestListBudgetCountsOverflow(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	for i := range 500 {
 		if err := os.WriteFile(filepath.Join(e.Root, "file-"+strconv.Itoa(i)+".txt"), nil, 0600); err != nil {
@@ -203,6 +260,7 @@ func TestFIFORejectedPromptly(t *testing.T) {
 // D13: like the desktop's local-exec, a terminal file is read like any other
 // file.
 func TestTerminalReadLikeAnyFile(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	if err := e.root.MkdirAll(terminalfile.Dir, 0o700); err != nil {
 		t.Fatal(err)
@@ -228,6 +286,7 @@ func TestTerminalReadLikeAnyFile(t *testing.T) {
 }
 
 func TestUnrecognizedFrames(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	e.gate = gate(entity.ModeNever) // answered before any permission check
 	for _, f := range []*aiserverv1.GrokBotUserComputerRequestFrame{
@@ -260,6 +319,7 @@ func TestUnrecognizedFrames(t *testing.T) {
 // since nothing could run. One the desktop does not parse is an unknown
 // frame.
 func TestDesktopMcpOp(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	e.gate = func(context.Context, string, bool, bool) error {
 		t.Fatal("asked for permission")
@@ -286,6 +346,7 @@ func TestDesktopMcpOp(t *testing.T) {
 // L13: like the desktop's outlivesScope, the prompt says when a command can
 // outlive its request.
 func TestDescribeQuotesServerStrings(t *testing.T) {
+	t.Parallel()
 	const outlives = "; it can keep running after this request ends"
 	for in, want := range map[string]string{
 		`{"shellStreamArgs":{"command":"ls","workingDirectory":"/tmp\r\u001b[2KRun \"true\" in /home"}}`: `Run "ls" in "/tmp\r\x1b[2KRun \"true\" in /home"`,
@@ -306,6 +367,7 @@ func TestDescribeQuotesServerStrings(t *testing.T) {
 
 // Discovery asks for permission like any other request.
 func TestDiscoveryNeedsPermission(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	e.gate = gate("ask")
 	f := &aiserverv1.GrokBotUserComputerRequestFrame{RequestId: "d", Frame: &aiserverv1.GrokBotUserComputerRequestFrame_DiscoverAiTool{DiscoverAiTool: &aiserverv1.GrokBotUserComputerDiscoverAiTool{Source: "codex"}}}
@@ -318,6 +380,7 @@ func TestDiscoveryNeedsPermission(t *testing.T) {
 // as it is, in the hello and for relative working directories; a path is
 // checked lexically against it, so the symlink's target is outside it.
 func TestRootThroughSymlink(t *testing.T) {
+	t.Parallel()
 	base := t.TempDir()
 	dir := filepath.Join(base, "001")
 	require.NoError(t, os.Mkdir(dir, 0o700))
@@ -327,9 +390,9 @@ func TestRootThroughSymlink(t *testing.T) {
 	require.NoError(t, os.Mkdir(filepath.Join(base, "002"), 0o700))
 	link := filepath.Join(base, "002", "home")
 	require.NoError(t, os.Symlink(dir, link))
-	t.Setenv("HOME", link)
-	t.Setenv("ZDOTDIR", t.TempDir())
-	e, err := New(link, gate(entity.ModeAlways))
+	setenv(t, "HOME", link)
+	setenv(t, "ZDOTDIR", t.TempDir())
+	e, err := NewEnv(link, gate(entity.ModeAlways), testEnv(t))
 	require.NoError(t, err)
 	defer e.Close()
 	assert.Equal(t, link, e.Root)

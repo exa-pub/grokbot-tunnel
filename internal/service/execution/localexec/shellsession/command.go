@@ -20,7 +20,7 @@ const commandPipeBroken = 126
 func (s *Session) Foreground(
 	st State, cwd, cmd string, env []string, snapshot, fallback *os.File,
 ) (c *exec.Cmd, release func(), err error) {
-	piped, sh := s.pipeCommand(), userShell()
+	piped, sh := s.pipeCommand(), userShell(s.root.Env())
 	replay, command, err := s.inputFiles(sh, st, cmd, piped)
 	if err != nil {
 		return nil, nil, err
@@ -37,7 +37,7 @@ func (s *Session) Foreground(
 func (s *Session) Background(
 	st State, cwd, cmd string, env []string, gate, snapshot, fallback *os.File,
 ) (c *exec.Cmd, release func(), err error) {
-	piped, sh := s.pipeCommand(), userShell()
+	piped, sh := s.pipeCommand(), userShell(s.root.Env())
 	replay, command, err := s.inputFiles(sh, st, cmd, piped)
 	if err != nil {
 		return nil, nil, err

@@ -91,6 +91,7 @@ func TestBackgroundCommands(t *testing.T) {
 }
 
 func TestShellExitCode(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	frames := collect(t, e, execFrame(`{"id":5,"shellStreamArgs":{"command":"exit 3"}}`))
 	last := frames[len(frames)-2].GetClient()
@@ -100,16 +101,17 @@ func TestShellExitCode(t *testing.T) {
 }
 
 func TestBackgroundDoesNotWaitForForeground(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		collect(t, e, execFrame(`{"shellStreamArgs":{"command":"sleep 1"}}`))
+		collect(t, e, execFrame(`{"shellStreamArgs":{"command":"sleep 3"}}`))
 	}()
 	time.Sleep(100 * time.Millisecond) // let the foreground command start
 	start := time.Now()
 	collect(t, e, execFrame(`{"backgroundShellSpawnArgs":{"command":"true"}}`))
-	if time.Since(start) > 500*time.Millisecond {
+	if time.Since(start) > 2*time.Second {
 		t.Fatal("background spawn waited for the foreground command")
 	}
 	<-done
@@ -121,17 +123,18 @@ func TestBackgroundDoesNotWaitForForeground(t *testing.T) {
 // environment could not be saved keeps the one it started with, not one a
 // parallel command left.
 func TestShellParallelLastWriterWins(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, "mkdir sub; export X=0")
 		slow := make(chan shellResult)
 		go func() {
-			slow <- runShell(t, e, `sleep 1; export P=1 GROK_BIG="$(printf '%0200000d' 0)"`)
+			slow <- runShell(t, e, `sleep 3; export P=1 GROK_BIG="$(printf '%0200000d' 0)"`)
 		}()
 		time.Sleep(200 * time.Millisecond) // let the slow command start
 		start := time.Now()
 		r := runShell(t, e, "cd sub; export X=1 Q=1")
-		if time.Since(start) > 700*time.Millisecond || r.exit.Cwd != filepath.Join(e.Root, "sub") {
+		if time.Since(start) > 2*time.Second || r.exit.Cwd != filepath.Join(e.Root, "sub") {
 			t.Fatal("waited for the running command:", time.Since(start), r.exit)
 		}
 		expectStdout(t, e, `printf %s "$X"; pwd`, "1"+filepath.Join(e.Root, "sub")+"\n")
@@ -144,6 +147,7 @@ func TestShellParallelLastWriterWins(t *testing.T) {
 
 // Parallel commands do not wait for each other.
 func TestShellParallelCommands(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	start := time.Now()
 	var wg sync.WaitGroup
@@ -151,11 +155,11 @@ func TestShellParallelCommands(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			runShell(t, e, fmt.Sprintf("sleep 1; export P%d=1", i))
+			runShell(t, e, fmt.Sprintf("sleep 2; export P%d=1", i))
 		}()
 	}
 	wg.Wait()
-	if d := time.Since(start); d > 2500*time.Millisecond {
+	if d := time.Since(start); d > 3900*time.Millisecond {
 		t.Fatal("commands ran one at a time:", d)
 	}
 	r := runShell(t, e, `printf %s "$P0$P1$P2$P3"`)
@@ -169,6 +173,7 @@ func TestShellParallelCommands(t *testing.T) {
 // they arrive, which the exit reports; the agent still gets at most 1 MiB of
 // each stream. A smaller output goes nowhere.
 func TestShellFullOutputFile(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	small := runShellFrame(t, e, `{"shellStreamArgs":{"command":"echo hi","fileOutputThresholdBytes":"100"}}`)
 	if small.exit.OutputLocation != nil {
@@ -196,6 +201,7 @@ func TestShellFullOutputFile(t *testing.T) {
 // If the full output cannot be saved, the agent is told on stderr, as on the
 // desktop, and the exit has no output location.
 func TestShellFullOutputFileFails(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	if err := os.WriteFile(filepath.Join(e.Root, "agent-tools"), nil, 0o600); err != nil {
 		t.Fatal(err)
@@ -210,7 +216,8 @@ func TestShellFullOutputFileFails(t *testing.T) {
 // Linux limits a single exec argument to 128 KiB; state and commands must not
 // be passed as arguments.
 func TestShellStateAndCommandsAboveArgumentLimit(t *testing.T) {
-	t.Setenv("SHELL", "/bin/bash")
+	t.Parallel()
+	setenv(t, "SHELL", "/bin/bash")
 	e := setup(t)
 	body := strings.Repeat(": padding; ", 16<<10) // about 176 KiB once saved
 	define, _ := json.Marshal(map[string]any{"shellStreamArgs": map[string]any{"command": "big_fn() { " + body + "printf fn-ok; }"}})
@@ -251,6 +258,7 @@ func TestShellStateAndCommandsAboveArgumentLimit(t *testing.T) {
 // Foreground commands run in their own session, detached from the CLI's
 // controlling terminal, so /dev/tty fails instead of stopping the command.
 func TestShellOwnSession(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	expectStdout(t, e, `awk '{print ($6 == $1) ? "leader" : "member"}' /proc/$$/stat`, "leader\n")
 }
@@ -258,6 +266,7 @@ func TestShellOwnSession(t *testing.T) {
 // Invalid output bytes become one U+FFFD per maximal invalid subsequence, as
 // Node's decoder writes them.
 func TestShellOutputReplacement(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	expectStdout(t, e, `printf 'a\377\376b\342\202c'`, "a��b�c")
 }
@@ -265,6 +274,7 @@ func TestShellOutputReplacement(t *testing.T) {
 // Like the desktop, a stream stops reaching the agent after 1 MiB; the
 // command still runs to its end.
 func TestShellOutputCap(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	r := runShell(t, e, `head -c 2000000 /dev/zero | tr '\0' a; echo done >&2`)
 	if len(r.stdout) > 1<<20 || len(r.stdout) == 0 || strings.Trim(r.stdout, "a") != "" || r.stderr != "done\n" || r.exit.Code != 0 {
@@ -276,6 +286,7 @@ func TestShellOutputCap(t *testing.T) {
 // with it, as on the desktop since 1.0.1 (Np), instead of leaving them to
 // hold its output open; an aborted one is killed as before.
 func TestShellKilledBySignalTakesItsJobs(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("/proc/self/stat"); err != nil {
 		t.Skip("needs /proc")
 	}

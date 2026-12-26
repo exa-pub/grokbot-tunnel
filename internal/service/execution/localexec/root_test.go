@@ -43,9 +43,9 @@ func download(t *testing.T, e *Executor, path string) (data, fileError string) {
 // user's profile.
 func newAt(t *testing.T, root string) *Executor {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ZDOTDIR", t.TempDir())
-	e, err := New(root, gate(entity.ModeAlways))
+	setenv(t, "HOME", t.TempDir())
+	setenv(t, "ZDOTDIR", t.TempDir())
+	e, err := NewEnv(root, gate(entity.ModeAlways), testEnv(t))
 	require.NoError(t, err)
 	t.Cleanup(func() { e.Close() })
 	return e
@@ -73,6 +73,7 @@ func readContent(t *testing.T, e *Executor, path string) string {
 // follow itself. Results name the path as requested. A symlink out of the
 // root is still refused.
 func TestSymlinksInsideRoot(t *testing.T) {
+	t.Parallel()
 	for _, viaLink := range []bool{false, true} {
 		t.Run(map[bool]string{false: "plain", true: "symlinkroot"}[viaLink], func(t *testing.T) {
 			base := t.TempDir()
@@ -146,6 +147,7 @@ func TestSymlinksInsideRoot(t *testing.T) {
 // every call (_5), the file tools follow a symlink root that is retargeted
 // (/srv/app/current -> releases/vN), as the shell does.
 func TestRootRetargeted(t *testing.T) {
+	t.Parallel()
 	base := t.TempDir()
 	for _, v := range []string{"v1", "v2"} {
 		require.NoError(t, os.MkdirAll(filepath.Join(base, "releases", v), 0o700))
@@ -182,6 +184,7 @@ func TestRootRetargeted(t *testing.T) {
 // fails to open it, and upload creates the root, like the desktop's
 // recursive mkdir.
 func TestRootRecreated(t *testing.T) {
+	t.Parallel()
 	dir := filepath.Join(t.TempDir(), "proj")
 	require.NoError(t, os.Mkdir(dir, 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "f"), []byte("old"), 0o600))
@@ -217,6 +220,7 @@ func TestRootRecreated(t *testing.T) {
 // L3-2: reads in parallel while the root is retargeted each read one
 // release or the other.
 func TestRootRetargetedConcurrently(t *testing.T) {
+	t.Parallel()
 	base := t.TempDir()
 	for _, v := range []string{"v1", "v2"} {
 		require.NoError(t, os.MkdirAll(filepath.Join(base, "releases", v), 0o700))
@@ -284,9 +288,10 @@ func TestRootRetargetedConcurrently(t *testing.T) {
 // path. A home directory outside a narrower root is refused, where the
 // desktop's _5 checks the unexpanded path and reads it anyway.
 func TestFileToolsExpandHome(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	e := newAt(t, root)
-	t.Setenv("HOME", root)
+	setenv(t, "HOME", root)
 	require.NoError(t, os.MkdirAll(filepath.Join(root, "d"), 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(root, "d", "f.txt"), []byte("home"), 0o600))
 
@@ -316,7 +321,7 @@ func TestFileToolsExpandHome(t *testing.T) {
 
 	outside := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(outside, "secret"), []byte("secret"), 0o600))
-	t.Setenv("HOME", outside)
+	setenv(t, "HOME", outside)
 	assert.Equal(t, "throw: Path is outside the allowed local-exec root and was refused: ~/secret", readContent(t, e, "~/secret"))
 	_, fileError = download(t, e, "~/secret")
 	assert.Contains(t, fileError, "outside the allowed local-exec root")

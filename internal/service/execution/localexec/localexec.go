@@ -11,6 +11,7 @@ import (
 	"errors"
 	"path/filepath"
 
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/execstream"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/pathroot"
 	"github.com/exa-pub/grokbot-tunnel/internal/service/execution/localexec/shellsession"
@@ -49,8 +50,11 @@ type Executor struct {
 
 // New opens an executor rooted at root; like the desktop, symlinks in root
 // itself are kept.
-func New(root string, gate Gate) (*Executor, error) {
-	r, err := pathroot.Open(root)
+func New(root string, gate Gate) (*Executor, error) { return NewEnv(root, gate, environ.Process{}) }
+
+// NewEnv is New with the environment env instead of the process's.
+func NewEnv(root string, gate Gate, env environ.Env) (*Executor, error) {
+	r, err := pathroot.OpenEnv(root, env)
 	if err != nil {
 		return nil, err
 	}

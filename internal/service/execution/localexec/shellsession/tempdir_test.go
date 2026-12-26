@@ -48,7 +48,7 @@ func locked(t *testing.T, path string) bool {
 func TestTempDirRecreated(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("TMPDIR", tmp)
-	d, err := newTempDir()
+	d, err := newTempDir(os.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -177,8 +177,8 @@ func TestTempDirCreateRacesRemoveStale(t *testing.T) {
 		wg.Wait()
 	}()
 	for range 200 {
-		d := &tempDir{}
-		if err := d.create(tmp); err != nil {
+		d := &tempDir{tmp: tmp}
+		if err := d.create(); err != nil {
 			t.Fatal(err)
 		}
 		removeStale(tmp)
@@ -196,7 +196,7 @@ func TestTempDirCreateRacesRemoveStale(t *testing.T) {
 func TestTempDirUnusable(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "missing")
 	t.Setenv("TMPDIR", missing)
-	_, err := newTempDir()
+	_, err := newTempDir(os.TempDir())
 	if err == nil || !strings.Contains(err.Error(), "create the shell's temporary directory in "+missing+" (set TMPDIR to a writable directory)") {
 		t.Fatal(err)
 	}

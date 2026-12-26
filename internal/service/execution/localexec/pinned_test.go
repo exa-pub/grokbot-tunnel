@@ -9,6 +9,7 @@ import (
 	_ "image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -90,6 +91,7 @@ func shellEvents(frames []pinnedFrame) []*agentv1.ShellStream {
 // os.Root refuses, is refused in the same words; ≠: the desktop would follow
 // it (stricter on purpose, rnd-v2/SUMMARY.md).
 func TestPinnedRootEscape(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	require.NoError(t, os.Symlink(t.TempDir(), filepath.Join(e.Root, "escape")))
 	gone := filepath.Join(t.TempDir(), "gone")
@@ -145,6 +147,7 @@ func TestPinnedRootEscape(t *testing.T) {
 // Invariant 20 (D4, aligned with the desktop): a shell or background command
 // runs in any existing directory, also outside Root.
 func TestPinnedShellCwdOutsideRoot(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	events := shellEvents(pinnedExec(t, e, `{"shellStreamArgs":{"command":"pwd","workingDirectory":"/"}}`))
 	require.GreaterOrEqual(t, len(events), 3)
@@ -162,9 +165,10 @@ func TestPinnedShellCwdOutsideRoot(t *testing.T) {
 // missing directory or a file was replaced by Root before the command ran,
 // so the state is that of Root, "exists".
 func TestPinnedCwdState(t *testing.T) {
+	t.Parallel()
 	broken := filepath.Join(t.TempDir(), "bash")
 	require.NoError(t, os.WriteFile(broken, []byte("\x00not a program"), 0o700))
-	t.Setenv("SHELL", broken)
+	setenv(t, "SHELL", broken)
 	e := setup(t)
 	require.NoError(t, os.WriteFile(filepath.Join(e.Root, "file"), nil, 0o600))
 	for msg, want := range map[string]string{
@@ -190,9 +194,10 @@ func TestPinnedCwdState(t *testing.T) {
 // line of a JavaScript stack, "Error: <message>" (or the error's own, see
 // TestPinnedRootEscape); the "    at ..." frames have no counterpart here.
 func TestPinnedToolThrowStackTrace(t *testing.T) {
+	t.Parallel()
 	broken := filepath.Join(t.TempDir(), "bash")
 	require.NoError(t, os.WriteFile(broken, []byte("\x00not a program"), 0o700))
-	t.Setenv("SHELL", broken)
+	setenv(t, "SHELL", broken)
 	e := setup(t)
 	frames := pinnedExec(t, e, `{"backgroundShellSpawnArgs":{"command":"pwd"}}`)
 	throw := frames[len(frames)-1].control.GetThrow()
@@ -203,6 +208,7 @@ func TestPinnedToolThrowStackTrace(t *testing.T) {
 // Invariant 19. A missing foreground working directory is reported on stderr
 // before start, and the command runs in Root.
 func TestPinnedForegroundMissingCwd(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	events := shellEvents(pinnedExec(t, e, `{"shellStreamArgs":{"command":"pwd","workingDirectory":"nope"}}`))
 	require.GreaterOrEqual(t, len(events), 3)
@@ -336,6 +342,7 @@ func TestPinnedShellTimeouts(t *testing.T) {
 // and no command, and exit carries an abort reason only when aborted, and
 // the execution time in milliseconds (S7).
 func TestPinnedShellStartAndExit(t *testing.T) {
+	t.Parallel()
 	events := shellEvents(pinnedExec(t, setup(t), `{"shellStreamArgs":{"command":"sleep 0.2"}}`))
 	start := events[0].GetStart()
 	require.NotNil(t, start)
@@ -355,6 +362,7 @@ func TestPinnedShellStartAndExit(t *testing.T) {
 // cwd that no longer exists gives start, the desktop's stderr and exit 1 with
 // that cwd; the command does not run.
 func TestPinnedShellGoneCwd(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	gone := filepath.Join(e.Root, "gone")
 	pinnedExec(t, e, `{"shellStreamArgs":{"command":"mkdir gone && cd gone && rmdir ../gone"}}`)
@@ -377,6 +385,7 @@ func TestPinnedShellGoneCwd(t *testing.T) {
 // them a pipe, so "read" there waits for input that the agent cannot send
 // on local-exec. EOF at once is kept on purpose.
 func TestPinnedBackgroundStdin(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	events := shellEvents(pinnedExec(t, e, `{"shellStreamArgs":{"command":"read x; echo rc=$?","timeout":5000,"timeoutBehavior":"TIMEOUT_BEHAVIOR_BACKGROUND"}}`))
 	require.GreaterOrEqual(t, len(events), 2)
@@ -387,6 +396,7 @@ func TestPinnedBackgroundStdin(t *testing.T) {
 // D9: the desktop's read answers for a blank path, a name of blanks in the
 // root since 1.0.1, and its text for a binary file.
 func TestPinnedReadTexts(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	frames := pinnedExec(t, e, `{"readArgs":{"path":"  "}}`)
 	require.NotEmpty(t, frames)
@@ -403,6 +413,7 @@ func TestPinnedReadTexts(t *testing.T) {
 // Like the desktop, an aborted command reports the session's cwd, not the
 // directory it ran in.
 func TestPinnedAbortedExitCwd(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	dir := t.TempDir()
 	events := shellEvents(pinnedExec(t, e, `{"shellStreamArgs":{"command":"sleep 5","timeout":100,"workingDirectory":"`+dir+`"}}`))
@@ -415,6 +426,7 @@ func TestPinnedAbortedExitCwd(t *testing.T) {
 // Like the desktop, an aborted command gets SIGTERM first and SIGKILL a
 // second later.
 func TestPinnedAbortSignals(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	start := time.Now()
 	events := shellEvents(pinnedExec(t, e, `{"shellStreamArgs":{"command":"trap 'echo term; trap - TERM' TERM; while :; do sleep 0.05; done","timeout":200}}`))
@@ -458,6 +470,7 @@ func TestPinnedReadLargeWebP(t *testing.T) {
 	e := setup(t)
 	require.NoError(t, os.WriteFile(filepath.Join(e.Root, "large.webp"), largeWebP(t, false, 2000, 1500), 0o600))
 	frames := pinnedExec(t, e, `{"readArgs":{"path":"large.webp"}}`)
+	frames = slices.DeleteFunc(frames, func(f pinnedFrame) bool { return f.control.GetHeartbeat() != nil }) // on a slow machine
 	require.NotEmpty(t, frames)
 	data := frames[0].client.GetReadResult().GetSuccess().GetData()
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
@@ -476,15 +489,16 @@ func TestPinnedReadLargeWebP(t *testing.T) {
 // in file paths are expanded and the expanded path is checked against Root,
 // for read, ls, upload and download alike.
 func TestPinnedHomeInFilePaths(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	e := newAt(t, root)
 	outside := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(outside, "secret"), []byte("secret"), 0o600))
-	t.Setenv("HOME", outside)
+	setenv(t, "HOME", outside)
 	text, _ := requireThrow(t, pinnedExec(t, e, `{"readArgs":{"path":"~/secret"}}`))
 	assert.Equal(t, "Path is outside the allowed local-exec root and was refused: ~/secret", text)
 
-	t.Setenv("HOME", root)
+	setenv(t, "HOME", root)
 	for _, f := range collect(t, e, uploadFrame("~/f", []byte("x"))) {
 		require.Nil(t, f.GetFileError())
 	}

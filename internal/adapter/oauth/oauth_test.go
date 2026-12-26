@@ -43,6 +43,7 @@ func TestPoll(t *testing.T) {
 }
 
 func TestPollInvalidBaseURL(t *testing.T) {
+	fastPoll(t)
 	const secret = "s3cr3t-verifier"
 	_, err := Poll(context.Background(), http.DefaultClient, "http://bad host", Login{UUID: "u", Verifier: secret})
 	if err == nil || strings.Contains(err.Error(), secret) {

@@ -30,7 +30,8 @@ func eachShell(t *testing.T, f func(t *testing.T, home string)) {
 	}
 	for name, path := range shells {
 		t.Run(name, func(t *testing.T) {
-			t.Setenv("SHELL", path)
+			t.Parallel()
+			setenv(t, "SHELL", path)
 			f(t, t.TempDir())
 		})
 	}
@@ -76,6 +77,7 @@ func expectStdout(t *testing.T, e *Executor, command, want string) shellResult {
 
 // A command must not be able to redirect the state dump into its output.
 func TestShellStateDoesNotLeakIntoOutput(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		r := expectStdout(t, e, "export SECRET_TOKEN=abc; exec 3>&1 4>&1 5>&1; echo hi", "hi\n")
@@ -100,6 +102,7 @@ func TestShellStateDoesNotLeakIntoOutput(t *testing.T) {
 }
 
 func TestShellStateSurvivesCommandTrapsAndDescriptors(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		expectStdout(t, e, "trap 'echo mine' EXIT; export A=1", "mine\n")
@@ -110,6 +113,7 @@ func TestShellStateSurvivesCommandTrapsAndDescriptors(t *testing.T) {
 }
 
 func TestShellChildrenInheritNoStateDescriptors(t *testing.T) {
+	t.Parallel()
 	if _, err := os.Stat("/proc/self/fd"); err != nil {
 		t.Skip("needs /proc")
 	}
@@ -120,6 +124,7 @@ func TestShellChildrenInheritNoStateDescriptors(t *testing.T) {
 }
 
 func TestShellStateDropsVolatileSettings(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, "set -euo pipefail")
@@ -134,6 +139,7 @@ func TestShellStateDropsVolatileSettings(t *testing.T) {
 // accumulate or override the agent's. The profile's aliases are not kept: an
 // interactive alias such as rm -i would silently keep files.
 func TestShellProfileReadOnce(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		profile := `export PATH="/grok-profile:$PATH"; export EDITOR=vim; echo run >> "$HOME/count"` + "\n"
 		rc := "alias grok_alias='printf alias-ok'\nalias rm='rm -i'\ngrok_rc_fn() { printf fn-ok; }\n"
@@ -165,7 +171,7 @@ func startupFile(t *testing.T, home, script string) {
 	if err := os.WriteFile(startup, []byte(script+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("BASH_ENV", startup)
+	setenv(t, "BASH_ENV", startup)
 	if err := os.WriteFile(filepath.Join(home, ".zshenv"), []byte(". '"+startup+"'\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -176,6 +182,7 @@ func startupFile(t *testing.T, home, script string) {
 // 126; from then on the session passes commands as arguments, so the next
 // foreground and background commands run, with the state kept.
 func TestShellStartupFileClosingCommandDescriptor(t *testing.T) {
+	t.Parallel()
 	const text = "The command did not run: a shell startup file ($BASH_ENV or .zshenv) closed or replaced file " +
 		"descriptor 5, which carries the command. Run it again; this shell now passes commands as arguments.\n"
 	for name, script := range map[string]string{"closed": "exec 5<&-", "empty": "exec 5</dev/null", "write-only": `exec 5>"$HOME/startup.log"`} {
@@ -201,6 +208,7 @@ func TestShellStartupFileClosingCommandDescriptor(t *testing.T) {
 // Like the desktop, which skips the replay when it cannot read descriptor 3,
 // a startup file that closes it does not stop commands from running.
 func TestShellStartupFileClosingReplayDescriptor(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		startupFile(t, home, "exec 3<&-")
 		e := setupHome(t, home)
@@ -212,6 +220,7 @@ func TestShellStartupFileClosingReplayDescriptor(t *testing.T) {
 // D4: leaving Root with cd is kept, like on the desktop; the next command
 // starts there with the rest of the state.
 func TestShellCwdOutsideRootKeepsState(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		r := runShell(t, e, "export KEPT=1; cd /")
@@ -226,6 +235,7 @@ func TestShellCwdOutsideRootKeepsState(t *testing.T) {
 // next command without a working directory does not run and exits with 1;
 // one with a working directory runs there.
 func TestShellRemovedCwdKept(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		gone := filepath.Join(e.Root, "gone")
@@ -262,6 +272,7 @@ func TestShellRemovedCwdKept(t *testing.T) {
 // A variable above the kernel's 128 KiB limit for a single string makes
 // execve fail with E2BIG.
 func TestShellKeepsEnvWhenDumpFails(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		expectStdout(t, e, "export GROK_KEEP=1", "")
@@ -275,6 +286,7 @@ func TestShellKeepsEnvWhenDumpFails(t *testing.T) {
 
 // Like the desktop, a state above the old 1 MiB limit is kept.
 func TestShellLargeStateKept(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, `for i in 1 2 3 4 5 6 7 8 9 10 11 12; do export GROK_LARGE_$i="$(printf '%0100000d' $i)"; done; export GROK_SMALL=1`)
@@ -283,6 +295,7 @@ func TestShellLargeStateKept(t *testing.T) {
 }
 
 func TestShellOptionsAndFunctionsPersist(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		expectStdout(t, e, "set -o noclobber; alias grok_a='printf a'; grok_f() { printf f; }", "")
@@ -296,6 +309,7 @@ func TestShellOptionsAndFunctionsPersist(t *testing.T) {
 // Aliases a command defines work in the commands after it, as on the
 // desktop, until a command removes them.
 func TestShellAliasesPersist(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, `alias grok_a='printf "%s|" one'; alias grok_q="printf '%s|' \"it's\""`)
@@ -314,6 +328,7 @@ func TestShellAliasesPersist(t *testing.T) {
 // An alias of a word the scripts around a command use changes neither the
 // state saved after the command nor the one its EXIT trap saves.
 func TestShellAliasesDoNotReachStateDump(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		const aliases = "alias builtin=false printf=false test=false set=false eval=false; "
@@ -326,6 +341,7 @@ func TestShellAliasesDoNotReachStateDump(t *testing.T) {
 
 // Aliases of a startup file are not those of the session.
 func TestShellStartupFileAliasesRemoved(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		startupFile(t, home, "shopt -s expand_aliases 2>/dev/null; alias grok_env='printf env'; alias printf=false")
 		e := setupHome(t, home)
@@ -335,12 +351,13 @@ func TestShellStartupFileAliasesRemoved(t *testing.T) {
 
 // The command text is not left in the positional parameters.
 func TestShellCommandHasNoPositionalParameters(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		expectStdout(t, e, `echo "$#|${1:-none}"; for arg; do echo "arg $arg"; done`, "0|none\n")
 		expectStdout(t, e, "set -u; echo \"${1-unset}\"", "unset\n")
 	})
-	t.Setenv("SHELL", "/bin/bash")
+	setenv(t, "SHELL", "/bin/bash")
 	e := setup(t)
 	// eval reports the command's own line numbers.
 	expectStdout(t, e, "echo $LINENO\necho $LINENO", "1\n2\n")
@@ -348,6 +365,7 @@ func TestShellCommandHasNoPositionalParameters(t *testing.T) {
 
 // xtrace and verbose would trace the replay of every later command.
 func TestShellTracingNotCarriedOver(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, "grok_f() { :; }; set -xv")
@@ -361,6 +379,7 @@ func TestShellTracingNotCarriedOver(t *testing.T) {
 // A command that ends the shell itself, as with set -e, still keeps its
 // state through the EXIT trap. Without any snapshot the previous state stays.
 func TestShellStateSavedWhenCommandExits(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		sub := filepath.Join(e.Root, "sub")
@@ -389,8 +408,9 @@ func TestShellStateSavedWhenCommandExits(t *testing.T) {
 // Reading the profile does not hold up a canceled command; the profile still
 // applies to the next one.
 func TestShellInitHonorsCancellation(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
-		profile := "sleep 1; export FROM_PROFILE=1\n"
+		profile := "sleep 3; export FROM_PROFILE=1\n"
 		for _, name := range []string{".bash_profile", ".zprofile"} {
 			if err := os.WriteFile(filepath.Join(home, name), []byte(profile), 0o600); err != nil {
 				t.Fatal(err)
@@ -405,7 +425,7 @@ func TestShellInitHonorsCancellation(t *testing.T) {
 			start := time.Now()
 			err := e.Handle(ctx, execFrame(command), false, func(*aiserverv1.GrokBotUserComputerResponseFrame) error { return nil })
 			cancel()
-			if err != nil || time.Since(start) > 500*time.Millisecond {
+			if err != nil || time.Since(start) > 2*time.Second {
 				t.Fatal(err, time.Since(start))
 			}
 		}
@@ -416,6 +436,7 @@ func TestShellInitHonorsCancellation(t *testing.T) {
 // noclobber is kept between commands; the EXIT trap still overwrites its
 // fallback file.
 func TestShellStateSavedUnderNoclobber(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, "set -o noclobber")
@@ -430,6 +451,7 @@ func TestShellStateSavedUnderNoclobber(t *testing.T) {
 // "set -a", which is kept between commands, does not carry the scripts'
 // variables over, which would disable the EXIT trap.
 func TestShellAllexportKeepsScriptVariablesOut(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, "set -a")
@@ -441,6 +463,7 @@ func TestShellAllexportKeepsScriptVariablesOut(t *testing.T) {
 // Like the desktop's session, which is cloned into the root, the first
 // command starts in the root even if the profile changes directory.
 func TestShellProfileCdIgnored(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		for _, name := range []string{".bash_profile", ".zprofile"} {
 			if err := os.WriteFile(filepath.Join(home, name), []byte("cd /; export FROM_PROFILE=1\n"), 0o600); err != nil {
@@ -456,6 +479,7 @@ func TestShellProfileCdIgnored(t *testing.T) {
 // CURSOR_CONVERSATION_ID and CURSOR_REQUEST_ID; the latter are not carried
 // over, nor are proxy settings, as in the desktop's dump.
 func TestShellRequestEnvAndScopedVariables(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		msg := `{"shellStreamArgs":{"command":"printf '%s|%s|%s' \"$AGENT_TRANSCRIPTS\" \"$CURSOR_CONVERSATION_ID\" \"$CURSOR_REQUEST_ID\"; ` +
@@ -476,6 +500,7 @@ func TestShellRequestEnvAndScopedVariables(t *testing.T) {
 // Like the desktop, the exit reports the session's cwd: a command that ran
 // elsewhere and left no state does not change it.
 func TestShellExitCwdWithoutState(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	b, _ := json.Marshal(map[string]any{"shellStreamArgs": map[string]any{"command": "exec true", "workingDirectory": t.TempDir()}})
 	if r := runShellFrame(t, e, string(b)); r.exit.Cwd != e.Root {
@@ -486,6 +511,7 @@ func TestShellExitCwdWithoutState(t *testing.T) {
 // Like the desktop's ilt, a working directory of only whitespace is the
 // session's cwd.
 func TestShellBlankWorkingDirectory(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	runShell(t, e, "mkdir sub && cd sub")
 	r := runShellFrame(t, e, `{"shellStreamArgs":{"command":"pwd","workingDirectory":"  "}}`)
@@ -499,7 +525,7 @@ func TestShellBlankWorkingDirectory(t *testing.T) {
 func shellTemp(t *testing.T) string {
 	t.Helper()
 	tmp := t.TempDir()
-	t.Setenv("TMPDIR", tmp)
+	setenv(t, "TMPDIR", tmp)
 	return tmp
 }
 
@@ -521,6 +547,7 @@ func tempEntries(t *testing.T, dir string) []string {
 // stay in $TMPDIR: they live in a private directory that Close removes, so
 // the EXIT trap of a shell that exits later writes nothing.
 func TestShellStateFilesRemovedOnClose(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		tmp := shellTemp(t)
 		e := setupHome(t, home)
@@ -552,6 +579,7 @@ func TestShellStateFilesRemovedOnClose(t *testing.T) {
 // snapshots of older versions that no process has open; it keeps the
 // directories that executors hold locked.
 func TestShellStaleStateFilesRemoved(t *testing.T) {
+	t.Parallel()
 	tmp := shellTemp(t)
 	stale := []string{
 		"grok-shell-state-123",
@@ -651,6 +679,7 @@ func privateDir(t *testing.T, tmp string) string {
 // command, and foreground and background commands keep working with the
 // state kept. Commands do not inherit the descriptor of its lock.
 func TestShellPrivateDirRecreated(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		tmp := shellTemp(t)
 		e := setupHome(t, home)
@@ -690,6 +719,7 @@ func TestShellPrivateDirRecreated(t *testing.T) {
 // but skips a locked directory (tmpfiles.d(5)), keeps the private directory
 // of an idle executor.
 func TestShellPrivateDirSurvivesTmpfiles(t *testing.T) {
+	t.Parallel()
 	tmpfiles, err := exec.LookPath("systemd-tmpfiles")
 	if err != nil {
 		t.Skip("needs systemd-tmpfiles")
@@ -725,22 +755,16 @@ func TestShellPrivateDirSurvivesTmpfiles(t *testing.T) {
 // that runs it. An exported SHELLOPTS does not carry nounset and pipefail
 // into later shells.
 func TestShellStartupVariablesNotUsedByLaterShells(t *testing.T) {
-	unsetenv := func(t *testing.T, key string) {
-		t.Helper()
-		t.Setenv(key, "")
-		if err := os.Unsetenv(key); err != nil {
-			t.Fatal(err)
-		}
-	}
+	t.Parallel()
 	t.Run("SHELLOPTS", func(t *testing.T) {
-		t.Setenv("SHELL", "/bin/bash")
+		setenv(t, "SHELL", "/bin/bash")
 		e := setup(t)
 		expectStdout(t, e, "set -u -o pipefail; export SHELLOPTS BASHOPTS; echo ok", "ok\n")
 		expectStdout(t, e, `false | true; echo "pipe=$? x=$UNDEFINED_VAR"; case :$SHELLOPTS: in *:pipefail:*|*:nounset:*) echo kept;; esac`, "pipe=0 x=\n")
 	})
 	t.Run("BASH_ENV", func(t *testing.T) {
-		t.Setenv("SHELL", "/bin/bash")
-		unsetenv(t, "BASH_ENV")
+		setenv(t, "SHELL", "/bin/bash")
+		testEnv(t).Unset("BASH_ENV")
 		home := t.TempDir()
 		rc := filepath.Join(home, "it's rc.sh")
 		if err := os.WriteFile(rc, []byte("echo sourced\n"), 0o600); err != nil {
@@ -750,7 +774,7 @@ func TestShellStartupVariablesNotUsedByLaterShells(t *testing.T) {
 		expectStdout(t, e, `export BASH_ENV="$HOME/it's rc.sh"; echo set`, "set\n")
 		expectStdout(t, e, `printf '%s\n' "$BASH_ENV"; bash -c 'echo child'`, rc+"\nsourced\nchild\n")
 		expectStdout(t, e, "unset BASH_ENV; echo unset", "unset\n")
-		t.Setenv("BASH_ENV", rc) // the CLI's own runs in every shell
+		setenv(t, "BASH_ENV", rc) // the CLI's own runs in every shell
 		expectStdout(t, e, `printf '%s\n' "${BASH_ENV-none}"`, "sourced\nnone\n")
 	})
 	zsh, err := exec.LookPath("zsh")
@@ -767,7 +791,7 @@ func TestShellStartupVariablesNotUsedByLaterShells(t *testing.T) {
 		return dir
 	}
 	t.Run("ZDOTDIR", func(t *testing.T) {
-		t.Setenv("SHELL", zsh)
+		setenv(t, "SHELL", zsh)
 		e := setup(t)
 		dir := fake(t)
 		expectStdout(t, e, "export ZDOTDIR='"+dir+"'; echo set", "set\n")
@@ -775,9 +799,9 @@ func TestShellStartupVariablesNotUsedByLaterShells(t *testing.T) {
 		expectStdout(t, e, `zsh -c 'echo child'`, "FAKE-ZSHENV\nchild\n")
 	})
 	t.Run("HOME", func(t *testing.T) {
-		t.Setenv("SHELL", zsh)
+		setenv(t, "SHELL", zsh)
 		e := setup(t)
-		unsetenv(t, "ZDOTDIR")
+		testEnv(t).Unset("ZDOTDIR")
 		dir := fake(t)
 		expectStdout(t, e, "export HOME='"+dir+"'; echo set", "set\n")
 		expectStdout(t, e, `printf '%s\n' "$HOME" ~`, dir+"\n"+dir+"\n")
@@ -787,6 +811,7 @@ func TestShellStartupVariablesNotUsedByLaterShells(t *testing.T) {
 // S3-2: an exported IFS is restored, as the desktop's replay of "export -p"
 // does; bash and zsh do not take it from the environment.
 func TestShellExportedIFSRestored(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		expectStdout(t, e, "export IFS=:; echo set", "set\n")
@@ -797,8 +822,9 @@ func TestShellExportedIFSRestored(t *testing.T) {
 // Like the desktop since 1.0.1, every command runs without Node's module
 // compile cache, whatever the environment or an earlier command set.
 func TestShellDisablesNodeCompileCache(t *testing.T) {
-	t.Setenv("NODE_COMPILE_CACHE", "/tmp/cache")
-	t.Setenv("NODE_DISABLE_COMPILE_CACHE", "")
+	t.Parallel()
+	setenv(t, "NODE_COMPILE_CACHE", "/tmp/cache")
+	setenv(t, "NODE_DISABLE_COMPILE_CACHE", "")
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		want := "1:unset"

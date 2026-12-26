@@ -1,36 +1,45 @@
 package shellsession
 
 import (
-	"os"
 	"os/exec"
 	"strings"
+
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 )
 
 // shell is the shell that runs commands, bash or zsh.
 type shell struct {
 	path string
 	zsh  bool
+	env  environ.Env // the CLI's environment; nil is the process's
+}
+
+func (s shell) cliEnv() environ.Env {
+	if s.env == nil {
+		return environ.Process{}
+	}
+	return s.env
 }
 
 // userShell picks the shell like the desktop's kpe: zsh if $SHELL mentions
 // zsh, else bash if it mentions bash, each run as $SHELL; else zsh, else bash
 // from PATH. PowerShell, which the desktop would pick for a $SHELL mentioning
 // it, is not supported.
-func userShell() shell {
-	name := os.Getenv("SHELL")
+func userShell(env environ.Env) shell {
+	name := environ.Get(env, "SHELL")
 	switch {
 	case strings.Contains(name, "zsh"):
-		return shell{path: name, zsh: true}
+		return shell{path: name, zsh: true, env: env}
 	case strings.Contains(name, "bash"):
-		return shell{path: name}
+		return shell{path: name, env: env}
 	}
 	if path, err := exec.LookPath("zsh"); err == nil {
-		return shell{path: path, zsh: true}
+		return shell{path: path, zsh: true, env: env}
 	}
 	if path, err := exec.LookPath("bash"); err == nil {
-		return shell{path: path}
+		return shell{path: path, env: env}
 	}
-	return shell{path: "/bin/bash"}
+	return shell{path: "/bin/bash", env: env}
 }
 
 // args runs script with the glob extensions the desktop enables; name is $0

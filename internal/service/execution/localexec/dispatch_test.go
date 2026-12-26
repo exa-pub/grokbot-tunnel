@@ -49,6 +49,7 @@ func controlMessage(t *testing.T, f *aiserverv1.GrokBotUserComputerResponseFrame
 }
 
 func TestLifecycleBranches(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	os.WriteFile(filepath.Join(e.Root, "data"), []byte("ok"), 0600)
 	first := collect(t, e, execFrame(`{"id":999,"execId":"external","readArgs":{"path":"data"}}`))
@@ -85,6 +86,7 @@ func TestLifecycleBranches(t *testing.T) {
 	}
 }
 func TestShellStateCwdAndUTF8(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	os.Mkdir(filepath.Join(e.Root, "child"), 0700)
 	first := collect(t, e, execFrame(`{"shellStreamArgs":{"command":"export GROK_TEST_PERSIST=hello; cd child"}}`))
@@ -103,6 +105,7 @@ func TestShellStateCwdAndUTF8(t *testing.T) {
 	}
 }
 func TestExecHeartbeatAndTerminalOrder(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	var frames []*aiserverv1.GrokBotUserComputerResponseFrame
 	var mu sync.Mutex
@@ -127,6 +130,7 @@ func TestExecHeartbeatAndTerminalOrder(t *testing.T) {
 }
 
 func TestReadTypedErrorsEncodingAndEscapedLimit(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	os.Mkdir(filepath.Join(e.Root, "dir"), 0700)
 	frames := collect(t, e, execFrame(`{"readArgs":{"path":"dir"}}`))
@@ -148,6 +152,7 @@ func TestReadTypedErrorsEncodingAndEscapedLimit(t *testing.T) {
 
 // Like the desktop's, ls fills no TerminalMetadata for terminal files.
 func TestListingTimeoutAndTerminalMetadata(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	frames := collect(t, e, execFrame(`{"lsArgs":{"path":".","timeoutMs":0}}`))
 	if clientMessages(t, frames)[0].GetLsResult().GetTimeout() == nil {
@@ -162,7 +167,8 @@ func TestListingTimeoutAndTerminalMetadata(t *testing.T) {
 }
 
 func TestShellOptionsPersist(t *testing.T) {
-	t.Setenv("SHELL", "/bin/bash")
+	t.Parallel()
+	setenv(t, "SHELL", "/bin/bash")
 	e := setup(t)
 	collect(t, e, execFrame(`{"shellStreamArgs":{"command":"set -o noclobber; shopt -s nullglob"}}`))
 	frames := collect(t, e, execFrame(`{"shellStreamArgs":{"command":"if [[ -o noclobber ]] && shopt -q nullglob; then printf options-ok; fi"}}`))
@@ -182,7 +188,8 @@ func TestShellOptionsPersist(t *testing.T) {
 // run: neither has one. The start event names the policy, the refusal
 // follows, and a background command leaves a terminal file that says why.
 func TestShellSandboxRefused(t *testing.T) {
-	t.Setenv("SHELL", "/bin/bash")
+	t.Parallel()
+	setenv(t, "SHELL", "/bin/bash")
 	e := setup(t)
 	const policy = `{"type":"TYPE_WORKSPACE_READONLY","networkAccess":false}`
 	frames := collect(t, e, execFrame(`{"shellStreamArgs":{"command":"echo ran > ran.txt","requestedSandboxPolicy":`+policy+`}}`))
@@ -242,7 +249,8 @@ func TestShellSandboxRefused(t *testing.T) {
 // refused before anything of it starts, and so is a background command,
 // which leaves no terminal file.
 func TestShellDenylist(t *testing.T) {
-	t.Setenv("SHELL", "/bin/bash")
+	t.Parallel()
+	setenv(t, "SHELL", "/bin/bash")
 	e := setup(t)
 	frames := collect(t, e, execFrame(`{"shellStreamArgs":{"command":"echo ok > ran.txt; r\\m -f x","adminCommandDenylist":["rm"]}}`))
 	messages := clientMessages(t, frames)
@@ -273,7 +281,8 @@ func TestShellDenylist(t *testing.T) {
 }
 
 func TestShellFunctionsAndAliasesPersist(t *testing.T) {
-	t.Setenv("SHELL", "/bin/bash")
+	t.Parallel()
+	setenv(t, "SHELL", "/bin/bash")
 	e := setup(t)
 	collect(t, e, execFrame(`{"shellStreamArgs":{"command":"alias grok_hi='printf alias-ok'; grok_fn() { printf function-ok; }"}}`))
 	frames := collect(t, e, execFrame(`{"shellStreamArgs":{"command":"grok_hi 2>/dev/null || printf no-alias; printf '|'; grok_fn"}}`))
@@ -293,6 +302,7 @@ func TestShellFunctionsAndAliasesPersist(t *testing.T) {
 // check, a check that ended with the cancellation closes the request with
 // streamClose{0} instead of throwing; a refusal still throws.
 func TestGateCanceledClosesRequest(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	e.gate = func(ctx context.Context, _ string, _, _ bool) error {
@@ -325,6 +335,7 @@ func TestGateCanceledClosesRequest(t *testing.T) {
 // nothing more, its exit included, but the desktop's throw; so does one
 // stopped during the permission check. One that ended before is left alone.
 func TestComputerUseStopped(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	var mu sync.Mutex
 	var out []*aiserverv1.GrokBotUserComputerResponseFrame
@@ -393,6 +404,7 @@ func TestComputerUseStopped(t *testing.T) {
 // message that is a case of the desktop's message, by its JSON or protobuf
 // name.
 func TestExecCase(t *testing.T) {
+	t.Parallel()
 	for in, want := range map[string]string{
 		`{"id":1,"execId":"x","spanContext":{},"machineId":"m","acceptHookAdditionalContexts":true,"writeArgs":{}}`: "writeArgs",
 		`{"grep_args":{"pattern":"x"}}`:      "grepArgs",
@@ -413,6 +425,7 @@ func TestExecCase(t *testing.T) {
 // L5: the throw of an unsupported request carries the desktop's text for its
 // case, with cwd_state "unset" (L4), and no stack trace.
 func TestUnsupportedTexts(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	for in, want := range map[string]string{
 		`{"id":7,"execId":"e","grepArgs":{"pattern":"x"}}`: "No handler found for server message of type grepArgs",
@@ -445,6 +458,7 @@ func (p askingPrompter) Ask(_ context.Context, question string) (string, error) 
 // L13: like the desktop, which cannot describe an unsupported request, the
 // user is not asked about it: it is refused as not approved.
 func TestUnsupportedNotPrompted(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	e.gate = (&permission.Policy{Mode: entity.ModeAsk, Prompter: askingPrompter{t}}).Allow
 	out := collect(t, e, execFrame(`{"writeArgs":{"path":"x"}}`))
@@ -457,6 +471,7 @@ func TestUnsupportedNotPrompted(t *testing.T) {
 
 // L13: the prompts of transfers and discovery quote the server's strings.
 func TestParseQuotesTransferPaths(t *testing.T) {
+	t.Parallel()
 	for f, want := range map[*aiserverv1.GrokBotUserComputerRequestFrame]string{
 		{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_Upload{Upload: &aiserverv1.GrokBotUserComputerUpload{Path: "a b\n"}}}:                           `Write "a b\n"`,
 		{Frame: &aiserverv1.GrokBotUserComputerRequestFrame_Download{Download: &aiserverv1.GrokBotUserComputerDownload{Path: "a b"}}}:                       `Read "a b"`,
@@ -472,6 +487,7 @@ func TestParseQuotesTransferPaths(t *testing.T) {
 // be checked fails the request with Node's text and no cwd_state, instead of
 // running the command in Root; a missing one runs in Root with the warning.
 func TestShellCwdResolvedBeforeRun(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	out := collect(t, e, execFrame(`{"shellStreamArgs":{"command":"pwd","workingDirectory":" nope "}}`))
 	msgs := clientMessages(t, out)

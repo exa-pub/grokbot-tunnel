@@ -4,6 +4,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 )
 
 func TestParseSnapshotRejectsTruncated(t *testing.T) {
@@ -73,7 +75,8 @@ func TestUserShell(t *testing.T) {
 	} {
 		t.Setenv("SHELL", tc.shell)
 		t.Setenv("PATH", tc.path)
-		if got := userShell(); got != tc.want {
+		tc.want.env = environ.Process{}
+		if got := userShell(environ.Process{}); got != tc.want {
 			t.Errorf("SHELL=%q PATH=%q: %+v, want %+v", tc.shell, tc.path, got, tc.want)
 		}
 	}

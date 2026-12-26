@@ -113,7 +113,7 @@ func (st State) replayEnv(sh shell) string {
 	}
 	for _, key := range sh.startupEnv() {
 		value, saved := lookupEnv(st.env, key)
-		cli, ok := os.LookupEnv(key)
+		cli, ok := sh.cliEnv().Lookup(key)
 		switch {
 		case saved && (!ok || value != cli):
 			export(key, value)
@@ -134,11 +134,11 @@ func (st State) environ(sh shell, extra []string) []string {
 	env := st.env
 	var set, startup []string
 	if env == nil {
-		env = append(os.Environ(), plainEnv...) // later entries win
+		env = append(sh.cliEnv().Environ(), plainEnv...) // later entries win
 	} else {
 		startup = sh.startupEnv()
 		for _, key := range append([]string{"SHLVL"}, startup...) {
-			if value, ok := os.LookupEnv(key); ok {
+			if value, ok := sh.cliEnv().Lookup(key); ok {
 				set = append(set, key+"="+value)
 			}
 		}

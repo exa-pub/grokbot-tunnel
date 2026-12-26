@@ -15,6 +15,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 )
 
 // MaxFile is the largest file read or transferred.
@@ -66,6 +68,7 @@ func (e *RootError) Unwrap() error { return e.Err }
 // check.
 type Root struct {
 	dir string // absolute, with its symlinks kept
+	env environ.Env
 
 	mu  sync.Mutex
 	cur *snapshot // nil once closed
@@ -149,7 +152,11 @@ func (s *snapshot) release() {
 // Open opens dir as the root. Like the desktop, symlinks in dir itself are
 // kept: a path is checked lexically against dir, and only its realpath
 // against dir's.
-func Open(dir string) (*Root, error) {
+func Open(dir string) (*Root, error) { return OpenEnv(dir, environ.Process{}) }
+
+// OpenEnv is Open with the environment env, whose home directory "~" names
+// and which the shells below the root start with.
+func OpenEnv(dir string, env environ.Env) (*Root, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return nil, err
@@ -158,11 +165,14 @@ func Open(dir string) (*Root, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Root{dir: abs, cur: s}, nil
+	return &Root{dir: abs, env: env, cur: s}, nil
 }
 
 // Dir returns the absolute root directory, with its symlinks kept.
 func (r *Root) Dir() string { return r.dir }
+
+// Env returns the environment the root was opened with.
+func (r *Root) Env() environ.Env { return r.env }
 
 // Abs returns the absolute path of rel.
 func (r *Root) Abs(rel string) string { return filepath.Join(r.dir, rel) }
@@ -423,7 +433,7 @@ func (r *Root) inside(path string) (string, bool) {
 	if path == "" {
 		path = "."
 	}
-	path = expandHome(path)
+	path = r.expandHome(path)
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(r.dir, path)
 	}

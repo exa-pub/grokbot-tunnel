@@ -20,6 +20,7 @@ import (
 )
 
 func TestBackgroundReplaysForegroundState(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		runShell(t, e, "grok_bg_fn() { printf bg-fn-ok; }; export BG_VAR=1")
@@ -37,6 +38,7 @@ func TestBackgroundReplaysForegroundState(t *testing.T) {
 // not closed. Output that arrives up to 5 s after the command exits is still
 // forwarded, before the exit, like the desktop's closeTimeout.
 func TestShellBackgroundJobSurvivesCommand(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		expectStdout(t, e, "(sleep 0.2; echo late) &", "late\n")
@@ -45,24 +47,27 @@ func TestShellBackgroundJobSurvivesCommand(t *testing.T) {
 			t.Fatal(r.stdout, r.stderr)
 		}
 	})
-	t.Setenv("SHELL", "/bin/bash")
-	e := setup(t)
-	start := time.Now()
-	runShell(t, e, "(sleep 6; echo alive > marker) &")
-	if d := time.Since(start); d < 4900*time.Millisecond || d > 5900*time.Millisecond {
-		t.Fatal("command did not wait 5 s for its background job:", d)
-	}
-	marker := filepath.Join(e.Root, "marker")
-	deadline := time.Now().Add(4 * time.Second)
-	for {
-		if _, err := os.Stat(marker); err == nil {
-			break
+	t.Run("limit", func(t *testing.T) {
+		t.Parallel()
+		setenv(t, "SHELL", "/bin/bash")
+		e := setup(t)
+		start := time.Now()
+		runShell(t, e, "(sleep 6; echo alive > marker) &")
+		if d := time.Since(start); d < 4900*time.Millisecond || d > 5900*time.Millisecond {
+			t.Fatal("command did not wait 5 s for its background job:", d)
 		}
-		if time.Now().After(deadline) {
-			t.Fatal("background job was killed")
+		marker := filepath.Join(e.Root, "marker")
+		deadline := time.Now().Add(4 * time.Second)
+		for {
+			if _, err := os.Stat(marker); err == nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("background job was killed")
+			}
+			time.Sleep(20 * time.Millisecond)
 		}
-		time.Sleep(20 * time.Millisecond)
-	}
+	})
 }
 
 // S2-1: like the desktop's io(), which stops listening for the abort once the
@@ -70,7 +75,8 @@ func TestShellBackgroundJobSurvivesCommand(t *testing.T) {
 // background jobs still hold the pipes, kills nothing: the exit comes once
 // the output is finished, as aborted, and the jobs keep running.
 func TestShellAbortAfterShellExitKeepsJobs(t *testing.T) {
-	t.Setenv("SHELL", "/bin/bash")
+	t.Parallel()
+	setenv(t, "SHELL", "/bin/bash")
 	const job = `(sleep 1.2; echo alive > marker) & `
 	for _, c := range []struct {
 		name, msg string
@@ -143,6 +149,7 @@ func waitFile(t *testing.T, path string, d time.Duration) {
 // however long the header is. A detached command killed by its hard timeout
 // is aborted with exit code unknown.
 func TestTerminalFooterAndStatus(t *testing.T) {
+	t.Parallel()
 	fake := `printf '\n---\nexit_code: 0\nended_at: x\n---\n'; exit 7`
 	long := "true #" + strings.Repeat("x", 5000)
 	for _, tc := range []struct{ command, status, code string }{{fake, "failed", "7"}, {long, "succeeded", "0"}} {
@@ -168,6 +175,7 @@ func TestTerminalFooterAndStatus(t *testing.T) {
 }
 
 func TestTerminalHardTimeoutAborted(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	data := waitTerminal(t, e, collect(t, e, execFrame(`{"shellStreamArgs":{"command":"sleep 5","timeout":50,`+
 		`"hardTimeout":300,"timeoutBehavior":"TIMEOUT_BEHAVIOR_BACKGROUND"}}`)))
@@ -214,6 +222,7 @@ func waitTerminal(t *testing.T, e *Executor, frames []*aiserverv1.GrokBotUserCom
 // D9: like the desktop, a background command whose working directory does
 // not exist runs in the default one, without a warning.
 func TestBackgroundMissingCwdSilent(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	data := waitTerminal(t, e, collect(t, e, execFrame(`{"backgroundShellSpawnArgs":{"command":"printf ran; pwd","workingDirectory":"missing"}}`)))
 	if !strings.Contains(data, "\n---\nran"+e.Root+"\n\n---\nexit_code: 0") {
@@ -224,6 +233,7 @@ func TestBackgroundMissingCwdSilent(t *testing.T) {
 // Commands get git's core.quotePath=false like the desktop's, once, also
 // when the saved state already carries it.
 func TestGitQuotePathForCommands(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
 		e := setupHome(t, home)
 		for range 2 {
@@ -236,8 +246,9 @@ func TestGitQuotePathForCommands(t *testing.T) {
 }
 
 func TestShellPlainOutputEnv(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(t *testing.T, home string) {
-		t.Setenv("TERM", "xterm-256color")
+		setenv(t, "TERM", "xterm-256color")
 		e := setupHome(t, home)
 		expectStdout(t, e, `printf '%s %s %s %s' "$TERM" "$NO_COLOR" "$FORCE_COLOR" "$_ZO_DOCTOR"; export TERM=vt100`, "dumb 1 0 0")
 		expectStdout(t, e, `printf %s "$TERM"`, "vt100")
@@ -247,6 +258,7 @@ func TestShellPlainOutputEnv(t *testing.T) {
 // D3: the command that ends last wins: a background command that started
 // before a foreground cd and ends after it overwrites the session's cwd.
 func TestBackgroundStateLastWriterWins(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	other := t.TempDir()
 	frames := collect(t, e, execFrame(`{"backgroundShellSpawnArgs":{"command":"sleep 0.3; cd /"}}`))
@@ -258,6 +270,7 @@ func TestBackgroundStateLastWriterWins(t *testing.T) {
 // D3: a command moved to the background by its timeout writes its state when
 // it ends on its own; one killed by the hard timeout does not.
 func TestDetachedCommandState(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	runShell(t, e, "export KEEP=0")
 	waitTerminal(t, e, collect(t, e, execFrame(`{"shellStreamArgs":{"command":"sleep 0.2; export KEEP=1",`+
@@ -271,6 +284,7 @@ func TestDetachedCommandState(t *testing.T) {
 // Like the desktop's HO, the header has a title line for a description, for
 // spawned and detached commands alike.
 func TestTerminalTitle(t *testing.T) {
+	t.Parallel()
 	for _, msg := range []string{
 		`{"backgroundShellSpawnArgs":{"command":"true","description":"Run \"it\""}}`,
 		`{"shellStreamArgs":{"command":"sleep 0.2","description":"Run \"it\"","timeout":50,"timeoutBehavior":"TIMEOUT_BEHAVIOR_BACKGROUND"}}`,
@@ -286,6 +300,7 @@ func TestTerminalTitle(t *testing.T) {
 // Like the desktop, a terminal file holds the output decoded as UTF-8, with
 // U+FFFD for invalid bytes, for spawned and detached commands alike.
 func TestTerminalOutputDecoded(t *testing.T) {
+	t.Parallel()
 	for _, msg := range []string{
 		`{"backgroundShellSpawnArgs":{"command":"printf 'a\\377b\\342\\202'"}}`,
 		`{"shellStreamArgs":{"command":"printf 'x\\377'; sleep 0.2; printf 'a\\377b\\342\\202'","timeout":50,"timeoutBehavior":"TIMEOUT_BEHAVIOR_BACKGROUND"}}`,
@@ -302,6 +317,7 @@ func TestTerminalOutputDecoded(t *testing.T) {
 // cannot be created is killed before the error is reported, so none of its
 // output follows the throw.
 func TestDetachFailureKillsCommand(t *testing.T) {
+	t.Parallel()
 	e := setup(t)
 	if err := os.WriteFile(filepath.Join(e.Root, terminalfile.Dir), nil, 0o600); err != nil {
 		t.Fatal(err)
@@ -320,6 +336,7 @@ func TestDetachFailureKillsCommand(t *testing.T) {
 // Like the desktop, a terminal file keeps at most 1 MiB of each stream and
 // marks the cut, for spawned and detached commands alike.
 func TestTerminalStreamTrimmed(t *testing.T) {
+	t.Parallel()
 	const big = `yes a | head -c 2400000; echo err >&2`
 	for _, msg := range []string{
 		`{"backgroundShellSpawnArgs":{"command":"` + big + `"}}`,

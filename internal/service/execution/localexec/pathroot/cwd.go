@@ -12,6 +12,8 @@ import (
 
 	"golang.org/x/sys/unix"
 	"google.golang.org/protobuf/proto"
+
+	"github.com/exa-pub/grokbot-tunnel/internal/pkg/environ"
 )
 
 // cwdProbeTimeout bounds the stat of CwdState, like the desktop's (Iyr).
@@ -154,7 +156,7 @@ func (r *Root) expand(path string) string {
 	if p == "" {
 		return ""
 	}
-	p = expandHome(p)
+	p = r.expandHome(p)
 	if !filepath.IsAbs(p) {
 		p = filepath.Join(r.dir, p)
 	}
@@ -165,10 +167,10 @@ func (r *Root) expand(path string) string {
 // using it (Ir: Nye, l4t): "~" and "~/…" become the home directory, and a
 // file:// URL its path; a URL that names a host, which Node's fileURLToPath
 // refuses, and any other path stay as they are.
-func expandHome(p string) string {
+func (r *Root) expandHome(p string) string {
 	switch {
 	case p == "~" || strings.HasPrefix(p, "~/"):
-		if home, err := os.UserHomeDir(); err == nil {
+		if home, ok := environ.HomeDir(r.env); ok {
 			return filepath.Join(home, strings.TrimPrefix(p, "~"))
 		}
 	case strings.HasPrefix(p, "file://"):
