@@ -60,8 +60,9 @@ type Running struct {
 	env    Env
 }
 
-// environ is the environment both clients run in: no more than a login
-// gives, so that neither sees a variable the other does not.
+// environ is the environment both clients run in: no more than a login over
+// SSH gives, so that neither sees a variable the other does not, and a
+// variable of the desktop's that its commands do not get, like SSH_CLIENT.
 func (e Env) environ(extra ...string) []string {
 	return append([]string{
 		"HOME=" + e.Home,
@@ -70,6 +71,9 @@ func (e Env) environ(extra ...string) []string {
 		"USER=tester",
 		"LOGNAME=tester",
 		"LANG=C.UTF-8",
+		"SSH_CLIENT=192.0.2.1 50000 22",
+		"SSH_CONNECTION=192.0.2.1 50000 192.0.2.2 22",
+		"CURSOR_PRIVATE_INFERENCE_CONFIG=compare",
 		marker + "=" + e.Run,
 	}, extra...)
 }

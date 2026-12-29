@@ -134,7 +134,7 @@ func (st State) environ(sh shell, extra []string) []string {
 	env := st.env
 	var set, startup []string
 	if env == nil {
-		env = append(sh.cliEnv().Environ(), plainEnv...) // later entries win
+		env = append(withoutHostEnv(sh.cliEnv().Environ()), plainEnv...) // later entries win
 	} else {
 		startup = sh.startupEnv()
 		for _, key := range append([]string{"SHLVL"}, startup...) {

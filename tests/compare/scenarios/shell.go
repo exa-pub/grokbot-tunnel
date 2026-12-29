@@ -343,9 +343,12 @@ var shell = []Scenario{
 		},
 	},
 	{
-		ID: "shell/hard-timeout", About: "a hard timeout ends the command",
+		// With a hard timeout the soft one is 0, so the command ends at once:
+		// it prints nothing, which would race with that, and has no child
+		// whose end bash could report.
+		ID: "shell/hard-timeout", About: "a command with only a hard timeout ends",
 		Steps: []Step{
-			Do(ShellArgs("r1", &agentv1.ShellArgs{Command: "echo start; sleep 30; echo late", HardTimeout: proto.Int32(1000)})),
+			Do(ShellArgs("r1", &agentv1.ShellArgs{Command: "exec sleep 30", HardTimeout: proto.Int32(1000)})),
 			Do(Shell("r2", "pgrep -f 'sleep 30' >/dev/null; echo rc=$?")),
 		},
 	},

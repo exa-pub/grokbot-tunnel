@@ -12,11 +12,17 @@ Supported encodings found in the bundles:
                | "#N"  -> N-th extra array element (class => message, enum object => enum)
                | "K,V" -> map<K, V> (K scalar code, V scalar code or #N)
         suffix "?" -> proto3 optional, "*" -> repeated; 4th token -> oneof name
-    - package comes from BASE's `static $p(){return PKGVAR}` where `var PKGVAR="agent.v1."`
+      Since 1.16 a descriptor without array elements is `static $="Name|h|k 5|7 m 8?"`, a field
+      without a number continues the count of the field before it, and a missing type is string.
+      A last token "=name" sets the JSON name.
+    - package comes from BASE's `static $p(){return PKGVAR}` (since 1.16 `static $p=PKGVAR`)
+      where `var PKGVAR="agent.v1."`
   * Compact enum descriptors:
         X=HELPER(RUNTIME,PKGVAR,"Name",[[0,"A"],[1,"B"]],FLAG)
+    HELPER is a name, or since 1.16 also `(0,NS.enumType)`.
     FLAG===1  -> proto value names are UPPER_SNAKE(Name local part)+"_"+given name
     otherwise -> proto value names are the given names verbatim
+    Since 1.16 the values are "A|B|5:C": numbers continue the count unless given.
   * Classic protobuf-es:  X.typeName="pkg.Name";X.fields=RT.util.newFieldList(()=>[{no:..},..])
     and RT.util.setEnumType(X,"pkg.Name",[{no:0,name:"A"},..])
   * Services: {typeName:"pkg.FooService",methods:{m:{name:"M",I:Req,O:Resp,kind:RT.Unary},..}}
@@ -146,6 +152,34 @@ class JSLit:
 METHOD_KINDS = {0: "Unary", 1: "ServerStreaming", 2: "ClientStreaming", 3: "BiDiStreaming"}
 
 
+def compact_field(seg, last_no):
+    """Splits a field segment into (number, name, type, modifier)."""
+    parts = seg.split(" ")
+    if len(parts) > 1 and parts[-1].startswith("="):
+        parts.pop()
+    no = int(parts.pop(0)) if parts[0][:1].isdigit() else last_no + 1
+    name = parts[0]
+    t = parts[1] if len(parts) > 1 else ""
+    mod = parts[2] if len(parts) > 2 else None
+    if t[-1:] in ("?", "*"):
+        t, mod = t[:-1], t[-1]
+    elif not t and name[-1] in "?*":
+        name, mod = name[:-1], name[-1]
+    return no, name, t or "9", mod
+
+
+def compact_enum(text):
+    """Parses "A|B|5:C" into [(number, name)]."""
+    out, no = [], 0
+    for seg in text.split("|") if text else []:
+        num, colon, name = seg.rpartition(":")
+        if colon:
+            no = int(num)
+        out.append((no, name))
+        no += 1
+    return out
+
+
 def parse_at(s, i):
     p = JSLit(s, i)
     return p.value(), p.i
@@ -201,7 +235,7 @@ def extract_bundle(path, schema):
         pkgvars[m.group(1)] = m.group(2)
 
     # class headers
-    hdr_re = re.compile(r"(?<![\w$.])(" + ID + r")=class(?: (" + ID + r"))? extends (" + ID + r")\{")
+    hdr_re = re.compile(r"(?<![\w$.])(" + ID + r")=class(?: (" + ID + r"))? extends (" + ID + r"(?:\." + ID + r")?)\{")
     headers = [(m.start(), m.group(1), m.group(3), m.group(2)) for m in hdr_re.finditer(src)]
     hpos = [h[0] for h in headers]
     extends = {}
@@ -214,7 +248,7 @@ def extract_bundle(path, schema):
 
     # base classes carrying the package
     base_pkg = {}
-    for m in re.finditer(r"static \$p\(\)\{return (" + ID + r")\}", src):
+    for m in re.finditer(r"static \$p(?:\(\)\{return |=)(" + ID + r")\}", src):
         h = class_at(m.start())
         if h and m.group(1) in pkgvars:
             base_pkg[h[1]] = pkgvars[m.group(1)]
@@ -232,13 +266,15 @@ def extract_bundle(path, schema):
     pending = []      # (Msg, raw_compact_fields, args)
 
     # --- compact enums: X=HELPER(RT,PKGVAR,"Name",[[..]],FLAG)
-    enum_re = re.compile(r"(?<![\w$.])(" + ID + r")=(" + ID + r")\((" + ID + r"),(" + ID + r'),"([\w.]+)",\[\[')
+    enum_re = re.compile(r"(?<![\w$.])(" + ID + r")=(" + ID + r"|\(0," + ID + r"\." + ID + r"\))\((" + ID + r"(?:\." + ID + r")?),(" + ID + r'),"([\w.]+)",(?=\[\[|")')
     for m in enum_re.finditer(src):
         if m.group(4) not in pkgvars:
             continue
         pkg = pkgvars[m.group(4)]
         rel = m.group(5)
-        pairs, j = parse_at(src, m.end() - 2)
+        pairs, j = parse_at(src, m.end())
+        if isinstance(pairs, str):
+            pairs = compact_enum(pairs)
         flag = None
         p = JSLit(src, j)
         if p.peek() == ",":
@@ -262,8 +298,10 @@ def extract_bundle(path, schema):
         ident_kind[m.group(1)] = ("enum", m.group(2))
 
     # --- compact messages
-    for m in re.finditer(r"static \$\(\)\{return\[", src):
-        arr, _ = parse_at(src, m.end() - 1)
+    for m in re.finditer(r"static \$(?:\(\)\{return(?=\[)|=(?=\"))", src):
+        arr, _ = parse_at(src, m.end())
+        if isinstance(arr, str):
+            arr = [arr]
         h = class_at(m.start())
         if not h:
             schema.warnings.append("%s: compact descriptor without class header at %d" % (bname, m.start()))
@@ -279,12 +317,9 @@ def extract_bundle(path, schema):
         segs = desc.split("|")
         full = pkg + segs[0]
         fields = []
+        no = 0
         for seg in segs[1:]:
-            parts = seg.split(" ")
-            no, name, t = int(parts[0]), parts[1], parts[2]
-            mod = parts[3] if len(parts) > 3 else None
-            if t[-1] in "?*":
-                mod, t = t[-1], t[:-1]
+            no, name, t, mod = compact_field(seg, no)
             label, oneof = "", None
             if mod == "?":
                 label = "optional"
@@ -296,10 +331,10 @@ def extract_bundle(path, schema):
             def conv(tok):
                 if tok.startswith("#"):
                     return ("ref", args[int(tok[1:])])
-                return ("scalar", int(tok))
+                return ("scalar", int(tok or 9))
             if "," in t:
                 k, v = t.split(",", 1)
-                fields.append(Field(no, name, "map", conv(v), None, int(k)))
+                fields.append(Field(no, name, "map", conv(v), None, int(k or 9)))
             else:
                 fields.append(Field(no, name, label, conv(t), oneof))
         msg = Msg(full, fields, bname)
@@ -332,6 +367,9 @@ def extract_bundle(path, schema):
         for f in msg.fields:
             if f.typ[0] == "ref":
                 k = ident_kind.get(f.typ[1])
+                wkt = "google.protobuf." + f.typ[1].rsplit(".", 1)[-1]
+                if k is None and "." in f.typ[1] and wkt in WKT_FILES:   # namespace.Struct
+                    k = ("msg", wkt)
                 if k is None:
                     schema.warnings.append("%s: unresolved type ref %s in %s.%s" % (bname, f.typ[1], msg.full, f.name))
                     f.typ = ("full", "google.protobuf.Empty")

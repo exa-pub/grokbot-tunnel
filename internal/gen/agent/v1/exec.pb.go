@@ -615,7 +615,7 @@ func (x ShellHookApprovalRequirement_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ShellHookApprovalRequirement_Kind.Descriptor instead.
 func (ShellHookApprovalRequirement_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_agent_v1_exec_proto_rawDescGZIP(), []int{45, 0}
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{46, 0}
 }
 
 type ExecClientControlMessage struct {
@@ -719,6 +719,7 @@ func (*ExecClientControlMessage_Heartbeat) isExecClientControlMessage_Message() 
 type ExecClientHeartbeat struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	MemoryStallMs *uint32                `protobuf:"varint,2,opt,name=memory_stall_ms,json=memoryStallMs,proto3,oneof" json:"memory_stall_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -756,6 +757,13 @@ func (*ExecClientHeartbeat) Descriptor() ([]byte, []int) {
 func (x *ExecClientHeartbeat) GetId() uint32 {
 	if x != nil {
 		return x.Id
+	}
+	return 0
+}
+
+func (x *ExecClientHeartbeat) GetMemoryStallMs() uint32 {
+	if x != nil && x.MemoryStallMs != nil {
+		return *x.MemoryStallMs
 	}
 	return 0
 }
@@ -833,6 +841,8 @@ type ExecClientStreamClose struct {
 	Id               uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	ReceivedAtUnixMs *int64                 `protobuf:"varint,2,opt,name=received_at_unix_ms,json=receivedAtUnixMs,proto3,oneof" json:"received_at_unix_ms,omitempty"`
 	HeldMs           *uint32                `protobuf:"varint,3,opt,name=held_ms,json=heldMs,proto3,oneof" json:"held_ms,omitempty"`
+	BaseImage        *string                `protobuf:"bytes,5,opt,name=base_image,json=baseImage,proto3,oneof" json:"base_image,omitempty"`
+	MemoryStallMs    *uint32                `protobuf:"varint,6,opt,name=memory_stall_ms,json=memoryStallMs,proto3,oneof" json:"memory_stall_ms,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -884,6 +894,20 @@ func (x *ExecClientStreamClose) GetReceivedAtUnixMs() int64 {
 func (x *ExecClientStreamClose) GetHeldMs() uint32 {
 	if x != nil && x.HeldMs != nil {
 		return *x.HeldMs
+	}
+	return 0
+}
+
+func (x *ExecClientStreamClose) GetBaseImage() string {
+	if x != nil && x.BaseImage != nil {
+		return *x.BaseImage
+	}
+	return ""
+}
+
+func (x *ExecClientStreamClose) GetMemoryStallMs() uint32 {
+	if x != nil && x.MemoryStallMs != nil {
+		return *x.MemoryStallMs
 	}
 	return 0
 }
@@ -1052,6 +1076,7 @@ type BackgroundShellSpawnResult struct {
 	//	*BackgroundShellSpawnResult_PermissionDenied
 	//	*BackgroundShellSpawnResult_SandboxUnsupported
 	Result        isBackgroundShellSpawnResult_Result `protobuf_oneof:"result"`
+	Replayed      bool                                `protobuf:"varint,6,opt,name=replayed,proto3" json:"replayed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1136,6 +1161,13 @@ func (x *BackgroundShellSpawnResult) GetSandboxUnsupported() *ShellSandboxUnsupp
 		}
 	}
 	return nil
+}
+
+func (x *BackgroundShellSpawnResult) GetReplayed() bool {
+	if x != nil {
+		return x.Replayed
+	}
+	return false
 }
 
 type isBackgroundShellSpawnResult_Result interface {
@@ -1534,6 +1566,7 @@ type ShellStream struct {
 	//	*ShellStream_HookContext
 	//	*ShellStream_SandboxUnsupported
 	Event         isShellStream_Event `protobuf_oneof:"event"`
+	Replayed      bool                `protobuf:"varint,10,opt,name=replayed,proto3" json:"replayed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1654,6 +1687,13 @@ func (x *ShellStream) GetSandboxUnsupported() *ShellSandboxUnsupported {
 		}
 	}
 	return nil
+}
+
+func (x *ShellStream) GetReplayed() bool {
+	if x != nil {
+		return x.Replayed
+	}
+	return false
 }
 
 type isShellStream_Event interface {
@@ -2884,6 +2924,7 @@ type LsRejected struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
 	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	Decline       ApprovalDecline        `protobuf:"varint,1000,opt,name=decline,proto3,enum=agent.v1.ApprovalDecline" json:"decline,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2930,6 +2971,13 @@ func (x *LsRejected) GetReason() string {
 		return x.Reason
 	}
 	return ""
+}
+
+func (x *LsRejected) GetDecline() ApprovalDecline {
+	if x != nil {
+		return x.Decline
+	}
+	return ApprovalDecline_APPROVAL_DECLINE_UNSPECIFIED
 }
 
 type LsError struct {
@@ -3775,15 +3823,16 @@ func (*ExecServerMessage_ShellStreamArgs) isExecServerMessage_Message() {}
 func (*ExecServerMessage_BackgroundShellSpawnArgs) isExecServerMessage_Message() {}
 
 type BackgroundShellSpawnArgs struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Command              string                 `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
-	WorkingDirectory     string                 `protobuf:"bytes,2,opt,name=working_directory,json=workingDirectory,proto3" json:"working_directory,omitempty"`
-	SandboxPolicy        *SandboxPolicy         `protobuf:"bytes,5,opt,name=sandbox_policy,json=sandboxPolicy,proto3,oneof" json:"sandbox_policy,omitempty"`
-	Description          *string                `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`
-	SkipApproval         bool                   `protobuf:"varint,12,opt,name=skip_approval,json=skipApproval,proto3" json:"skip_approval,omitempty"`
-	ConversationId       *string                `protobuf:"bytes,13,opt,name=conversation_id,json=conversationId,proto3,oneof" json:"conversation_id,omitempty"`
-	AdminCommandDenylist []string               `protobuf:"bytes,14,rep,name=admin_command_denylist,json=adminCommandDenylist,proto3" json:"admin_command_denylist,omitempty"`
-	RequestId            *string                `protobuf:"bytes,15,opt,name=request_id,json=requestId,proto3,oneof" json:"request_id,omitempty"`
+	state                protoimpl.MessageState  `protogen:"open.v1"`
+	Command              string                  `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
+	WorkingDirectory     string                  `protobuf:"bytes,2,opt,name=working_directory,json=workingDirectory,proto3" json:"working_directory,omitempty"`
+	SandboxPolicy        *SandboxPolicy          `protobuf:"bytes,5,opt,name=sandbox_policy,json=sandboxPolicy,proto3,oneof" json:"sandbox_policy,omitempty"`
+	Description          *string                 `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`
+	SkipApproval         bool                    `protobuf:"varint,12,opt,name=skip_approval,json=skipApproval,proto3" json:"skip_approval,omitempty"`
+	ConversationId       *string                 `protobuf:"bytes,13,opt,name=conversation_id,json=conversationId,proto3,oneof" json:"conversation_id,omitempty"`
+	AdminCommandDenylist []string                `protobuf:"bytes,14,rep,name=admin_command_denylist,json=adminCommandDenylist,proto3" json:"admin_command_denylist,omitempty"`
+	RequestId            *string                 `protobuf:"bytes,15,opt,name=request_id,json=requestId,proto3,oneof" json:"request_id,omitempty"`
+	BeforeRewrite        *ShellCallBeforeRewrite `protobuf:"bytes,21,opt,name=before_rewrite,json=beforeRewrite,proto3,oneof" json:"before_rewrite,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -3874,21 +3923,29 @@ func (x *BackgroundShellSpawnArgs) GetRequestId() string {
 	return ""
 }
 
+func (x *BackgroundShellSpawnArgs) GetBeforeRewrite() *ShellCallBeforeRewrite {
+	if x != nil {
+		return x.BeforeRewrite
+	}
+	return nil
+}
+
 type ShellArgs struct {
-	state                    protoimpl.MessageState `protogen:"open.v1"`
-	Command                  string                 `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
-	WorkingDirectory         string                 `protobuf:"bytes,2,opt,name=working_directory,json=workingDirectory,proto3" json:"working_directory,omitempty"`
-	Timeout                  int32                  `protobuf:"varint,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
-	RequestedSandboxPolicy   *SandboxPolicy         `protobuf:"bytes,9,opt,name=requested_sandbox_policy,json=requestedSandboxPolicy,proto3,oneof" json:"requested_sandbox_policy,omitempty"`
-	FileOutputThresholdBytes *uint64                `protobuf:"varint,10,opt,name=file_output_threshold_bytes,json=fileOutputThresholdBytes,proto3,oneof" json:"file_output_threshold_bytes,omitempty"`
-	IsBackground             bool                   `protobuf:"varint,11,opt,name=is_background,json=isBackground,proto3" json:"is_background,omitempty"`
-	SkipApproval             bool                   `protobuf:"varint,12,opt,name=skip_approval,json=skipApproval,proto3" json:"skip_approval,omitempty"`
-	TimeoutBehavior          TimeoutBehavior        `protobuf:"varint,13,opt,name=timeout_behavior,json=timeoutBehavior,proto3,enum=agent.v1.TimeoutBehavior" json:"timeout_behavior,omitempty"`
-	HardTimeout              *int32                 `protobuf:"varint,14,opt,name=hard_timeout,json=hardTimeout,proto3,oneof" json:"hard_timeout,omitempty"`
-	Description              *string                `protobuf:"bytes,15,opt,name=description,proto3,oneof" json:"description,omitempty"`
-	ConversationId           *string                `protobuf:"bytes,21,opt,name=conversation_id,json=conversationId,proto3,oneof" json:"conversation_id,omitempty"`
-	AdminCommandDenylist     []string               `protobuf:"bytes,22,rep,name=admin_command_denylist,json=adminCommandDenylist,proto3" json:"admin_command_denylist,omitempty"`
-	RequestId                *string                `protobuf:"bytes,23,opt,name=request_id,json=requestId,proto3,oneof" json:"request_id,omitempty"`
+	state                    protoimpl.MessageState  `protogen:"open.v1"`
+	Command                  string                  `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
+	WorkingDirectory         string                  `protobuf:"bytes,2,opt,name=working_directory,json=workingDirectory,proto3" json:"working_directory,omitempty"`
+	Timeout                  int32                   `protobuf:"varint,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	RequestedSandboxPolicy   *SandboxPolicy          `protobuf:"bytes,9,opt,name=requested_sandbox_policy,json=requestedSandboxPolicy,proto3,oneof" json:"requested_sandbox_policy,omitempty"`
+	FileOutputThresholdBytes *uint64                 `protobuf:"varint,10,opt,name=file_output_threshold_bytes,json=fileOutputThresholdBytes,proto3,oneof" json:"file_output_threshold_bytes,omitempty"`
+	IsBackground             bool                    `protobuf:"varint,11,opt,name=is_background,json=isBackground,proto3" json:"is_background,omitempty"`
+	SkipApproval             bool                    `protobuf:"varint,12,opt,name=skip_approval,json=skipApproval,proto3" json:"skip_approval,omitempty"`
+	TimeoutBehavior          TimeoutBehavior         `protobuf:"varint,13,opt,name=timeout_behavior,json=timeoutBehavior,proto3,enum=agent.v1.TimeoutBehavior" json:"timeout_behavior,omitempty"`
+	HardTimeout              *int32                  `protobuf:"varint,14,opt,name=hard_timeout,json=hardTimeout,proto3,oneof" json:"hard_timeout,omitempty"`
+	Description              *string                 `protobuf:"bytes,15,opt,name=description,proto3,oneof" json:"description,omitempty"`
+	ConversationId           *string                 `protobuf:"bytes,21,opt,name=conversation_id,json=conversationId,proto3,oneof" json:"conversation_id,omitempty"`
+	AdminCommandDenylist     []string                `protobuf:"bytes,22,rep,name=admin_command_denylist,json=adminCommandDenylist,proto3" json:"admin_command_denylist,omitempty"`
+	RequestId                *string                 `protobuf:"bytes,23,opt,name=request_id,json=requestId,proto3,oneof" json:"request_id,omitempty"`
+	BeforeRewrite            *ShellCallBeforeRewrite `protobuf:"bytes,28,opt,name=before_rewrite,json=beforeRewrite,proto3,oneof" json:"before_rewrite,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -4012,6 +4069,13 @@ func (x *ShellArgs) GetRequestId() string {
 		return *x.RequestId
 	}
 	return ""
+}
+
+func (x *ShellArgs) GetBeforeRewrite() *ShellCallBeforeRewrite {
+	if x != nil {
+		return x.BeforeRewrite
+	}
+	return nil
 }
 
 type LsArgs struct {
@@ -4198,6 +4262,74 @@ func (x *ReadArgs) GetCallerSlicing() ReadCallerSlicing {
 	return ReadCallerSlicing_READ_CALLER_SLICING_UNSPECIFIED
 }
 
+type ShellCallBeforeRewrite struct {
+	state                      protoimpl.MessageState `protogen:"open.v1"`
+	Command                    string                 `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
+	WorkingDirectory           string                 `protobuf:"bytes,2,opt,name=working_directory,json=workingDirectory,proto3" json:"working_directory,omitempty"`
+	SkipApproval               bool                   `protobuf:"varint,3,opt,name=skip_approval,json=skipApproval,proto3" json:"skip_approval,omitempty"`
+	SmartModeClassifierAllowed bool                   `protobuf:"varint,4,opt,name=smart_mode_classifier_allowed,json=smartModeClassifierAllowed,proto3" json:"smart_mode_classifier_allowed,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *ShellCallBeforeRewrite) Reset() {
+	*x = ShellCallBeforeRewrite{}
+	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShellCallBeforeRewrite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShellCallBeforeRewrite) ProtoMessage() {}
+
+func (x *ShellCallBeforeRewrite) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShellCallBeforeRewrite.ProtoReflect.Descriptor instead.
+func (*ShellCallBeforeRewrite) Descriptor() ([]byte, []int) {
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ShellCallBeforeRewrite) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *ShellCallBeforeRewrite) GetWorkingDirectory() string {
+	if x != nil {
+		return x.WorkingDirectory
+	}
+	return ""
+}
+
+func (x *ShellCallBeforeRewrite) GetSkipApproval() bool {
+	if x != nil {
+		return x.SkipApproval
+	}
+	return false
+}
+
+func (x *ShellCallBeforeRewrite) GetSmartModeClassifierAllowed() bool {
+	if x != nil {
+		return x.SmartModeClassifierAllowed
+	}
+	return false
+}
+
 type ReadPolicyDenial struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Reason        string                 `protobuf:"bytes,1,opt,name=reason,proto3" json:"reason,omitempty"`
@@ -4208,7 +4340,7 @@ type ReadPolicyDenial struct {
 
 func (x *ReadPolicyDenial) Reset() {
 	*x = ReadPolicyDenial{}
-	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	mi := &file_agent_v1_exec_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4220,7 +4352,7 @@ func (x *ReadPolicyDenial) String() string {
 func (*ReadPolicyDenial) ProtoMessage() {}
 
 func (x *ReadPolicyDenial) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[43]
+	mi := &file_agent_v1_exec_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4233,7 +4365,7 @@ func (x *ReadPolicyDenial) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadPolicyDenial.ProtoReflect.Descriptor instead.
 func (*ReadPolicyDenial) Descriptor() ([]byte, []int) {
-	return file_agent_v1_exec_proto_rawDescGZIP(), []int{43}
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ReadPolicyDenial) GetReason() string {
@@ -4260,7 +4392,7 @@ type ReadRunRange struct {
 
 func (x *ReadRunRange) Reset() {
 	*x = ReadRunRange{}
-	mi := &file_agent_v1_exec_proto_msgTypes[44]
+	mi := &file_agent_v1_exec_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4272,7 +4404,7 @@ func (x *ReadRunRange) String() string {
 func (*ReadRunRange) ProtoMessage() {}
 
 func (x *ReadRunRange) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[44]
+	mi := &file_agent_v1_exec_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4285,7 +4417,7 @@ func (x *ReadRunRange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadRunRange.ProtoReflect.Descriptor instead.
 func (*ReadRunRange) Descriptor() ([]byte, []int) {
-	return file_agent_v1_exec_proto_rawDescGZIP(), []int{44}
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ReadRunRange) GetOffset() int32 {
@@ -4313,7 +4445,7 @@ type ShellHookApprovalRequirement struct {
 
 func (x *ShellHookApprovalRequirement) Reset() {
 	*x = ShellHookApprovalRequirement{}
-	mi := &file_agent_v1_exec_proto_msgTypes[45]
+	mi := &file_agent_v1_exec_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4325,7 +4457,7 @@ func (x *ShellHookApprovalRequirement) String() string {
 func (*ShellHookApprovalRequirement) ProtoMessage() {}
 
 func (x *ShellHookApprovalRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[45]
+	mi := &file_agent_v1_exec_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4338,7 +4470,7 @@ func (x *ShellHookApprovalRequirement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShellHookApprovalRequirement.ProtoReflect.Descriptor instead.
 func (*ShellHookApprovalRequirement) Descriptor() ([]byte, []int) {
-	return file_agent_v1_exec_proto_rawDescGZIP(), []int{45}
+	return file_agent_v1_exec_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ShellHookApprovalRequirement) GetKind() ShellHookApprovalRequirement_Kind {
@@ -4372,7 +4504,7 @@ type LsDirectoryTreeNode_File struct {
 
 func (x *LsDirectoryTreeNode_File) Reset() {
 	*x = LsDirectoryTreeNode_File{}
-	mi := &file_agent_v1_exec_proto_msgTypes[46]
+	mi := &file_agent_v1_exec_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4384,7 +4516,7 @@ func (x *LsDirectoryTreeNode_File) String() string {
 func (*LsDirectoryTreeNode_File) ProtoMessage() {}
 
 func (x *LsDirectoryTreeNode_File) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[46]
+	mi := &file_agent_v1_exec_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4426,7 +4558,7 @@ type TerminalMetadata_Command struct {
 
 func (x *TerminalMetadata_Command) Reset() {
 	*x = TerminalMetadata_Command{}
-	mi := &file_agent_v1_exec_proto_msgTypes[48]
+	mi := &file_agent_v1_exec_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4438,7 +4570,7 @@ func (x *TerminalMetadata_Command) String() string {
 func (*TerminalMetadata_Command) ProtoMessage() {}
 
 func (x *TerminalMetadata_Command) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_exec_proto_msgTypes[48]
+	mi := &file_agent_v1_exec_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4491,9 +4623,11 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\fstream_close\x18\x01 \x01(\v2\x1f.agent.v1.ExecClientStreamCloseH\x00R\vstreamClose\x121\n" +
 	"\x05throw\x18\x02 \x01(\v2\x19.agent.v1.ExecClientThrowH\x00R\x05throw\x12=\n" +
 	"\theartbeat\x18\x03 \x01(\v2\x1d.agent.v1.ExecClientHeartbeatH\x00R\theartbeatB\t\n" +
-	"\amessage\"%\n" +
+	"\amessage\"f\n" +
 	"\x13ExecClientHeartbeat\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\rR\x02id\"\xa0\x01\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x12+\n" +
+	"\x0fmemory_stall_ms\x18\x02 \x01(\rH\x00R\rmemoryStallMs\x88\x01\x01B\x12\n" +
+	"\x10_memory_stall_ms\"\xa0\x01\n" +
 	"\x0fExecClientThrow\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x14\n" +
 	"\x05error\x18\x02 \x01(\tR\x05error\x12$\n" +
@@ -4502,14 +4636,19 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\n" +
 	"error_code\x18\x04 \x01(\tH\x01R\terrorCode\x88\x01\x01B\x0e\n" +
 	"\f_stack_traceB\r\n" +
-	"\v_error_code\"\x9d\x01\n" +
+	"\v_error_code\"\x91\x02\n" +
 	"\x15ExecClientStreamClose\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x122\n" +
 	"\x13received_at_unix_ms\x18\x02 \x01(\x03H\x00R\x10receivedAtUnixMs\x88\x01\x01\x12\x1c\n" +
-	"\aheld_ms\x18\x03 \x01(\rH\x01R\x06heldMs\x88\x01\x01B\x16\n" +
+	"\aheld_ms\x18\x03 \x01(\rH\x01R\x06heldMs\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"base_image\x18\x05 \x01(\tH\x02R\tbaseImage\x88\x01\x01\x12+\n" +
+	"\x0fmemory_stall_ms\x18\x06 \x01(\rH\x03R\rmemoryStallMs\x88\x01\x01B\x16\n" +
 	"\x14_received_at_unix_msB\n" +
 	"\n" +
-	"\b_held_ms\"\xe3\x04\n" +
+	"\b_held_msB\r\n" +
+	"\v_base_imageB\x12\n" +
+	"\x10_memory_stall_ms\"\xe3\x04\n" +
 	"\x11ExecClientMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x17\n" +
 	"\aexec_id\x18\x0f \x01(\tR\x06execId\x12:\n" +
@@ -4524,13 +4663,14 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\amessageB\x1a\n" +
 	"\x18_local_execution_time_msB\x19\n" +
 	"\x17_local_approval_wait_msB\x1b\n" +
-	"\x19_local_approval_requested\"\x83\x03\n" +
+	"\x19_local_approval_requested\"\x9f\x03\n" +
 	"\x1aBackgroundShellSpawnResult\x12A\n" +
 	"\asuccess\x18\x01 \x01(\v2%.agent.v1.BackgroundShellSpawnSuccessH\x00R\asuccess\x12;\n" +
 	"\x05error\x18\x02 \x01(\v2#.agent.v1.BackgroundShellSpawnErrorH\x00R\x05error\x125\n" +
 	"\brejected\x18\x03 \x01(\v2\x17.agent.v1.ShellRejectedH\x00R\brejected\x12N\n" +
 	"\x11permission_denied\x18\x04 \x01(\v2\x1f.agent.v1.ShellPermissionDeniedH\x00R\x10permissionDenied\x12T\n" +
-	"\x13sandbox_unsupported\x18\x05 \x01(\v2!.agent.v1.ShellSandboxUnsupportedH\x00R\x12sandboxUnsupportedB\b\n" +
+	"\x13sandbox_unsupported\x18\x05 \x01(\v2!.agent.v1.ShellSandboxUnsupportedH\x00R\x12sandboxUnsupported\x12\x1a\n" +
+	"\breplayed\x18\x06 \x01(\bR\breplayedB\b\n" +
 	"\x06result\"\xc9\x01\n" +
 	"\x17ShellSandboxUnsupported\x12\x18\n" +
 	"\acommand\x18\x01 \x01(\tR\acommand\x12+\n" +
@@ -4561,7 +4701,7 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\acommand\x18\x02 \x01(\tR\acommand\x12+\n" +
 	"\x11working_directory\x18\x03 \x01(\tR\x10workingDirectory\x12\x15\n" +
 	"\x03pid\x18\x04 \x01(\rH\x00R\x03pid\x88\x01\x01B\x06\n" +
-	"\x04_pid\"\xd6\x04\n" +
+	"\x04_pid\"\xf2\x04\n" +
 	"\vShellStream\x125\n" +
 	"\x06stdout\x18\x01 \x01(\v2\x1b.agent.v1.ShellStreamStdoutH\x00R\x06stdout\x125\n" +
 	"\x06stderr\x18\x02 \x01(\v2\x1b.agent.v1.ShellStreamStderrH\x00R\x06stderr\x12/\n" +
@@ -4571,7 +4711,9 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x11permission_denied\x18\x06 \x01(\v2\x1f.agent.v1.ShellPermissionDeniedH\x00R\x10permissionDenied\x12G\n" +
 	"\fbackgrounded\x18\a \x01(\v2!.agent.v1.ShellStreamBackgroundedH\x00R\fbackgrounded\x12E\n" +
 	"\fhook_context\x18\b \x01(\v2 .agent.v1.ShellStreamHookContextH\x00R\vhookContext\x12T\n" +
-	"\x13sandbox_unsupported\x18\t \x01(\v2!.agent.v1.ShellSandboxUnsupportedH\x00R\x12sandboxUnsupportedB\a\n" +
+	"\x13sandbox_unsupported\x18\t \x01(\v2!.agent.v1.ShellSandboxUnsupportedH\x00R\x12sandboxUnsupported\x12\x1a\n" +
+	"\breplayed\x18\n" +
+	" \x01(\bR\breplayedB\a\n" +
 	"\x05event\"s\n" +
 	"\x16ShellStreamHookContext\x12Y\n" +
 	"\x18hook_additional_contexts\x18\x01 \x03(\v2\x1f.agent.v1.HookAdditionalContextR\x16hookAdditionalContexts\"Y\n" +
@@ -4737,11 +4879,12 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\f_duration_msB\x06\n" +
 	"\x04_cwdB\x13\n" +
 	"\x11_last_modified_msB\x12\n" +
-	"\x10_current_command\"8\n" +
+	"\x10_current_command\"n\n" +
 	"\n" +
 	"LsRejected\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"3\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x124\n" +
+	"\adecline\x18\xe8\a \x01(\x0e2\x19.agent.v1.ApprovalDeclineR\adecline\"3\n" +
 	"\aLsError\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05error\x18\x02 \x01(\tR\x05error\"Z\n" +
@@ -4811,7 +4954,7 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\als_args\x18\b \x01(\v2\x10.agent.v1.LsArgsH\x00R\x06lsArgs\x12A\n" +
 	"\x11shell_stream_args\x18\x0e \x01(\v2\x13.agent.v1.ShellArgsH\x00R\x0fshellStreamArgs\x12c\n" +
 	"\x1bbackground_shell_spawn_args\x18\x10 \x01(\v2\".agent.v1.BackgroundShellSpawnArgsH\x00R\x18backgroundShellSpawnArgsB\t\n" +
-	"\amessage\"\xc0\x03\n" +
+	"\amessage\"\xa1\x04\n" +
 	"\x18BackgroundShellSpawnArgs\x12\x18\n" +
 	"\acommand\x18\x01 \x01(\tR\acommand\x12+\n" +
 	"\x11working_directory\x18\x02 \x01(\tR\x10workingDirectory\x12C\n" +
@@ -4821,11 +4964,13 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x0fconversation_id\x18\r \x01(\tH\x02R\x0econversationId\x88\x01\x01\x124\n" +
 	"\x16admin_command_denylist\x18\x0e \x03(\tR\x14adminCommandDenylist\x12\"\n" +
 	"\n" +
-	"request_id\x18\x0f \x01(\tH\x03R\trequestId\x88\x01\x01B\x11\n" +
+	"request_id\x18\x0f \x01(\tH\x03R\trequestId\x88\x01\x01\x12L\n" +
+	"\x0ebefore_rewrite\x18\x15 \x01(\v2 .agent.v1.ShellCallBeforeRewriteH\x04R\rbeforeRewrite\x88\x01\x01B\x11\n" +
 	"\x0f_sandbox_policyB\x0e\n" +
 	"\f_descriptionB\x12\n" +
 	"\x10_conversation_idB\r\n" +
-	"\v_request_id\"\xf0\x05\n" +
+	"\v_request_idB\x11\n" +
+	"\x0f_before_rewrite\"\xd1\x06\n" +
 	"\tShellArgs\x12\x18\n" +
 	"\acommand\x18\x01 \x01(\tR\acommand\x12+\n" +
 	"\x11working_directory\x18\x02 \x01(\tR\x10workingDirectory\x12\x18\n" +
@@ -4841,13 +4986,15 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\x0fconversation_id\x18\x15 \x01(\tH\x04R\x0econversationId\x88\x01\x01\x124\n" +
 	"\x16admin_command_denylist\x18\x16 \x03(\tR\x14adminCommandDenylist\x12\"\n" +
 	"\n" +
-	"request_id\x18\x17 \x01(\tH\x05R\trequestId\x88\x01\x01B\x1b\n" +
+	"request_id\x18\x17 \x01(\tH\x05R\trequestId\x88\x01\x01\x12L\n" +
+	"\x0ebefore_rewrite\x18\x1c \x01(\v2 .agent.v1.ShellCallBeforeRewriteH\x06R\rbeforeRewrite\x88\x01\x01B\x1b\n" +
 	"\x19_requested_sandbox_policyB\x1e\n" +
 	"\x1c_file_output_threshold_bytesB\x0f\n" +
 	"\r_hard_timeoutB\x0e\n" +
 	"\f_descriptionB\x12\n" +
 	"\x10_conversation_idB\r\n" +
-	"\v_request_id\"\xbf\x01\n" +
+	"\v_request_idB\x11\n" +
+	"\x0f_before_rewrite\"\xbf\x01\n" +
 	"\x06LsArgs\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06ignore\x18\x02 \x03(\tR\x06ignore\x12C\n" +
@@ -4877,7 +5024,12 @@ const file_agent_v1_exec_proto_rawDesc = "" +
 	"\n" +
 	"_max_charsB\x12\n" +
 	"\x10_max_video_bytesB\x1c\n" +
-	"\x1a_hook_approval_requirement\"M\n" +
+	"\x1a_hook_approval_requirement\"\xc7\x01\n" +
+	"\x16ShellCallBeforeRewrite\x12\x18\n" +
+	"\acommand\x18\x01 \x01(\tR\acommand\x12+\n" +
+	"\x11working_directory\x18\x02 \x01(\tR\x10workingDirectory\x12#\n" +
+	"\rskip_approval\x18\x03 \x01(\bR\fskipApproval\x12A\n" +
+	"\x1dsmart_mode_classifier_allowed\x18\x04 \x01(\bR\x1asmartModeClassifierAllowed\"M\n" +
 	"\x10ReadPolicyDenial\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12!\n" +
 	"\frefuses_edit\x18\x02 \x01(\bR\vrefusesEdit\"[\n" +
@@ -4940,7 +5092,7 @@ func file_agent_v1_exec_proto_rawDescGZIP() []byte {
 }
 
 var file_agent_v1_exec_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_agent_v1_exec_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_agent_v1_exec_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
 var file_agent_v1_exec_proto_goTypes = []any{
 	(ShellBackgroundReason)(0),             // 0: agent.v1.ShellBackgroundReason
 	(ShellAbortReason)(0),                  // 1: agent.v1.ShellAbortReason
@@ -4997,12 +5149,13 @@ var file_agent_v1_exec_proto_goTypes = []any{
 	(*ShellArgs)(nil),                      // 52: agent.v1.ShellArgs
 	(*LsArgs)(nil),                         // 53: agent.v1.LsArgs
 	(*ReadArgs)(nil),                       // 54: agent.v1.ReadArgs
-	(*ReadPolicyDenial)(nil),               // 55: agent.v1.ReadPolicyDenial
-	(*ReadRunRange)(nil),                   // 56: agent.v1.ReadRunRange
-	(*ShellHookApprovalRequirement)(nil),   // 57: agent.v1.ShellHookApprovalRequirement
-	(*LsDirectoryTreeNode_File)(nil),       // 58: agent.v1.LsDirectoryTreeNode.File
-	nil,                                    // 59: agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
-	(*TerminalMetadata_Command)(nil),       // 60: agent.v1.TerminalMetadata.Command
+	(*ShellCallBeforeRewrite)(nil),         // 55: agent.v1.ShellCallBeforeRewrite
+	(*ReadPolicyDenial)(nil),               // 56: agent.v1.ReadPolicyDenial
+	(*ReadRunRange)(nil),                   // 57: agent.v1.ReadRunRange
+	(*ShellHookApprovalRequirement)(nil),   // 58: agent.v1.ShellHookApprovalRequirement
+	(*LsDirectoryTreeNode_File)(nil),       // 59: agent.v1.LsDirectoryTreeNode.File
+	nil,                                    // 60: agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
+	(*TerminalMetadata_Command)(nil),       // 61: agent.v1.TerminalMetadata.Command
 }
 var file_agent_v1_exec_proto_depIdxs = []int32{
 	15, // 0: agent.v1.ExecClientControlMessage.stream_close:type_name -> agent.v1.ExecClientStreamClose
@@ -5045,39 +5198,42 @@ var file_agent_v1_exec_proto_depIdxs = []int32{
 	37, // 37: agent.v1.LsResult.timeout:type_name -> agent.v1.LsTimeout
 	38, // 38: agent.v1.LsTimeout.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
 	38, // 39: agent.v1.LsDirectoryTreeNode.children_dirs:type_name -> agent.v1.LsDirectoryTreeNode
-	58, // 40: agent.v1.LsDirectoryTreeNode.children_files:type_name -> agent.v1.LsDirectoryTreeNode.File
-	59, // 41: agent.v1.LsDirectoryTreeNode.full_subtree_extension_counts:type_name -> agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
-	60, // 42: agent.v1.TerminalMetadata.last_commands:type_name -> agent.v1.TerminalMetadata.Command
-	60, // 43: agent.v1.TerminalMetadata.current_command:type_name -> agent.v1.TerminalMetadata.Command
-	38, // 44: agent.v1.LsSuccess.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
-	49, // 45: agent.v1.ReadResult.success:type_name -> agent.v1.ReadSuccess
-	48, // 46: agent.v1.ReadResult.error:type_name -> agent.v1.ReadError
-	47, // 47: agent.v1.ReadResult.rejected:type_name -> agent.v1.ReadRejected
-	46, // 48: agent.v1.ReadResult.file_not_found:type_name -> agent.v1.ReadFileNotFound
-	45, // 49: agent.v1.ReadResult.permission_denied:type_name -> agent.v1.ReadPermissionDenied
-	44, // 50: agent.v1.ReadResult.invalid_file:type_name -> agent.v1.ReadInvalidFile
-	5,  // 51: agent.v1.ReadPermissionDenied.denied_by:type_name -> agent.v1.PermissionDeniedBy
-	55, // 52: agent.v1.ReadPermissionDenied.policy_denial:type_name -> agent.v1.ReadPolicyDenial
-	4,  // 53: agent.v1.ReadPermissionDenied.os_error:type_name -> agent.v1.OsErrorCode
-	3,  // 54: agent.v1.ReadRejected.decline:type_name -> agent.v1.ApprovalDecline
-	56, // 55: agent.v1.ReadSuccess.read_with:type_name -> agent.v1.ReadRunRange
-	54, // 56: agent.v1.ExecServerMessage.read_args:type_name -> agent.v1.ReadArgs
-	53, // 57: agent.v1.ExecServerMessage.ls_args:type_name -> agent.v1.LsArgs
-	52, // 58: agent.v1.ExecServerMessage.shell_stream_args:type_name -> agent.v1.ShellArgs
-	51, // 59: agent.v1.ExecServerMessage.background_shell_spawn_args:type_name -> agent.v1.BackgroundShellSpawnArgs
-	28, // 60: agent.v1.BackgroundShellSpawnArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	28, // 61: agent.v1.ShellArgs.requested_sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	2,  // 62: agent.v1.ShellArgs.timeout_behavior:type_name -> agent.v1.TimeoutBehavior
-	28, // 63: agent.v1.LsArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
-	57, // 64: agent.v1.ReadArgs.hook_approval_requirement:type_name -> agent.v1.ShellHookApprovalRequirement
-	6,  // 65: agent.v1.ReadArgs.caller_slicing:type_name -> agent.v1.ReadCallerSlicing
-	11, // 66: agent.v1.ShellHookApprovalRequirement.kind:type_name -> agent.v1.ShellHookApprovalRequirement.Kind
-	39, // 67: agent.v1.LsDirectoryTreeNode.File.terminal_metadata:type_name -> agent.v1.TerminalMetadata
-	68, // [68:68] is the sub-list for method output_type
-	68, // [68:68] is the sub-list for method input_type
-	68, // [68:68] is the sub-list for extension type_name
-	68, // [68:68] is the sub-list for extension extendee
-	0,  // [0:68] is the sub-list for field type_name
+	59, // 40: agent.v1.LsDirectoryTreeNode.children_files:type_name -> agent.v1.LsDirectoryTreeNode.File
+	60, // 41: agent.v1.LsDirectoryTreeNode.full_subtree_extension_counts:type_name -> agent.v1.LsDirectoryTreeNode.FullSubtreeExtensionCountsEntry
+	61, // 42: agent.v1.TerminalMetadata.last_commands:type_name -> agent.v1.TerminalMetadata.Command
+	61, // 43: agent.v1.TerminalMetadata.current_command:type_name -> agent.v1.TerminalMetadata.Command
+	3,  // 44: agent.v1.LsRejected.decline:type_name -> agent.v1.ApprovalDecline
+	38, // 45: agent.v1.LsSuccess.directory_tree_root:type_name -> agent.v1.LsDirectoryTreeNode
+	49, // 46: agent.v1.ReadResult.success:type_name -> agent.v1.ReadSuccess
+	48, // 47: agent.v1.ReadResult.error:type_name -> agent.v1.ReadError
+	47, // 48: agent.v1.ReadResult.rejected:type_name -> agent.v1.ReadRejected
+	46, // 49: agent.v1.ReadResult.file_not_found:type_name -> agent.v1.ReadFileNotFound
+	45, // 50: agent.v1.ReadResult.permission_denied:type_name -> agent.v1.ReadPermissionDenied
+	44, // 51: agent.v1.ReadResult.invalid_file:type_name -> agent.v1.ReadInvalidFile
+	5,  // 52: agent.v1.ReadPermissionDenied.denied_by:type_name -> agent.v1.PermissionDeniedBy
+	56, // 53: agent.v1.ReadPermissionDenied.policy_denial:type_name -> agent.v1.ReadPolicyDenial
+	4,  // 54: agent.v1.ReadPermissionDenied.os_error:type_name -> agent.v1.OsErrorCode
+	3,  // 55: agent.v1.ReadRejected.decline:type_name -> agent.v1.ApprovalDecline
+	57, // 56: agent.v1.ReadSuccess.read_with:type_name -> agent.v1.ReadRunRange
+	54, // 57: agent.v1.ExecServerMessage.read_args:type_name -> agent.v1.ReadArgs
+	53, // 58: agent.v1.ExecServerMessage.ls_args:type_name -> agent.v1.LsArgs
+	52, // 59: agent.v1.ExecServerMessage.shell_stream_args:type_name -> agent.v1.ShellArgs
+	51, // 60: agent.v1.ExecServerMessage.background_shell_spawn_args:type_name -> agent.v1.BackgroundShellSpawnArgs
+	28, // 61: agent.v1.BackgroundShellSpawnArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	55, // 62: agent.v1.BackgroundShellSpawnArgs.before_rewrite:type_name -> agent.v1.ShellCallBeforeRewrite
+	28, // 63: agent.v1.ShellArgs.requested_sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	2,  // 64: agent.v1.ShellArgs.timeout_behavior:type_name -> agent.v1.TimeoutBehavior
+	55, // 65: agent.v1.ShellArgs.before_rewrite:type_name -> agent.v1.ShellCallBeforeRewrite
+	28, // 66: agent.v1.LsArgs.sandbox_policy:type_name -> agent.v1.SandboxPolicy
+	58, // 67: agent.v1.ReadArgs.hook_approval_requirement:type_name -> agent.v1.ShellHookApprovalRequirement
+	6,  // 68: agent.v1.ReadArgs.caller_slicing:type_name -> agent.v1.ReadCallerSlicing
+	11, // 69: agent.v1.ShellHookApprovalRequirement.kind:type_name -> agent.v1.ShellHookApprovalRequirement.Kind
+	39, // 70: agent.v1.LsDirectoryTreeNode.File.terminal_metadata:type_name -> agent.v1.TerminalMetadata
+	71, // [71:71] is the sub-list for method output_type
+	71, // [71:71] is the sub-list for method input_type
+	71, // [71:71] is the sub-list for extension type_name
+	71, // [71:71] is the sub-list for extension extendee
+	0,  // [0:71] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_exec_proto_init() }
@@ -5090,6 +5246,7 @@ func file_agent_v1_exec_proto_init() {
 		(*ExecClientControlMessage_Throw)(nil),
 		(*ExecClientControlMessage_Heartbeat)(nil),
 	}
+	file_agent_v1_exec_proto_msgTypes[1].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[2].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[3].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[4].OneofWrappers = []any{
@@ -5153,17 +5310,17 @@ func file_agent_v1_exec_proto_init() {
 	file_agent_v1_exec_proto_msgTypes[40].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[41].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[42].OneofWrappers = []any{}
-	file_agent_v1_exec_proto_msgTypes[44].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[45].OneofWrappers = []any{}
 	file_agent_v1_exec_proto_msgTypes[46].OneofWrappers = []any{}
-	file_agent_v1_exec_proto_msgTypes[48].OneofWrappers = []any{}
+	file_agent_v1_exec_proto_msgTypes[47].OneofWrappers = []any{}
+	file_agent_v1_exec_proto_msgTypes[49].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_exec_proto_rawDesc), len(file_agent_v1_exec_proto_rawDesc)),
 			NumEnums:      12,
-			NumMessages:   49,
+			NumMessages:   50,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

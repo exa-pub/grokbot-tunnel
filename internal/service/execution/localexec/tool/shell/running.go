@@ -198,9 +198,14 @@ func (sh *runningShell) abandonWith(reason agentv1.ShellAbortReason) error {
 	if err := sh.out.sendErr(); err != nil {
 		return err
 	}
-	return sh.out.send(shellMessage(&agentv1.ShellStream{Event: &agentv1.ShellStream_Exit{Exit: &agentv1.ShellStreamExit{
-		Code: math.MaxUint32, Cwd: sh.ex.session.CurrentCwd(), Aborted: true, AbortReason: reason.Enum(),
-	}}}))
+	return sh.out.send(shellMessage(abortedExit(sh.ex.session.CurrentCwd(), reason)))
+}
+
+// abortedExit is the exit of a command that was not waited for.
+func abortedExit(cwd string, reason agentv1.ShellAbortReason) *agentv1.ShellStream {
+	return &agentv1.ShellStream{Event: &agentv1.ShellStream_Exit{Exit: &agentv1.ShellStreamExit{
+		Code: math.MaxUint32, Cwd: cwd, Aborted: true, AbortReason: reason.Enum(),
+	}}}
 }
 
 // abandon stops the output from reaching the agent and kills the command

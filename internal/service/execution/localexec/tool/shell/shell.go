@@ -75,6 +75,11 @@ func (ex *Executor) Execute(ctx context.Context, x *agentv1.ShellArgs, send exec
 	if err := send(shellMessage(&agentv1.ShellStream{Event: start})); err != nil {
 		return err
 	}
+	// Like the desktop since 1.16: a request that has already ended does not
+	// run its command.
+	if ctx.Err() != nil {
+		return send(shellMessage(abortedExit(ex.session.CurrentCwd(), agentv1.ShellAbortReason_SHELL_ABORT_REASON_USER_ABORT)))
+	}
 	started := time.Now()
 	if strings.TrimSpace(x.WorkingDirectory) == "" {
 		gone, err := shellsession.Gone(cwd)
