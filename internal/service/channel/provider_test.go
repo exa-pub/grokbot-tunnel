@@ -241,6 +241,7 @@ func TestHelloDesktopMcp(t *testing.T) {
 		c := (&Provider{DesktopMcp: enabled}).hello(entity.Credential{}, "").GetCapabilities()
 		assert.Equal(t, enabled, c.GetDesktopMcp())
 		assert.Equal(t, enabled, c.GetDesktopMcpConfigFingerprint())
+		assert.Equal(t, enabled, c.GetDesktopMcpBatchedSoftBudget())
 		assert.True(t, c.GetAiToolSetup())
 	}
 }

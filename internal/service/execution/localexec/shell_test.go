@@ -281,8 +281,12 @@ func TestShellOutputCap(t *testing.T) {
 	t.Parallel()
 	e := setup(t)
 	r := runShell(t, e, `head -c 2000000 /dev/zero | tr '\0' a; echo done >&2`)
-	if len(r.stdout) > 1<<20 || len(r.stdout) == 0 || strings.Trim(r.stdout, "a") != "" || r.stderr != "done\n" || r.exit.Code != 0 {
+	if len(r.stdout) > 1<<20 || len(r.stdout) == 0 || strings.Trim(r.stdout, "a") != "" || r.stderr != "done\n" || r.exit.Code != 0 || !r.exit.GetOutputTruncated() {
 		t.Fatalf("stdout %d bytes, stderr %q, exit %v", len(r.stdout), r.stderr, r.exit)
+	}
+	// Since 1.17 the exit always says whether output was cut.
+	if r = runShell(t, e, "echo short"); r.exit.OutputTruncated == nil || r.exit.GetOutputTruncated() {
+		t.Fatalf("exit %v", r.exit)
 	}
 }
 

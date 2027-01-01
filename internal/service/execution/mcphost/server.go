@@ -40,12 +40,13 @@ type server struct {
 	wake   chan struct{} // asks for a start now instead of after the backoff
 	done   chan struct{} // closed once run returned
 
-	mu       sync.Mutex // guards the fields below
-	state    entity.ConnectorState
-	tools    []listedTool
-	session  *mcp.ClientSession
-	attempts int           // starts that ended, well or not
-	changed  chan struct{} // closed and replaced when the fields above change
+	mu         sync.Mutex // guards the fields below
+	state      entity.ConnectorState
+	tools      []listedTool // as last listed, kept while the server restarts; nil before
+	refreshing *refreshing  // the refresh under way in the background, if any
+	session    *mcp.ClientSession
+	attempts   int           // starts that ended, well or not
+	changed    chan struct{} // closed and replaced when the fields above change
 }
 
 func newServer(h *Host, spec entity.Connector) *server {
@@ -91,7 +92,7 @@ func (s *server) run() {
 		log.Printf("MCP server %q: %v", s.spec.Name, err)
 		delay := min(maxBackoff, s.host.backoff<<min(failures-1, 10))
 		s.set(func() {
-			s.session, s.tools, s.attempts = nil, nil, s.attempts+1
+			s.session, s.attempts = nil, s.attempts+1
 			s.state = entity.ConnectorState{Name: s.spec.Name, Status: entity.ConnectorError, Detail: err.Error()}
 		})
 		t := time.NewTimer(delay)
@@ -291,6 +292,32 @@ func (s *server) refresh(ctx context.Context, wait time.Duration) error {
 		}
 	}
 	return err
+}
+
+// refreshing is a refresh that goes on after the operations waiting for it.
+type refreshing struct {
+	done chan struct{} // closed once err is set
+	err  error
+}
+
+// refreshInBackground starts a refresh that only closing the server ends, or
+// returns the one under way.
+func (s *server) refreshInBackground() *refreshing {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.refreshing != nil {
+		return s.refreshing
+	}
+	r := &refreshing{done: make(chan struct{})}
+	s.refreshing = r
+	go func() {
+		r.err = s.refresh(s.ctx, s.host.loadWait)
+		s.mu.Lock()
+		s.refreshing = nil
+		s.mu.Unlock()
+		close(r.done)
+	}()
+	return r
 }
 
 func (s *server) alive() bool {

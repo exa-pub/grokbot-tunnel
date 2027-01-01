@@ -34,6 +34,7 @@ func (pv *Provider) hello(c entity.Credential, standing string) *aiserverv1.Grok
 		// the stream starts, and servers can be added later. The sandbox of
 		// the desktop's host is not announced.
 		capabilities.DesktopMcp, capabilities.DesktopMcpConfigFingerprint = &setup, &setup
+		capabilities.DesktopMcpBatchedSoftBudget = &setup
 	}
 	return &aiserverv1.GrokBotUserComputerHello{
 		Label:               pv.label(),

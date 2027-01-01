@@ -293,12 +293,14 @@ func (sh *runningShell) finish(reason agentv1.ShellAbortReason) error {
 			return err
 		}
 	}
+	truncated := sh.out.truncated(sh.stdout, sh.stderr)
 	exit := &agentv1.ShellStreamExit{
 		Code:                 exitCode(sh.cmd.ProcessState),
 		Cwd:                  sh.ex.session.CurrentCwd(),
 		OutputLocation:       location,
 		Aborted:              aborted,
 		LocalExecutionTimeMs: elapsedMs(sh.started),
+		OutputTruncated:      &truncated, // also false, since 1.17
 	}
 	if aborted {
 		exit.AbortReason = &reason // only on abort, as on the desktop

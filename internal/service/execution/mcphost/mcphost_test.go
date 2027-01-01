@@ -1,9 +1,11 @@
 package mcphost
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -468,4 +470,56 @@ func TestProblem(t *testing.T) {
 	spec.Problem = ""
 	h.Apply([]entity.Connector{spec})
 	assert.Equal(t, "echo: hi", call(t, h, "a", "echo", "hi").text())
+}
+
+// With a budget a slow server does not hold up the answer: it is loading or,
+// if that is asked for, connected with the tools known from before. Its
+// listing goes on meanwhile.
+func TestSoftBudget(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	fixture := mcpfixture.New()
+	slow := make(chan chan struct{}, 1) // holds what a slow listing waits for
+	handler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return fixture }, nil)
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err == nil && strings.Contains(string(body), `"tools/list"`) {
+			select {
+			case release := <-slow:
+				<-release
+			default:
+			}
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		handler.ServeHTTP(w, r)
+	}))
+	t.Cleanup(web.CloseClientConnections)
+	h.Apply([]entity.Connector{{Name: "a", Transport: entity.TransportHTTP, URL: web.URL}, stdio(t, "b", "hang")})
+	op := frames.DesktopMcpOp{Kind: frames.McpLoadAndList, Servers: []string{"user-a", "user-none"}, SoftBudgetMs: 60000}
+	got := do(t, h, op).Servers
+	require.Equal(t, entity.ConnectorConnected, got[0].Status, got[0].Detail)
+	known := len(got[0].Tools)
+	assert.Equal(t, `Desktop MCP server "none" is not configured.`, got[1].Detail)
+
+	require.Equal(t, "grown", call(t, h, "a", "grow", "").text())
+	release := make(chan struct{})
+	slow <- release
+	op.Servers, op.SoftBudgetMs = []string{"user-a", "user-b"}, 30
+	for _, s := range do(t, h, op).Servers {
+		assert.Equal(t, listedServer{ID: s.ID, Status: entity.ConnectorLoading, Tools: []listedTool{}}, s)
+	}
+	op.CachedFallback = true
+	got = do(t, h, op).Servers // joins the listing under way
+	assert.Equal(t, entity.ConnectorConnected, got[0].Status)
+	assert.Len(t, got[0].Tools, known)
+	assert.Equal(t, entity.ConnectorLoading, got[1].Status, "never listed")
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	b, err := json.Marshal(h.Do(ctx, op))
+	require.NoError(t, err)
+	assert.Contains(t, string(b), `"status":"error","statusDetail":"Cancelled while listing desktop MCP server."`) //nolint:misspell // the desktop's text
+
+	close(release)
+	op.Servers, op.SoftBudgetMs = op.Servers[:1], 60000
+	assert.Len(t, do(t, h, op).Servers[0].Tools, known+1)
 }

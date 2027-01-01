@@ -14,7 +14,9 @@ Supported encodings found in the bundles:
         suffix "?" -> proto3 optional, "*" -> repeated; 4th token -> oneof name
       Since 1.16 a descriptor without array elements is `static $="Name|h|k 5|7 m 8?"`, a field
       without a number continues the count of the field before it, and a missing type is string.
-      A last token "=name" sets the JSON name.
+      A last token "=name" sets the JSON name. Since 1.17 a type may also be one character
+      right after the name (TYPE_CHARS): "a!|b$?|c: oneofname" is a bool, an optional int32 and
+      a oneof member of type #0.
     - package comes from BASE's `static $p(){return PKGVAR}` (since 1.16 `static $p=PKGVAR`)
       where `var PKGVAR="agent.v1."`
   * Compact enum descriptors:
@@ -22,6 +24,7 @@ Supported encodings found in the bundles:
     HELPER is a name, or since 1.16 also `(0,NS.enumType)`.
     FLAG===1  -> proto value names are UPPER_SNAKE(Name local part)+"_"+given name
     otherwise -> proto value names are the given names verbatim
+    Since 1.17 a missing FLAG is 1 and 0 is given explicitly.
     Since 1.16 the values are "A|B|5:C": numbers continue the count unless given.
   * Classic protobuf-es:  X.typeName="pkg.Name";X.fields=RT.util.newFieldList(()=>[{no:..},..])
     and RT.util.setEnumType(X,"pkg.Name",[{no:0,name:"A"},..])
@@ -152,6 +155,11 @@ class JSLit:
 METHOD_KINDS = {0: "Unary", 1: "ServerStreaming", 2: "ClientStreaming", 3: "BiDiStreaming"}
 
 
+# Since 1.17 a type may be one character at the end of the field's name.
+TYPE_CHARS = dict(zip("!$%&+-.~:;<>@[]^{}()",
+                      "8 5 3 13 12 4 1 9 #0 #1 #2 #3 #4 #5 #6 #7 #8 #9 #10 #11".split()))
+
+
 def compact_field(seg, last_no):
     """Splits a field segment into (number, name, type, modifier)."""
     parts = seg.split(" ")
@@ -165,6 +173,9 @@ def compact_field(seg, last_no):
         t, mod = t[:-1], t[-1]
     elif not t and name[-1] in "?*":
         name, mod = name[:-1], name[-1]
+    if name[-1:] in TYPE_CHARS:
+        mod = mod or t or None  # what follows the name is the oneof
+        name, t = name[:-1], TYPE_CHARS[name[-1]]
     return no, name, t or "9", mod
 
 
@@ -225,7 +236,19 @@ class Schema:
 
 
 # --------------------------------------------------------------------------- bundle extraction
-def extract_bundle(path, schema):
+# The enum helper of a release whose FLAG is 1 unless given (since 1.17).
+ENUM_DEFAULT_RE = re.compile(r"=1\)\{let " + ID + "=" + ID + r'\.slice\(' + ID + r'\.lastIndexOf\("\."\)\+1\)')
+
+
+def default_enum_flag(paths):
+    """FLAG of the enums that name none; the helper may be in another file of the release."""
+    for path in paths:
+        if ENUM_DEFAULT_RE.search(open(path, "r", encoding="utf-8", errors="replace").read()):
+            return 1
+    return None
+
+
+def extract_bundle(path, schema, enum_flag=None):
     src = open(path, "r", encoding="utf-8", errors="replace").read()
     bname = os.path.basename(os.path.dirname(path)) + "/" + os.path.basename(path)
 
@@ -275,7 +298,7 @@ def extract_bundle(path, schema):
         pairs, j = parse_at(src, m.end())
         if isinstance(pairs, str):
             pairs = compact_enum(pairs)
-        flag = None
+        flag = enum_flag
         p = JSLit(src, j)
         if p.peek() == ",":
             p.i += 1
@@ -607,8 +630,9 @@ def main():
     a = ap.parse_args()
 
     schema = Schema()
+    enum_flag = default_enum_flag(a.bundles)
     for b in a.bundles:
-        n = extract_bundle(b, schema)
+        n = extract_bundle(b, schema, enum_flag)
         print("%s: %d message descriptors" % (b, n), file=sys.stderr)
     os.makedirs(a.out_dir, exist_ok=True)
 

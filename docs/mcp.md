@@ -65,5 +65,9 @@ therefore has a placeholder URL that nothing listens on. If a server fails, Grok
 also gets the error with the end of the server's output, without the secrets and
 without the path of its URL.
 
+Grok Bot can say how long it waits for the list of tools. A server that is slower
+is reported as loading, or with the tools it had before, and its listing goes on
+for the next time.
+
 It also works the other way: a command or URL that comes with a request is
 ignored. Only servers you configured on this machine can run.
