@@ -523,3 +523,38 @@ func TestSoftBudget(t *testing.T) {
 	op.Servers, op.SoftBudgetMs = op.Servers[:1], 60000
 	assert.Len(t, do(t, h, op).Servers[0].Tools, known+1)
 }
+
+// A start that outlasts loadWait does not end the wait for a budget, and what
+// was known before the server restarted is the answer after it.
+func TestSoftBudgetRestart(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	flag := filepath.Join(t.TempDir(), "hang")
+	h.Apply([]entity.Connector{stdio(t, "a", "hang-if", "FIXTURE_HANG="+flag)})
+	known := list(t, h, "user-a")[0]
+	require.Equal(t, entity.ConnectorConnected, known.Status, known.Detail)
+	require.NoError(t, os.WriteFile(flag, nil, 0o600))
+	call(t, h, "a", "crash", "")
+	require.Eventually(t, func() bool { return h.States()[0].Status != entity.ConnectorConnected }, 10*time.Second, time.Millisecond)
+
+	h.loadWait = 20 * time.Millisecond
+	op := frames.DesktopMcpOp{Kind: frames.McpLoadAndList, Servers: []string{"user-a"}, SoftBudgetMs: 200, CachedFallback: true}
+	start := time.Now()
+	assert.Equal(t, known, do(t, h, op).Servers[0])
+	assert.GreaterOrEqual(t, time.Since(start), 200*time.Millisecond, "the budget, not loadWait, ends the wait")
+	op.CachedFallback = false
+	assert.Equal(t, listedServer{ID: "user-a", Status: entity.ConnectorLoading, Tools: []listedTool{}}, do(t, h, op).Servers[0])
+}
+
+// Removing a server cancels its listing in the desktop's words.
+func TestSoftBudgetServerRemoved(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	h.terminateAfter = 50 * time.Millisecond
+	h.Apply([]entity.Connector{stdio(t, "a", "hang")})
+	s := h.server("user-a")
+	r := s.refreshInBackground()
+	h.Apply(nil)
+	<-r.done
+	assert.ErrorIs(t, r.err, errCancelled)
+}

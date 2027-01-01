@@ -101,35 +101,49 @@ func TestPNGPixelDataOverrun(t *testing.T) {
 	}
 }
 
-// Pixel data beyond what the header of a PNG declares is ignored, as the
-// desktop's decoder does, whose answer is in read/png-data.
-func TestPNGExtraPixelData(t *testing.T) {
-	var b bytes.Buffer
-	src := quadrants(9, 7)
-	require.NoError(t, png.Encode(&b, src))
-	idat, want, _ := pngPixelData(b.Bytes())
-	zr, err := zlib.NewReader(bytes.NewReader(slices.Concat(idat...)))
-	require.NoError(t, err)
-	raw, err := io.ReadAll(zr)
-	require.NoError(t, err)
-	require.Len(t, raw, int(want))
+// withPixelData returns the PNG b with other pixel data.
+func withPixelData(t *testing.T, b, raw []byte) []byte {
+	t.Helper()
 	chunk := bytes.NewBufferString("IDAT")
 	zw := zlib.NewWriter(chunk)
-	_, err = zw.Write(append(raw, 1, 2, 3))
+	_, err := zw.Write(raw)
 	require.NoError(t, err)
 	require.NoError(t, zw.Close())
-	data := slices.Clone(b.Bytes()[:pngIDATOffset(b.Bytes())])
-	data = binary.BigEndian.AppendUint32(data, uint32(chunk.Len()-4)) //nolint:gosec // small
-	data = append(data, chunk.Bytes()...)
-	data = binary.BigEndian.AppendUint32(data, crc32.ChecksumIEEE(chunk.Bytes()))
-	data = append(data, b.Bytes()[b.Len()-12:]...) // IEND
-	_, err = png.Decode(bytes.NewReader(data))
-	require.Error(t, err, "Go's decoder alone does mind")
-	img, err := decode(data, kindPNG, imageHeader{w: 9, h: 7})
-	require.NoError(t, err)
-	for y := range 7 {
-		for x := range 9 {
-			assert.Equal(t, color.NRGBAModel.Convert(src.At(x, y)), color.NRGBAModel.Convert(img.At(x, y)))
+	out := slices.Clone(b[:pngIDATOffset(b)])
+	out = binary.BigEndian.AppendUint32(out, uint32(chunk.Len()-4)) //nolint:gosec // small
+	out = append(out, chunk.Bytes()...)
+	out = binary.BigEndian.AppendUint32(out, crc32.ChecksumIEEE(chunk.Bytes()))
+	return append(out, b[len(b)-12:]...) // IEND
+}
+
+// Pixel data beyond what the header of a PNG declares is ignored, as the
+// desktop's decoder does, whose answer is in read/png-data; also in an image
+// that is scaled as it is inflated.
+func TestPNGExtraPixelData(t *testing.T) {
+	for _, size := range []image.Point{{X: 9, Y: 7}, {X: 1500, Y: 900}} {
+		var b bytes.Buffer
+		require.NoError(t, png.Encode(&b, quadrants(size.X, size.Y)))
+		idat, want, _ := pngPixelData(b.Bytes())
+		zr, err := zlib.NewReader(bytes.NewReader(slices.Concat(idat...)))
+		require.NoError(t, err)
+		raw, err := io.ReadAll(zr)
+		require.NoError(t, err)
+		require.Len(t, raw, int(want))
+		data := withPixelData(t, b.Bytes(), append(raw, 1, 2, 3))
+		_, err = png.Decode(bytes.NewReader(data))
+		require.Error(t, err, "Go's decoder alone does mind")
+		hdr := imageHeader{w: size.X, h: size.Y}
+		src, err := decode(b.Bytes(), kindPNG, hdr)
+		require.NoError(t, err)
+		img, err := decode(data, kindPNG, hdr)
+		require.NoError(t, err)
+		assert.Equal(t, src, img)
+		prepared, err := prepareImage(t.Context(), b.Bytes())
+		require.NoError(t, err)
+		got, err := prepareImage(t.Context(), data)
+		require.NoError(t, err)
+		if size.X > maxImageSide {
+			assert.Equal(t, prepared, got)
 		}
 	}
 }

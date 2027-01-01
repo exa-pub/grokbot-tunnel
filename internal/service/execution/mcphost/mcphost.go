@@ -242,7 +242,9 @@ func (h *Host) listOne(ctx, budget context.Context, id string, op frames.Desktop
 			r := s.refreshInBackground()
 			select {
 			case <-r.done:
-				err = r.err
+				if err = r.err; errors.Is(err, errLoading) {
+					return s.late(ctx, out, op.CachedFallback)
+				}
 			case <-budget.Done():
 				return s.late(ctx, out, op.CachedFallback)
 			}
@@ -266,7 +268,7 @@ func (h *Host) listOne(ctx, budget context.Context, id string, op frames.Desktop
 // passed or the operation was canceled, in the desktop's words.
 func (s *server) late(ctx context.Context, out listedServer, fallback bool) listedServer {
 	if ctx.Err() != nil {
-		out.Detail = "Cancelled while listing desktop MCP server." //nolint:misspell // the desktop's text
+		out.Detail = errCancelled.Error()
 		return out
 	}
 	out.Status = entity.ConnectorLoading

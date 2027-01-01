@@ -29,6 +29,11 @@ const (
 // errLoading is returned for a server that is still starting.
 var errLoading = errors.New("the MCP server is still starting; try again in a moment")
 
+// errCancelled ends a list that is no longer wanted.
+//
+//nolint:revive,staticcheck,misspell // the desktop's text
+var errCancelled = errors.New("Cancelled while listing desktop MCP server.")
+
 // server keeps one configured server connected.
 type server struct {
 	host    *Host
@@ -301,7 +306,8 @@ type refreshing struct {
 }
 
 // refreshInBackground starts a refresh that only closing the server ends, or
-// returns the one under way.
+// returns the one under way. It waits for a start as long as that may take:
+// how long an operation waits is up to its budget.
 func (s *server) refreshInBackground() *refreshing {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -311,7 +317,10 @@ func (s *server) refreshInBackground() *refreshing {
 	r := &refreshing{done: make(chan struct{})}
 	s.refreshing = r
 	go func() {
-		r.err = s.refresh(s.ctx, s.host.loadWait)
+		r.err = s.refresh(s.ctx, startupTimeout)
+		if s.ctx.Err() != nil {
+			r.err = errCancelled
+		}
 		s.mu.Lock()
 		s.refreshing = nil
 		s.mu.Unlock()
