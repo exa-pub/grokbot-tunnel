@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"image"
 	"image/gif"
 	"image/jpeg"
@@ -322,6 +323,12 @@ func decode(data []byte, kind imageKind, hdr imageHeader) (image.Image, error) {
 		return nil, err
 	}
 	img, _, err := image.Decode(bytes.NewReader(data))
+	if errors.Is(err, png.FormatError("too much pixel data")) {
+		// The desktop's decoder does not mind.
+		if data, err = trimPNG(data); err == nil {
+			img, err = png.Decode(bytes.NewReader(data))
+		}
+	}
 	switch {
 	case err != nil && kind == kindWebP:
 		return nil, errors.New(msgWebPCodec)
@@ -460,33 +467,11 @@ func encodeImage(img image.Image, kind imageKind, orientation, w, h int) ([]byte
 }
 
 // checkPNGPixelData checks that a PNG holds all the pixel data its header
-// promises, as the desktop does before decoding (sye); its texts are Node's
-// zlib errors.
+// promises and, since 1.17, that an interlaced one holds no more, as the
+// desktop does before decoding (oi); its texts are Node's zlib errors.
 func checkPNGPixelData(b []byte) error {
-	var idat [][]byte
-	var want int64
-	header := false
-	for n := 8; n+12 <= len(b); {
-		size := int(binary.BigEndian.Uint32(b[n:]))
-		body := b[n+8 : min(len(b), n+8+size)]
-		switch string(b[n+4 : n+8]) {
-		case "IHDR":
-			if header || len(body) != 13 {
-				break
-			}
-			header = true
-			if want = pngPixelBytes(body); want < 0 {
-				return nil
-			}
-		case "IDAT":
-			idat = append(idat, body)
-		}
-		if string(b[n+4:n+8]) == "IEND" || size > len(b) {
-			break
-		}
-		n += size + 12
-	}
-	if !header || len(idat) == 0 {
+	idat, want, interlaced := pngPixelData(b)
+	if len(idat) == 0 {
 		return nil
 	}
 	zr, err := zlib.NewReader(io.MultiReader(readers(idat)...))
@@ -495,12 +480,92 @@ func checkPNGPixelData(b []byte) error {
 	}
 	n, err := io.CopyN(io.Discard, zr, want)
 	switch {
-	case err == nil:
-		return nil
 	case errors.Is(err, io.EOF):
 		return fmt.Errorf("PNG pixel data ends after %d of %d bytes", n, want)
+	case err != nil:
+		return zlibError(err)
+	case !interlaced:
+		return nil
+	}
+	// The data of an interlaced image is read to its end.
+	more, err := io.CopyN(io.Discard, zr, 1)
+	switch {
+	case more > 0:
+		return fmt.Errorf("PNG pixel data runs past the %d bytes its header declares", want)
+	case errors.Is(err, io.EOF):
+		return nil
 	}
 	return zlibError(err)
+}
+
+// pngPixelData returns the chunks with the compressed pixel data of a PNG,
+// none if the check does not know its header, the size of the data by the
+// header and whether the image is interlaced.
+func pngPixelData(b []byte) (idat [][]byte, want int64, interlaced bool) {
+	header := false
+	for n := 8; n+12 <= len(b); {
+		size := int(binary.BigEndian.Uint32(b[n:]))
+		body := b[n+8 : min(len(b), n+8+size)]
+		kind := string(b[n+4 : n+8])
+		switch kind {
+		case "IHDR":
+			if len(body) < 13 {
+				return nil, 0, false
+			}
+			if want = pngPixelBytes(body); want < 0 {
+				return nil, 0, false
+			}
+			header, interlaced = true, body[12] == 1
+		case "IDAT":
+			idat = append(idat, body)
+		}
+		if kind == "IEND" || size > len(b) {
+			break
+		}
+		n += size + 12
+	}
+	if !header {
+		return nil, 0, false
+	}
+	return idat, want, interlaced
+}
+
+// trimPNG returns a PNG without the pixel data beyond what its header
+// declares. Its size must fit the memory budget.
+func trimPNG(b []byte) ([]byte, error) {
+	idat, want, _ := pngPixelData(b)
+	zr, err := zlib.NewReader(io.MultiReader(readers(idat)...))
+	if err != nil {
+		return nil, err
+	}
+	chunk := bytes.NewBufferString("IDAT")
+	zw, err := zlib.NewWriterLevel(chunk, zlib.BestSpeed)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = io.CopyN(zw, zr, want); err != nil {
+		return nil, err
+	}
+	if err = zw.Close(); err != nil {
+		return nil, err
+	}
+	out := slices.Clone(b[:pngIDATOffset(b)])
+	for _, c := range [][]byte{chunk.Bytes(), []byte("IEND")} {
+		out = binary.BigEndian.AppendUint32(out, uint32(len(c)-4)) //nolint:gosec // within the budget
+		out = append(out, c...)
+		out = binary.BigEndian.AppendUint32(out, crc32.ChecksumIEEE(c))
+	}
+	return out, nil
+}
+
+// pngIDATOffset is where the first IDAT chunk starts in a PNG that Go's
+// decoder has read, so its chunks are whole.
+func pngIDATOffset(b []byte) int {
+	n := 8
+	for n+12 <= len(b) && string(b[n+4:n+8]) != "IDAT" {
+		n += 12 + int(binary.BigEndian.Uint32(b[n:]))
+	}
+	return min(n, len(b))
 }
 
 func readers(chunks [][]byte) []io.Reader {

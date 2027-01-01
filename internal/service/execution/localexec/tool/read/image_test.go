@@ -2,13 +2,16 @@ package read
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/gif"
 	"image/png"
+	"io"
 	"os"
 	"slices"
 	"testing"
@@ -52,6 +55,97 @@ func TestPNGPixelDataCheck(t *testing.T) {
 	assert.Equal(t, int64((1+3)+(1+3)+2*(1+6)/2), pngPixelBytes(ihdr))
 	ihdr[9] = 5
 	assert.Equal(t, int64(-1), pngPixelBytes(ihdr), "unknown color type")
+}
+
+// An interlaced PNG may hold no more pixel data than its header declares,
+// and its data is read to the end; that of others is not.
+func TestPNGPixelDataOverrun(t *testing.T) {
+	file := func(interlaced byte, size, cut int) []byte {
+		var idat bytes.Buffer
+		zw := zlib.NewWriter(&idat)
+		_, err := zw.Write(make([]byte, size))
+		require.NoError(t, err)
+		require.NoError(t, zw.Close())
+		out := []byte("\x89PNG\r\n\x1a\n")
+		for _, c := range []struct {
+			kind string
+			body []byte
+		}{
+			{"IHDR", []byte{0, 0, 0, 2, 0, 0, 0, 2, 8, 2, 0, 0, interlaced}}, // 2×2 RGB
+			{"IDAT", idat.Bytes()[:idat.Len()-cut]}, {"IEND", nil},
+		} {
+			out = binary.BigEndian.AppendUint32(out, uint32(len(c.body))) //nolint:gosec // small
+			out = append(append(append(out, c.kind...), c.body...), 0, 0, 0, 0)
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		interlaced byte
+		size, cut  int
+		want       string
+	}{
+		{0, 14, 0, ""},
+		{0, 15, 0, ""},
+		{0, 13, 0, "PNG pixel data ends after 13 of 14 bytes"},
+		{1, 15, 0, ""},
+		{1, 14, 0, "PNG pixel data ends after 14 of 15 bytes"},
+		{1, 16, 0, "PNG pixel data runs past the 15 bytes its header declares"},
+		{1, 15, 2, "unexpected end of file"},
+	} {
+		err := checkPNGPixelData(file(tc.interlaced, tc.size, tc.cut))
+		if tc.want == "" {
+			assert.NoError(t, err, "%+v", tc)
+		} else {
+			assert.EqualError(t, err, tc.want, "%+v", tc)
+		}
+	}
+}
+
+// withPixelData returns the PNG b with other pixel data.
+func withPixelData(t *testing.T, b, raw []byte) []byte {
+	t.Helper()
+	chunk := bytes.NewBufferString("IDAT")
+	zw := zlib.NewWriter(chunk)
+	_, err := zw.Write(raw)
+	require.NoError(t, err)
+	require.NoError(t, zw.Close())
+	out := slices.Clone(b[:pngIDATOffset(b)])
+	out = binary.BigEndian.AppendUint32(out, uint32(chunk.Len()-4)) //nolint:gosec // small
+	out = append(out, chunk.Bytes()...)
+	out = binary.BigEndian.AppendUint32(out, crc32.ChecksumIEEE(chunk.Bytes()))
+	return append(out, b[len(b)-12:]...) // IEND
+}
+
+// Pixel data beyond what the header of a PNG declares is ignored, as the
+// desktop's decoder does, whose answer is in read/png-data; also in an image
+// that is scaled as it is inflated.
+func TestPNGExtraPixelData(t *testing.T) {
+	for _, size := range []image.Point{{X: 9, Y: 7}, {X: 1500, Y: 900}} {
+		var b bytes.Buffer
+		require.NoError(t, png.Encode(&b, quadrants(size.X, size.Y)))
+		idat, want, _ := pngPixelData(b.Bytes())
+		zr, err := zlib.NewReader(bytes.NewReader(slices.Concat(idat...)))
+		require.NoError(t, err)
+		raw, err := io.ReadAll(zr)
+		require.NoError(t, err)
+		require.Len(t, raw, int(want))
+		data := withPixelData(t, b.Bytes(), append(raw, 1, 2, 3))
+		_, err = png.Decode(bytes.NewReader(data))
+		require.Error(t, err, "Go's decoder alone does mind")
+		hdr := imageHeader{w: size.X, h: size.Y}
+		src, err := decode(b.Bytes(), kindPNG, hdr)
+		require.NoError(t, err)
+		img, err := decode(data, kindPNG, hdr)
+		require.NoError(t, err)
+		assert.Equal(t, src, img)
+		prepared, err := prepareImage(t.Context(), b.Bytes())
+		require.NoError(t, err)
+		got, err := prepareImage(t.Context(), data)
+		require.NoError(t, err)
+		if size.X > maxImageSide {
+			assert.Equal(t, prepared, got)
+		}
+	}
 }
 
 // The first frame of a GIF is scaled on its canvas, transparent around it,

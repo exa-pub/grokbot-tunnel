@@ -142,6 +142,13 @@ var read = []Scenario{
 	reads("read/fake-image", "G-5", "an image is told by its content, not its name",
 		[]File{Text("fake.png", "not a png"), Bytes("image.txt", image("tiny.png")), Bytes("cut.png", image("small.png")[:40])},
 		path("fake.png"), path("image.txt"), path("cut.png")),
+	reads("read/png-data", "", "PNG files with too little or too much pixel data, interlaced ones too",
+		[]File{
+			Bytes("short.png", image("data-short.png")), Bytes("long.png", image("data-long.png")),
+			Bytes("interlaced.png", image("interlaced.png")), Bytes("interlaced-long.png", image("interlaced-long.png")),
+			Bytes("interlaced-cut.png", image("interlaced-cut.png")),
+		},
+		path("short.png"), path("long.png"), path("interlaced.png"), path("interlaced-long.png"), path("interlaced-cut.png")),
 	reads("read/image-range", "", "a range of an image", []File{Bytes("small.png", image("small.png"))},
 		ranged("small.png", 2, 2), &agentv1.ReadArgs{Path: "small.png", DigestOnly: proto.Bool(true)}),
 }

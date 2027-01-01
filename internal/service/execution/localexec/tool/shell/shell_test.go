@@ -2,10 +2,13 @@ package shell
 
 import (
 	"context"
+	"math"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"google.golang.org/protobuf/proto"
 
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
 	"github.com/exa-pub/grokbot-tunnel/internal/pkg/proc"
@@ -57,6 +60,36 @@ func TestShellFinishedCommandNotAborted(t *testing.T) {
 		if exit == nil || exit.Aborted {
 			t.Fatal(exit)
 		}
+	}
+}
+
+// A command whose request ends when it is announced does not run, like the
+// desktop's since 1.16.
+func TestShellAbortedAfterStart(t *testing.T) {
+	ex, root := newShell(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var events []*agentv1.ShellStream
+	send := func(m *agentv1.ExecClientMessage) error {
+		events = append(events, m.GetShellStream())
+		if m.GetShellStream().GetStart() != nil {
+			cancel()
+		}
+		return nil
+	}
+	if err := ex.Execute(ctx, &agentv1.ShellArgs{Command: "touch ran"}, send); err != nil {
+		t.Fatal(err)
+	}
+	if len(events) != 2 || events[0].GetStart() == nil {
+		t.Fatal(events)
+	}
+	want := &agentv1.ShellStreamExit{Code: math.MaxUint32, Cwd: root.Dir(), Aborted: true,
+		AbortReason: agentv1.ShellAbortReason_SHELL_ABORT_REASON_USER_ABORT.Enum()}
+	if exit := events[1].GetExit(); !proto.Equal(exit, want) {
+		t.Fatal(exit)
+	}
+	if _, err := os.Stat(root.Abs("ran")); !os.IsNotExist(err) {
+		t.Fatal("the command ran:", err)
 	}
 }
 

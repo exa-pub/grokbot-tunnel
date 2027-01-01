@@ -96,6 +96,28 @@ func TestShellEnvironmentMarkersOnce(t *testing.T) {
 	}
 }
 
+// Variables of the process that runs the CLI do not reach commands, unless a
+// command exports them itself.
+func TestShellEnvironmentWithoutHostEnv(t *testing.T) {
+	t.Setenv("SSH_CONNECTION", "kept")
+	host := []string{"SSH_CLIENT", "SSH2_CLIENT", "ELECTRON_RUN_AS_NODE", "CURSOR_PRIVATE_INFERENCE_CONFIG", "AGENT_HOST_DAEMON_X"}
+	for _, key := range host {
+		t.Setenv(key, "1")
+	}
+	env := State{}.environ(shell{}, nil)
+	for _, key := range host {
+		if _, ok := lookupEnv(env, key); ok {
+			t.Error(key)
+		}
+	}
+	if _, ok := lookupEnv(env, "SSH_CONNECTION"); !ok {
+		t.Error("SSH_CONNECTION was removed")
+	}
+	if _, ok := lookupEnv(State{env: []string{"SSH_CLIENT=own"}}.environ(shell{}, nil), "SSH_CLIENT"); !ok {
+		t.Error("an exported SSH_CLIENT was removed")
+	}
+}
+
 // S3-2, like the desktop, whose shells start with the app's environment and
 // replay the saved one inside: a shell starts with the CLI's values of the
 // variables it reads at startup, and the replay exports the saved ones,

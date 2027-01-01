@@ -5,12 +5,30 @@ import (
 	"encoding/hex"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 // agentEnv marks processes started on behalf of the agent.
 var agentEnv = []string{"CURSOR_AGENT=1", "SAND_AGENT=1"}
+
+// hostEnv names variables that belong to the process that runs the CLI, not
+// to the user's commands; those starting with hostEnvPrefix do as well. With
+// SSH_CLIENT or SSH2_CLIENT, Debian's bash would also run ~/.bashrc for every
+// command.
+var hostEnv = []string{"ELECTRON_RUN_AS_NODE", "CURSOR_PRIVATE_INFERENCE_CONFIG", "SSH_CLIENT", "SSH2_CLIENT"}
+
+const hostEnvPrefix = "AGENT_HOST_DAEMON_"
+
+// withoutHostEnv returns env without hostEnv, as the desktop's shells start
+// (anchor: "SSH2_CLIENT"). A command can still export them for later ones.
+func withoutHostEnv(env []string) []string {
+	return slices.DeleteFunc(slices.Clone(env), func(kv string) bool {
+		key, _, _ := strings.Cut(kv, "=")
+		return slices.Contains(hostEnv, key) || strings.HasPrefix(key, hostEnvPrefix)
+	})
+}
 
 // transcriptsDir is the desktop's agent transcripts directory below the
 // project, which on local-exec is the root (ioe).

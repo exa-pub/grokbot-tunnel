@@ -41,6 +41,9 @@ var (
 		`{"kind":"call_tool","serverIdentifier":"a","configFingerprint":` + mcpFingerprint + `,"toolName":"t","args":{}}`,
 		`{"kind":"read_resource","serverIdentifier":"a","configFingerprint":` + mcpFingerprint + `,"uri":"u","toolCallId":""}`,
 		readResource(server(mcpHTTP, "headerSecretKeys", `["Authorization"]`)),
+		// Since 1.17.
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"perServerSoftBudgetMs":1,"allowCachedFallback":false}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"perServerSoftBudgetMs":6e4,"allowCachedFallback":true}`,
 	}
 	McpOpsUnparsed = []string{
 		readResource(server(mcpHTTP, "url", `"http://example.com/"`)),
@@ -70,6 +73,11 @@ var (
 		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"cachedOnly":1}`,
 		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"toolCallId":null}`,
 		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"configFingerprints":{"a":"0a"}}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"perServerSoftBudgetMs":0}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"perServerSoftBudgetMs":1.5}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"perServerSoftBudgetMs":60001}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"perServerSoftBudgetMs":null}`,
+		`{"kind":"load_and_list","servers":{},"serverIdentifiers":[],"allowCachedFallback":1}`,
 		`{"kind":"call_tool","serverIdentifier":"a","server":` + mcpStdio + `,"configFingerprint":` +
 			mcpFingerprint + `,"toolName":"t","args":{}}`,
 		`{"kind":"call_tool","serverIdentifier":"a","server":null,"configFingerprint":` + mcpFingerprint + `,"toolName":"t","args":{}}`,

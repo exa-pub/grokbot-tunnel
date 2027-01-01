@@ -1,9 +1,11 @@
 package mcphost
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -468,4 +470,91 @@ func TestProblem(t *testing.T) {
 	spec.Problem = ""
 	h.Apply([]entity.Connector{spec})
 	assert.Equal(t, "echo: hi", call(t, h, "a", "echo", "hi").text())
+}
+
+// With a budget a slow server does not hold up the answer: it is loading or,
+// if that is asked for, connected with the tools known from before. Its
+// listing goes on meanwhile.
+func TestSoftBudget(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	fixture := mcpfixture.New()
+	slow := make(chan chan struct{}, 1) // holds what a slow listing waits for
+	handler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return fixture }, nil)
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err == nil && strings.Contains(string(body), `"tools/list"`) {
+			select {
+			case release := <-slow:
+				<-release
+			default:
+			}
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		handler.ServeHTTP(w, r)
+	}))
+	t.Cleanup(web.CloseClientConnections)
+	h.Apply([]entity.Connector{{Name: "a", Transport: entity.TransportHTTP, URL: web.URL}, stdio(t, "b", "hang")})
+	op := frames.DesktopMcpOp{Kind: frames.McpLoadAndList, Servers: []string{"user-a", "user-none"}, SoftBudgetMs: 60000}
+	got := do(t, h, op).Servers
+	require.Equal(t, entity.ConnectorConnected, got[0].Status, got[0].Detail)
+	known := len(got[0].Tools)
+	assert.Equal(t, `Desktop MCP server "none" is not configured.`, got[1].Detail)
+
+	require.Equal(t, "grown", call(t, h, "a", "grow", "").text())
+	release := make(chan struct{})
+	slow <- release
+	op.Servers, op.SoftBudgetMs = []string{"user-a", "user-b"}, 30
+	for _, s := range do(t, h, op).Servers {
+		assert.Equal(t, listedServer{ID: s.ID, Status: entity.ConnectorLoading, Tools: []listedTool{}}, s)
+	}
+	op.CachedFallback = true
+	got = do(t, h, op).Servers // joins the listing under way
+	assert.Equal(t, entity.ConnectorConnected, got[0].Status)
+	assert.Len(t, got[0].Tools, known)
+	assert.Equal(t, entity.ConnectorLoading, got[1].Status, "never listed")
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	b, err := json.Marshal(h.Do(ctx, op))
+	require.NoError(t, err)
+	assert.Contains(t, string(b), `"status":"error","statusDetail":"Cancelled while listing desktop MCP server."`) //nolint:misspell // the desktop's text
+
+	close(release)
+	op.Servers, op.SoftBudgetMs = op.Servers[:1], 60000
+	assert.Len(t, do(t, h, op).Servers[0].Tools, known+1)
+}
+
+// A start that outlasts loadWait does not end the wait for a budget, and what
+// was known before the server restarted is the answer after it.
+func TestSoftBudgetRestart(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	flag := filepath.Join(t.TempDir(), "hang")
+	h.Apply([]entity.Connector{stdio(t, "a", "hang-if", "FIXTURE_HANG="+flag)})
+	known := list(t, h, "user-a")[0]
+	require.Equal(t, entity.ConnectorConnected, known.Status, known.Detail)
+	require.NoError(t, os.WriteFile(flag, nil, 0o600))
+	call(t, h, "a", "crash", "")
+	require.Eventually(t, func() bool { return h.States()[0].Status != entity.ConnectorConnected }, 10*time.Second, time.Millisecond)
+
+	h.loadWait = 20 * time.Millisecond
+	op := frames.DesktopMcpOp{Kind: frames.McpLoadAndList, Servers: []string{"user-a"}, SoftBudgetMs: 200, CachedFallback: true}
+	start := time.Now()
+	assert.Equal(t, known, do(t, h, op).Servers[0])
+	assert.GreaterOrEqual(t, time.Since(start), 200*time.Millisecond, "the budget, not loadWait, ends the wait")
+	op.CachedFallback = false
+	assert.Equal(t, listedServer{ID: "user-a", Status: entity.ConnectorLoading, Tools: []listedTool{}}, do(t, h, op).Servers[0])
+}
+
+// Removing a server cancels its listing in the desktop's words.
+func TestSoftBudgetServerRemoved(t *testing.T) {
+	t.Parallel()
+	h := newHost(t)
+	h.terminateAfter = 50 * time.Millisecond
+	h.Apply([]entity.Connector{stdio(t, "a", "hang")})
+	s := h.server("user-a")
+	r := s.refreshInBackground()
+	h.Apply(nil)
+	<-r.done
+	assert.ErrorIs(t, r.err, errCancelled)
 }

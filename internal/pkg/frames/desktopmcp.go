@@ -4,7 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"maps"
+	"math"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode/utf16"
 
@@ -53,6 +56,12 @@ type DesktopMcpOp struct {
 	// Servers of a load_and_list.
 	Servers    []string `json:"serverIdentifiers"`
 	CachedOnly bool     `json:"cachedOnly"`
+	// SoftBudgetMs bounds how long a load_and_list waits for its servers,
+	// 0 if it does not (since 1.17). JSON may write the integer as 1e3.
+	SoftBudgetMs float64 `json:"perServerSoftBudgetMs"`
+	// CachedFallback asks for the tools known from before for a server that
+	// does not answer within the budget.
+	CachedFallback bool `json:"allowCachedFallback"`
 	// Server of the other kinds.
 	Server string          `json:"serverIdentifier"`
 	Tool   string          `json:"toolName"`
@@ -66,6 +75,16 @@ func ParseDesktopMcpOp(opJSON string) (DesktopMcpOp, bool) {
 	var op DesktopMcpOp
 	if !desktopMcpOp(opJSON) || json.Unmarshal([]byte(opJSON), &op) != nil {
 		return DesktopMcpOp{}, false
+	}
+	if op.Kind == McpLoadAndList && len(op.Servers) == 0 {
+		// Without identifiers the desktop lists all servers of the operation.
+		var all struct {
+			Servers map[string]json.RawMessage `json:"servers"`
+		}
+		if json.Unmarshal([]byte(opJSON), &all) != nil {
+			return DesktopMcpOp{}, false
+		}
+		op.Servers = slices.Sorted(maps.Keys(all.Servers))
 	}
 	return op, true
 }
@@ -96,6 +115,7 @@ const (
 	maxMcpURL      = 2048
 	maxMcpURI      = 4096
 	maxMcpTimeoutS = 120
+	maxMcpBudgetMs = 60000
 	maxMcpHosts    = 256 // a sandbox policy allows
 	maxMcpHost     = 512
 )
@@ -155,7 +175,8 @@ func loadAndList(op map[string]json.RawMessage) bool {
 		}
 	}
 	return stringArray(op["serverIdentifiers"], maxMcpServers, 1, maxMcpName) && optional(op, "reconcile", isBool) &&
-		optional(op, "cachedOnly", isBool) && optional(op, "configFingerprints", fingerprints)
+		optional(op, "cachedOnly", isBool) && optional(op, "configFingerprints", fingerprints) &&
+		optional(op, "perServerSoftBudgetMs", isBudget) && optional(op, "allowCachedFallback", isBool)
 }
 
 // fingerprints reports whether raw is an object of fingerprints by server
@@ -320,4 +341,9 @@ func isBool(raw json.RawMessage) bool {
 func isTimeout(raw json.RawMessage) bool {
 	var n *float64
 	return json.Unmarshal(raw, &n) == nil && n != nil && *n > 0 && *n <= maxMcpTimeoutS
+}
+
+func isBudget(raw json.RawMessage) bool {
+	var n *float64
+	return json.Unmarshal(raw, &n) == nil && n != nil && *n > 0 && *n <= maxMcpBudgetMs && *n == math.Trunc(*n)
 }

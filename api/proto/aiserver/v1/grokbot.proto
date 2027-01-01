@@ -75,6 +75,7 @@ message SandMachine {
   int64 last_registered_at_ms = 8;
   optional string app = 10;
   map<string, string> desktop_mcp_permissions = 11;
+  optional string availability = 12;
 }
 message SubmitGrokBotUserComputerResponsesResponse {
   uint32 accepted_count = 1;
@@ -160,6 +161,7 @@ message GrokBotUserComputerClientMessage {
 }
 message PollGrokBotUserComputerRequestsResponse {
   repeated .aiserver.v1.GrokBotUserComputerQueuedRequest requests = 1;
+  bool send_tool_list = 2;
 }
 message GrokBotUserComputerQueuedRequest {
   string id = 1;
@@ -228,6 +230,9 @@ message GrokBotUserComputerLocalToolCall {
   repeated .aiserver.v1.GrokBotUserComputerImageUpload image_uploads = 5;
   bool authorized_by_standing = 6;
   bool authorized_by_approval = 7;
+  optional string chat_id = 8;
+  optional int64 sent_at_ms = 9;
+  optional int64 owner_wrote_at_ms = 10;
 }
 message GrokBotUserComputerImageUpload {
   string url = 1;
@@ -271,6 +276,12 @@ message PollGrokBotUserComputerRequestsRequest {
   repeated string ack_ids = 3;
   uint32 limit = 4;
   string backgrounded_stream_id = 5;
+  .aiserver.v1.GrokBotUserComputerToolList tool_list = 6;
+  string tool_list_hash = 7;
+}
+message GrokBotUserComputerToolList {
+  repeated .aiserver.v1.GrokBotUserComputerLocalTool tools = 1;
+  string hash = 2;
 }
 message WatchGrokBotUserComputerRequestsEvent {
   oneof event {
@@ -307,6 +318,7 @@ message GrokBotUserComputerHello {
   string kind = 9;
   optional bool screen_locked = 10;
   string availability = 11;
+  string tool_list_hash = 12;
 }
 message GrokBotUserComputerCapabilities {
   optional bool messages_op = 1;
@@ -325,6 +337,7 @@ message GrokBotUserComputerCapabilities {
   optional bool local_tool_server_allow = 15;
   optional bool desktop_mcp_sandbox = 16;
   optional bool desktop_mcp_screen_lock_guard = 17;
+  optional bool desktop_mcp_batched_soft_budget = 18;
 }
 message GrokBotUserComputerLocalTool {
   string tool_id = 1;

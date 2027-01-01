@@ -207,28 +207,51 @@ type listedTool struct {
 }
 
 // list answers a load_and_list, asking the servers in parallel. One that
-// fails does not hide the others.
+// fails does not hide the others, and with a budget, which all share, one
+// that is slow does not hold up the answer.
 func (h *Host) list(ctx context.Context, op frames.DesktopMcpOp) any {
 	out := listed{Kind: "listed", Servers: make([]listedServer, len(op.Servers))}
+	budget := ctx
+	if op.SoftBudgetMs > 0 {
+		var cancel context.CancelFunc
+		budget, cancel = context.WithTimeout(ctx, time.Duration(op.SoftBudgetMs)*time.Millisecond)
+		defer cancel()
+	}
 	var wg sync.WaitGroup
 	for i, id := range op.Servers {
 		wg.Go(func() {
-			out.Servers[i] = h.listOne(ctx, id, op.CachedOnly)
+			out.Servers[i] = h.listOne(ctx, budget, id, op)
 		})
 	}
 	wg.Wait()
 	return out
 }
 
-func (h *Host) listOne(ctx context.Context, id string, cachedOnly bool) listedServer {
+// listOne lists one server. budget ends with ctx or, if op has a budget, when
+// that has passed.
+func (h *Host) listOne(ctx, budget context.Context, id string, op frames.DesktopMcpOp) listedServer {
 	out := listedServer{ID: id, Status: entity.ConnectorError, Tools: []listedTool{}}
 	s := h.server(id)
 	if s == nil {
 		out.Detail = notConfigured(id).Error()
 		return out
 	}
-	if !cachedOnly {
-		if err := s.refresh(ctx, h.loadWait); err != nil && !errors.Is(err, errLoading) {
+	if !op.CachedOnly {
+		var err error
+		if op.SoftBudgetMs > 0 {
+			r := s.refreshInBackground()
+			select {
+			case <-r.done:
+				if err = r.err; errors.Is(err, errLoading) {
+					return s.late(ctx, out, op.CachedFallback)
+				}
+			case <-budget.Done():
+				return s.late(ctx, out, op.CachedFallback)
+			}
+		} else {
+			err = s.refresh(ctx, h.loadWait)
+		}
+		if err != nil && !errors.Is(err, errLoading) {
 			out.Detail = truncate(err.Error(), maxDetail)
 			return out
 		}
@@ -237,6 +260,20 @@ func (h *Host) listOne(ctx context.Context, id string, cachedOnly bool) listedSe
 	out.Status, out.Detail = state.Status, truncate(state.Detail, maxDetail)
 	if state.Status == entity.ConnectorConnected {
 		out.Tools = tools
+	}
+	return out
+}
+
+// late answers for a server that is still being listed when the budget has
+// passed or the operation was canceled, in the desktop's words.
+func (s *server) late(ctx context.Context, out listedServer, fallback bool) listedServer {
+	if ctx.Err() != nil {
+		out.Detail = errCancelled.Error()
+		return out
+	}
+	out.Status = entity.ConnectorLoading
+	if _, tools := s.listing(); fallback && tools != nil {
+		out.Status, out.Tools = entity.ConnectorConnected, tools
 	}
 	return out
 }

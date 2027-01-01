@@ -16,7 +16,8 @@ import (
 )
 
 // Env names the mode of a stdio server: "serve", "fail" (exits with a
-// message on stderr), "hang" (never answers) or "child" (serves and leaves a
+// message on stderr), "hang" (never answers), "hang-if" (the same
+// once the file FIXTURE_HANG exists, else serves) or "child" (serves and leaves a
 // child process that outlives its parent's exit).
 const Env = "GROKBOT_TEST_MCP"
 
@@ -25,6 +26,9 @@ func Main() {
 	mode := os.Getenv(Env)
 	if mode == "" {
 		return
+	}
+	if _, err := os.Stat(os.Getenv("FIXTURE_HANG")); mode == "hang-if" && err == nil { //nolint:gosec // own file
+		mode = "hang"
 	}
 	switch mode {
 	case "fail":

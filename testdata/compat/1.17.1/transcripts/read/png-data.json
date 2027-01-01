@@ -1,0 +1,135 @@
+{
+  "scenario": "read/png-data",
+  "digest": "sha256:63b5887eeebdad29e3a172d9b244aee5d5c17ecdae689856cab2e7ae7e5311d5",
+  "subject": "desktop-1.17.1",
+  "env": {
+    "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "bash": "5.2.21(1)-release",
+    "git": "git version 2.43.0",
+    "rg": "ripgrep 14.1.0",
+    "runtime": "node v24.22.1",
+    "zsh": "5.9"
+  },
+  "requests": {
+    "r1": [
+      {
+        "client": {
+          "id": 1,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "readResult": {
+            "invalidFile": {
+              "path": "$ROOT/short.png",
+              "reason": "File is not a valid image: its data could not be decoded (PNG pixel data ends after 13 of 14 bytes). A truncated or hand-copied file does this; write it again from the original bytes with code."
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 1
+          }
+        }
+      }
+    ],
+    "r2": [
+      {
+        "client": {
+          "id": 2,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "readResult": {
+            "success": {
+              "data": {
+                "height": 2,
+                "image": "png",
+                "width": 2
+              },
+              "fileSize": 68,
+              "path": "$ROOT/long.png"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 2
+          }
+        }
+      }
+    ],
+    "r3": [
+      {
+        "client": {
+          "id": 3,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "readResult": {
+            "success": {
+              "data": {
+                "height": 2,
+                "image": "png",
+                "width": 2
+              },
+              "fileSize": 68,
+              "path": "$ROOT/interlaced.png"
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 3
+          }
+        }
+      }
+    ],
+    "r4": [
+      {
+        "client": {
+          "id": 4,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "readResult": {
+            "invalidFile": {
+              "path": "$ROOT/interlaced-long.png",
+              "reason": "File is not a valid image: its data could not be decoded (PNG pixel data runs past the 15 bytes its header declares). A truncated or hand-copied file does this; write it again from the original bytes with code."
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 4
+          }
+        }
+      }
+    ],
+    "r5": [
+      {
+        "client": {
+          "id": 5,
+          "localApprovalRequested": false,
+          "localExecutionTimeMs": "<MS>",
+          "readResult": {
+            "invalidFile": {
+              "path": "$ROOT/interlaced-cut.png",
+              "reason": "File is not a valid image: its data could not be decoded (unexpected end of file). A truncated or hand-copied file does this; write it again from the original bytes with code."
+            }
+          }
+        }
+      },
+      {
+        "control": {
+          "streamClose": {
+            "id": 5
+          }
+        }
+      }
+    ]
+  }
+}

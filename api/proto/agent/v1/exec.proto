@@ -10,6 +10,7 @@ message ExecClientControlMessage {
 }
 message ExecClientHeartbeat {
   uint32 id = 1;
+  optional uint32 memory_stall_ms = 2;
 }
 message ExecClientThrow {
   uint32 id = 1;
@@ -21,6 +22,8 @@ message ExecClientStreamClose {
   uint32 id = 1;
   optional int64 received_at_unix_ms = 2;
   optional uint32 held_ms = 3;
+  optional string base_image = 5;
+  optional uint32 memory_stall_ms = 6;
 }
 message ExecClientMessage {
   uint32 id = 1;
@@ -43,6 +46,7 @@ message BackgroundShellSpawnResult {
     .agent.v1.ShellPermissionDenied permission_denied = 4;
     .agent.v1.ShellSandboxUnsupported sandbox_unsupported = 5;
   }
+  bool replayed = 6;
 }
 message ShellSandboxUnsupported {
   string command = 1;
@@ -87,6 +91,7 @@ message ShellStream {
     .agent.v1.ShellStreamHookContext hook_context = 8;
     .agent.v1.ShellSandboxUnsupported sandbox_unsupported = 9;
   }
+  bool replayed = 10;
 }
 message ShellStreamHookContext {
   repeated .agent.v1.HookAdditionalContext hook_additional_contexts = 1;
@@ -235,6 +240,7 @@ message TerminalMetadata {
 message LsRejected {
   string path = 1;
   string reason = 2;
+  .agent.v1.ApprovalDecline decline = 1000;
 }
 message LsError {
   string path = 1;
@@ -314,6 +320,7 @@ message BackgroundShellSpawnArgs {
   optional string conversation_id = 13;
   repeated string admin_command_denylist = 14;
   optional string request_id = 15;
+  optional .agent.v1.ShellCallBeforeRewrite before_rewrite = 21;
 }
 message ShellArgs {
   string command = 1;
@@ -329,6 +336,7 @@ message ShellArgs {
   optional string conversation_id = 21;
   repeated string admin_command_denylist = 22;
   optional string request_id = 23;
+  optional .agent.v1.ShellCallBeforeRewrite before_rewrite = 28;
 }
 enum TimeoutBehavior {
   TIMEOUT_BEHAVIOR_UNSPECIFIED = 0;
@@ -352,6 +360,12 @@ message ReadArgs {
   optional uint32 max_video_bytes = 9;
   optional .agent.v1.ShellHookApprovalRequirement hook_approval_requirement = 10;
   .agent.v1.ReadCallerSlicing caller_slicing = 11;
+}
+message ShellCallBeforeRewrite {
+  string command = 1;
+  string working_directory = 2;
+  bool skip_approval = 3;
+  bool smart_mode_classifier_allowed = 4;
 }
 enum ApprovalDecline {
   APPROVAL_DECLINE_UNSPECIFIED = 0;

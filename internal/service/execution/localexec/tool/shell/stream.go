@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"slices"
 	"sync"
 
 	agentv1 "github.com/exa-pub/grokbot-tunnel/internal/gen/agent/v1"
@@ -109,6 +110,13 @@ type streamWriter struct {
 	partial []byte
 	sent    int  // bytes of the stream forwarded so far
 	trimmed bool // maxStreamOutput was reached
+}
+
+// truncated reports whether one of the streams was cut at maxStreamOutput.
+func (o *shellOutput) truncated(streams ...*streamWriter) bool {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return slices.ContainsFunc(streams, func(w *streamWriter) bool { return w.trimmed })
 }
 
 // Write never fails: the process must keep running even if the agent or the

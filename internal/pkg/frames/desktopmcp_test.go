@@ -57,6 +57,12 @@ func TestParseDesktopMcpOp(t *testing.T) {
 	op, ok := frames.ParseDesktopMcpOp(`{"kind":"load_and_list","servers":{"user-a":{"command":"x"}},"serverIdentifiers":["user-a"],"cachedOnly":true}`)
 	require.True(t, ok)
 	assert.Equal(t, frames.DesktopMcpOp{Kind: frames.McpLoadAndList, Servers: []string{"user-a"}, CachedOnly: true}, op)
+	op, ok = frames.ParseDesktopMcpOp(`{"kind":"load_and_list","servers":{"b":{"command":"x"},"a":{"command":"x"}},"serverIdentifiers":[],` +
+		`"perServerSoftBudgetMs":5e3,"allowCachedFallback":true}`)
+	require.True(t, ok)
+	assert.Equal(t, frames.DesktopMcpOp{
+		Kind: frames.McpLoadAndList, Servers: []string{"a", "b"}, SoftBudgetMs: 5000, CachedFallback: true,
+	}, op, "without identifiers, all servers")
 	op, ok = frames.ParseDesktopMcpOp(
 		`{"kind":"call_tool","serverIdentifier":"user-a","server":{"command":"x"},"toolName":"t","args":{"n":12345678901234567890}}`)
 	require.True(t, ok)
